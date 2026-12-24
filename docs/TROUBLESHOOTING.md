@@ -112,7 +112,17 @@ standard pressure.
 
 ## Units are wrong
 
-Weights are in kg, altitudes in feet and speeds in knots. Choosing other units comes in 0.8.0.
+Choose them under **Settings > Units**. They apply to all devices. Altitudes stay in feet and speeds in knots.
+
+## The HTTPS page shows a warning or does not open
+
+- **"Your connection is not private":** the certificate is not trusted on this device yet. On an iPhone, the switch under
+  **General > About > Certificate Trust Settings** is easy to miss. Firefox on Android does not accept own certificates by default.
+- **It worked before:** the PC may have a new address. Restart SkyDeck and use the address in the black window. If you renamed the
+  PC, install the certificate again.
+- **It does not load at all:** the firewall must allow port 8443 too, see [step 6](SETUP.md#6-allow-skydeck-through-windows-firewall).
+  To check, run `.\start.bat --https --check`.
+- **The PIN is asked for again:** the HTTP and HTTPS pages are unlocked separately.
 
 ## High CPU use
 

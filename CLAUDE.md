@@ -11,6 +11,7 @@ the current one.
 .\.venv\Scripts\python -m pip install -e .[dev]   # install
 .\.venv\Scripts\python -m skydeck --mock          # run without MSFS
 .\.venv\Scripts\python -m skydeck                 # run with MSFS
+.\.venv\Scripts\python -m skydeck --mock --https  # also HTTPS on port 8443
 .\.venv\Scripts\python -m pytest                  # test
 .\.venv\Scripts\ruff format . ; .\.venv\Scripts\ruff check .
 ```
@@ -30,6 +31,9 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/app.py` | Creates the FastAPI app and connects its parts |
 | `skydeck/access.py` | PIN, sessions and lockout for the controls |
 | `skydeck/controls.py` | Rules for commands, and confirmation from telemetry |
+| `skydeck/server.py` | Runs uvicorn on one port, or two with HTTPS |
+| `skydeck/certificates.py` | Own certificate authority for HTTPS |
+| `skydeck/units.py` | Units in sentences; `web/js/units.js` does the same for numbers |
 | `skydeck/hub.py` | Latest state, distribution to clients |
 | `skydeck/network.py` | LAN address detection, LAN-only middleware |
 | `skydeck/sim/` | Data sources, SimVar loading, telemetry conversion |
@@ -91,6 +95,8 @@ must still pass: a false alarm is worse than a missing one.
 format is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md#checklists). Use `auto` only where the value is reliable: a false
 tick is worse than none.
 
+**A frontend file**: list it in `FILES` in `skydeck/web/sw.js`; a test fails otherwise.
+
 **A recorded value**: add the telemetry field and its decimals to `FIELDS` in `skydeck/flight/recording.py`. Older recordings
 lack it, so the replay must cope without.
 
@@ -111,6 +117,9 @@ lack it, so the replay must cope without.
 - Browsers block speech until the user has tapped the page once.
 - SimConnect calls belong on the source thread, hub calls on the event loop.
 - Browsers allow service workers and the wake lock only over HTTPS or on localhost.
+- Never convert units in telemetry, the tracker's numbers, the API or the database. Use `weight()` and `distance()` from `format.js`,
+  or `settings.units` in Python texts. Altitudes, speeds and flex temperatures are never converted.
+- Cookies ignore the port, so the HTTP and HTTPS sessions have different cookie names.
 - SimBrief sends numbers as text and empty elements as `{}` or `[]`. Read them only through the helpers in `plan.py`.
 - Never edit an entry of `MIGRATIONS` in `storage.py`; add a new one.
 - `tests/conftest.py` blocks the internet. Pass a fake `fetch` to `Dispatcher` instead.
@@ -135,5 +144,6 @@ lack it, so the replay must cope without.
   other than the SimBrief username.
 - Don't weaken `LanOnlyMiddleware`. It also protects the simulator controls.
 - Don't send anything to the simulator except through `Controls.run`, behind the PIN check in `api/controls.py`.
+- Don't serve or log anything from the `https` data folder except `authority.crt`.
 - Don't log PINs or tokens, or return the PIN hash from any endpoint.
 - Don't block the event loop or poll faster than `RatePolicy` allows.

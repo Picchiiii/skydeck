@@ -7,7 +7,8 @@ in every view.
 
 1. Generate your flight in SimBrief. SkyDeck loads it within 2 minutes while you are parked, or at once with **Import
    latest plan** on **Briefing**. Without SimBrief, enter a plan by hand there, or just choose a destination on **Map**.
-2. If the plan has no takeoff speeds, enter V1 and rotate speed in **Settings**. SkyDeck remembers them for each aircraft.
+2. If the plan has no takeoff speeds, enter V1 and rotate speed in **Settings**. SkyDeck remembers them for each aircraft and shows
+   which ones it uses. For the Cessna 152 and 172 it knows the usual rotate speed.
 3. Turn **Voice** on for the device that should speak.
 
 Everything else happens by itself.
@@ -125,7 +126,7 @@ turn voice on in the browser there and leave the page open behind MSFS.
 
 | Alert | When |
 | --- | --- |
-| V1, Rotate | At the speeds you entered, during the takeoff roll |
+| V1, Rotate | At the speeds from the plan, your settings or the aircraft profile, during the takeoff roll |
 | 1,000 to 10 ft | At 1000, 500, 100, 50, 40, 30, 20 and 10 ft above the ground, when descending |
 | Top of descent | 2 minutes before, and at the point where a 3:1 descent reaches the destination |
 | Gear | Gear up below 1,000 ft while descending |
@@ -172,7 +173,7 @@ heading, **NAV** navigation, **APPR** approach, **ALT** altitude hold. Inactive 
 
 | Value | Meaning |
 | --- | --- |
-| Fuel | Fuel on board in kg, and as a share of tank capacity |
+| Fuel | Fuel on board in the chosen [unit](CONFIGURATION.md#settings-page), and as a share of tank capacity |
 | Wind | Direction the wind comes from (true) and its speed. The arrow shows where it blows relative to the aircraft; up is ahead |
 | Head / Tail, left / right | Headwind or tailwind, and the side the crosswind comes from |
 | Gear | Up, Moving, Down, or Fixed |
@@ -265,4 +266,4 @@ Some airports need steeper or curved approaches, and fighters fly differently.
 | Fenix A320 | Flight data should work. Autopilot labels, flaps and parking brake can be wrong |
 | Other add-ons | Flight data should work. Autopilot and system states depend on the add-on |
 
-None of this has been confirmed in the simulator yet; 0.7.0 was tested in mock mode.
+None of this has been confirmed in the simulator yet; 0.8.0 was tested in mock mode.

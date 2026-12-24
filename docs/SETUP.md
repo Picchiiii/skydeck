@@ -52,8 +52,10 @@ Windows may ask about network access when SkyDeck first starts. Tick **Private n
 If it did not ask, or your phone cannot connect, open PowerShell **as administrator** and run:
 
 ```powershell
-New-NetFirewallRule -DisplayName "SkyDeck" -Direction Inbound -Protocol TCP -LocalPort 8420 -Profile Private -RemoteAddress LocalSubnet -Action Allow
+New-NetFirewallRule -DisplayName "SkyDeck" -Direction Inbound -Protocol TCP -LocalPort 8420,8443 -Profile Private -RemoteAddress LocalSubnet -Action Allow
 ```
+
+Port 8443 is needed only for [HTTPS](#8-install-it-as-an-app).
 
 The rule applies only while Windows treats your network as private. For your home Wi-Fi, check this under
 **Settings > Network & internet > Wi-Fi > (your network) > Private network**. Leave public networks, such as
@@ -75,18 +77,39 @@ If SkyDeck picks the wrong address, for example because of a VPN, pass the right
 The address changes when the PC switches networks, for example from Wi-Fi to USB tethering. Scan the code
 under **Settings** again after switching.
 
-## 8. Add it to your home screen
+## 8. Install it as an app
+
+Without any setup you can put a shortcut on the home screen:
 
 - **iPhone and iPad (Safari):** Share > **Add to Home Screen**. SkyDeck then opens without browser bars.
 - **Android (Chrome):** menu > **Add to Home screen**. Over plain HTTP this creates a shortcut, not a full app.
 
-The full app install on Android needs HTTPS, planned for 0.8.0. Until then the screen may lock during a
-flight; set a longer screen timeout on the device.
+With HTTPS, SkyDeck becomes a real app. It opens at once, even while the PC is off, keeps the screen on during a flight, and
+nobody on the Wi-Fi can read along. Each device needs this setup once:
+
+1. On the PC, start SkyDeck with `start-https.bat` instead of `start.bat`.
+2. On the phone, open the usual address from step 7, then **Settings**. Look for **This device**.
+3. Tap **Download the certificate** and trust it as described there:
+   - **iPhone and iPad:** use Safari. Install the profile in the Settings app, then turn on SkyDeck under **General > About >
+     Certificate Trust Settings**. Without the second part it does not work.
+   - **Android:** search the Settings app for "CA certificate", choose **Install anyway** and pick `skydeck.crt`. Android then warns
+     that your network could be monitored; it does so for every certificate you add yourself. Use Chrome, because Firefox does not
+     accept such certificates by default.
+4. Open the `https://` address shown in step 3 of that page and install SkyDeck: **Install SkyDeck** in its Settings on Android,
+   Share > **Add to Home Screen** on iPhone and iPad.
+
+The certificate works only for private addresses and the name of your PC, never for websites. To be sure that you received the
+right one, compare its SHA-256 fingerprint with the one in the black window.
+
+If the address of the PC changes, restart SkyDeck. The certificate on the phone stays valid, but the installed app still opens
+the old address. Give the PC a fixed address in your router to avoid that.
+
+To undo it, delete the certificate on the phone and the folder `%LOCALAPPDATA%\SkyDeck\https` on the PC.
 
 ## 9. Start it with Windows (optional)
 
 1. Press Win+R, type `shell:startup` and press Enter.
 2. Right-click in the folder and choose **New > Shortcut**.
-3. Choose the `start.bat` file and name the shortcut SkyDeck.
+3. Choose the `start.bat` or `start-https.bat` file and name the shortcut SkyDeck.
 
 While MSFS is closed, SkyDeck only checks for it every 5 seconds.

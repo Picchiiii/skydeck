@@ -5,6 +5,27 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
+### Added
+
+- Choice of units for weight, distance, temperature and air pressure, on the page, in the co-pilot's advice, in the checklists and
+  in spoken weather.
+- Optional HTTPS with `start-https.bat` or `--https`. SkyDeck makes its own certificate, and Settings shows how to trust it.
+- Over HTTPS, SkyDeck can be installed as an app, opens while the PC is off and keeps the screen on during a flight.
+- Aircraft profiles can hold typical takeoff speeds. The Cessna 152 and 172 have them. Settings shows which speeds are in use.
+- `{fuel}` for own checklists, the planned fuel in the chosen unit.
+
+### Changed
+
+- The firewall rule in the setup guide now includes port 8443. It is needed only for HTTPS.
+- SkyDeck needs the `cryptography` package. `start.bat` installs it by itself, which needs internet once.
+
+### Fixed
+
+- The A-4 Skyhawk no longer gets the Cessna 172 checklist.
+- Clearing both takeoff speeds in Settings works like never having entered them.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added

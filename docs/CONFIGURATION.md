@@ -7,13 +7,21 @@ Most settings are on the **Settings** page. Command line options and data files 
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | PIN | none | 4 to 12 digits for the [remote controls](USER_GUIDE.md#controls). Can be set only in a browser on the PC itself |
-| V1, Rotate | empty | Takeoff speeds in knots, 20 to 250, stored for each aircraft |
-| Reserve fuel | empty | In kg. Used for the low fuel and arrival fuel alerts |
+| Weight | kilograms | Or pounds |
+| Distance | nautical miles | Or kilometers |
+| Temperature | Celsius | Or Fahrenheit. Flex temperatures stay in °C, because the aircraft's computer takes them that way |
+| Air pressure | hPa | Or inHg, which also changes the spoken weather from "Q N H" to "Altimeter" |
+| V1, Rotate | empty | Takeoff speeds in knots, 20 to 250, stored for each aircraft. They replace the typical speeds of the [aircraft profile](#aircraft-profiles) |
+| Reserve fuel | empty | In the chosen unit. Used for the low fuel and arrival fuel alerts |
 | Bank angle | `35` | Limit for the bank alert in degrees, 10 to 90 |
 | Alerts | all on | Each alert can be switched off, for all devices |
 | Import new plans while parked | on | Checks SimBrief every 2 minutes while you are parked |
 | Virtual airlines | IndiGo Virtual, Air India Virtual | Airline codes and names. Flights with that code in the plan count for it |
 | Voice | off | Stored on each device |
+| Keep the screen on during a flight | on | Stored on each device. Needs [HTTPS](SETUP.md#8-install-it-as-an-app) |
+
+Units apply to all devices. Altitudes stay in feet and speeds in knots, like the instruments. The logbook export and the API
+always use kg and NM. Visibility follows the country: miles in the USA and Canada, kilometers elsewhere.
 
 The SimBrief username or pilot ID is on the **Briefing** page. The username is the one shown in the SimBrief account
 settings; no password is needed.
@@ -29,11 +37,13 @@ Usage: `.\start.bat [options]`, or `.\.venv\Scripts\python -m skydeck [options]`
 | --- | --- | --- |
 | `--port` | `8420` | Port of the web page. If you change it, change the firewall rule too |
 | `--host` | `0.0.0.0` | Address to listen on. `127.0.0.1` allows this PC only |
+| `--https` | off | Also serve HTTPS. `start-https.bat` adds this option |
+| `--https-port` | `8443` | Port for HTTPS. If you change it, change the firewall rule too |
 | `--lan-ip` | detected | Address shown in the QR code |
 | `--no-qr` | off | Do not print the QR code |
 | `--open` | off | Open the page in the default browser |
 | `--check` | | Check this PC for common problems and exit |
-| `--data-dir` | `%LOCALAPPDATA%\SkyDeck` | Folder for settings, logbook and own checklists |
+| `--data-dir` | `%LOCALAPPDATA%\SkyDeck` | Folder for settings, logbook, own checklists and HTTPS certificates |
 | `--log-level` | `info` | `debug`, `info`, `warning` or `error` |
 | `--version` | | Print the version and exit |
 | `--mock` | off | Simulate a flight instead of reading MSFS |
@@ -85,7 +95,7 @@ and the built-in one stays in use.
 | `unreliable` | no | Values not to use for automatic ticks, by regular expression for the title, such as `{"fenix": ["parking_brake"]}` |
 | `when` | yes | `before_start`, `taxi_out`, `takeoff`, `climb`, `cruise`, `descent`, `approach`, `taxi_in` or `shutdown` |
 | `item`, `action` | yes | What to check, and the wanted state |
-| `plan` | no | Shown instead of `action` when the plan has the values: `{v1}`, `{vr}`, `{v2}`, `{flaps}`, `{flex_c}`, `{fuel_kg}`, `{cruise_ft}` |
+| `plan` | no | Shown instead of `action` when the plan has the values: `{v1}`, `{vr}`, `{v2}`, `{flaps}`, `{flex_c}`, `{fuel}` (with the chosen unit), `{fuel_kg}`, `{cruise_ft}` |
 | `auto` | no | Ticks the item when all conditions are true: `true`, `false` or limits with `min` and `max`. Field names are in [API.md](API.md#telemetry) |
 
 ## Internet services
@@ -118,7 +128,8 @@ use = "Indicated airspeed"
 ## Aircraft profiles
 
 Some add-ons keep their state in private variables whose names start with `L:`. A profile in
-[`skydeck/data/aircraft/`](../skydeck/data/aircraft/) tells SkyDeck to read those for one aircraft.
+[`skydeck/data/aircraft/`](../skydeck/data/aircraft/) tells SkyDeck to read those for one aircraft. It can also
+hold the usual takeoff speeds.
 
 | Key | Required | Default | Purpose |
 | --- | --- | --- | --- |
@@ -127,6 +138,11 @@ Some add-ons keep their state in private variables whose names start with `L:`. 
 | `priority` | no | `0` | The highest priority wins if several profiles match |
 | `[overrides]` | no | none | Replacement `var`, and optionally `unit`, by key from `simvars.toml` |
 | `[events]` | no | none | Replacement event names by command from `events.toml` |
+| `[v_speeds]` | no | none | Typical `v1` and `vr` in knots |
+
+The co-pilot uses the first takeoff speeds it finds: those of the flight plan, then those from the settings, then those of the
+profile. Speeds typed in after a plan was loaded come first. Only the Cessna 152 and 172 have built-in speeds, because those of
+airliners and fighters change with weight, flaps and weather. A wrong callout is worse than none.
 
 ```toml
 name = "FlyByWire A32NX"

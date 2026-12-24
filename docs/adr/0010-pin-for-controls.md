@@ -17,6 +17,6 @@ every command.
 
 Nobody on the network can choose the first PIN or guess one in reasonable time. Someone who keeps entering wrong PINs
 can delay a new device, but not one that is already unlocked. Without HTTPS, which is
-[optional and planned](0006-http-by-default.md), the PIN crosses the Wi-Fi unencrypted. The Wi-Fi's own encryption
+[optional](0006-http-by-default.md), the PIN crosses the Wi-Fi unencrypted. The Wi-Fi's own encryption
 protects it at home; on shared networks, leave the PIN unset. Users should not reuse a PIN that protects something
 important.

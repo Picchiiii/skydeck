@@ -1,6 +1,6 @@
 # SkyDeck
 
-![version](https://img.shields.io/badge/version-0.7.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-0.8.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 A co-pilot and live dashboard for Microsoft Flight Simulator 2020. SkyDeck runs on your gaming PC and shows
 your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing devices need only a browser.
@@ -27,11 +27,13 @@ Available now:
 - Roster with a roster maker, for virtual airlines and personal flights. Landings tick flights off by themselves
 - Live flight display: airspeed, altitude, vertical speed, heading, attitude, Mach, autopilot modes
 - Fuel, wind with headwind and crosswind, gear, flaps, parking brake, G-force, temperature, sim clocks
+- Choice of units: kg or lb, NM or km, °C or °F, hPa or inHg
+- Optional HTTPS: install SkyDeck as an app that opens offline and keeps the screen on
 - Reconnects by itself when MSFS starts, stops or crashes
 - Mock mode: a complete simulated flight, no MSFS needed
 - Reachable only from your local network
 
-Planned: choice of units and HTTPS. See the [roadmap](ROADMAP.md).
+Planned: a single .exe file. See the [roadmap](ROADMAP.md).
 
 ## Quick start
 
@@ -48,6 +50,8 @@ The [setup guide](docs/SETUP.md) explains each step.
 Put the phone on the same Wi-Fi as the PC and scan the QR code that SkyDeck prints when it starts, also shown
 under **Settings**. If the
 page does not load, Windows Firewall is the usual cause: see [the firewall step](docs/SETUP.md#6-allow-skydeck-through-windows-firewall).
+
+To install SkyDeck as an app on the phone, see [the HTTPS step](docs/SETUP.md#8-install-it-as-an-app).
 
 ## Documentation
 

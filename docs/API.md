@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "0.7.0"}
+{"name": "SkyDeck", "version": "0.8.0"}
 ```
 
 ### GET /api/status
@@ -46,7 +46,7 @@ Returns whether this browser may control the simulator. `can_set_pin` is true on
 until the next PIN is accepted after too many wrong ones.
 
 ```json
-{"pin_set": true, "unlocked": false, "can_set_pin": false, "wait_s": 0}
+{"pin_set": true, "unlocked": false, "can_set_pin": false, "wait_s": 0, "pc_url": "http://localhost:8420"}
 ```
 
 ### POST /api/controls/unlock
@@ -202,6 +202,7 @@ Returns the path of the current flight as latitude and longitude.
   "alerts": [{"id": "heights", "label": "Height callouts, 1,000 to 10 ft", "on": true}],
   "reserve_kg": 1500,
   "bank_limit_deg": 35,
+  "units": {"weight": "kg", "distance": "nm", "temperature": "c", "pressure": "hpa"},
   "v_speeds": {"Airbus A320 Neo Asobo": {"v1": 135, "vr": 140}},
   "checklists": {"DA40-NG Asobo": "c172"},
   "simbrief_user": "",
@@ -329,8 +330,12 @@ Removes the entries in `{"ids": ["9b1c…"]}`, and returns the whole roster.
 Returns the addresses for other devices and a QR code for the first one, or `null` without a network.
 
 ```json
-{"urls": ["http://192.168.1.20:8420"], "qr_svg": "<svg …>"}
+{"urls": ["http://192.168.1.20:8420"], "secure_urls": ["https://192.168.1.20:8443"], "qr_svg": "<svg …>"}
 ```
+
+### GET /api/certificate
+
+Returns the certificate that a device must trust to use HTTPS, as `application/x-x509-ca-cert`. 404 when HTTPS is off.
 
 ## WebSocket
 
@@ -342,7 +347,16 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "0.7.0", "mock": false}}
+{"type": "hello", "data": {"version": "0.8.0", "mock": false}}
+```
+
+### units
+
+Sent after `hello` and when the units change. Only text for people is converted: `advice`, `alert`, checklists and the
+decoded weather. All numbers keep the unit in their name.
+
+```json
+{"type": "units", "data": {"weight": "kg", "distance": "nm", "temperature": "c", "pressure": "hpa"}}
 ```
 
 ### status
@@ -477,6 +491,7 @@ Sent every second during a flight. Values that are unknown or make no sense in t
     "endurance_min": 234.7,
     "fuel_at_destination_kg": 4995.8,
     "v_speeds": {"v1": 135, "vr": 140},
+    "v_speeds_source": "plan",
     "advice": "On the descent path. Descend at 1,800 ft/min to arrive on time."
   }
 }

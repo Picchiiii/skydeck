@@ -44,7 +44,21 @@ flowchart LR
 - **`Controls`** checks commands and passes them to the source. **`Access`** decides who may send them.
 - **`Storage`** runs all SQLite work on one worker thread. Writes return at once.
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
+- **`DualServer`** (`skydeck/server.py`) serves the application on a second port when HTTPS is on. `certificates.py` makes the
+  certificates; see [the decision record](adr/0011-own-certificate-authority.md).
 - **Frontend** (`skydeck/web/`) is static and has no build step.
+
+## Units
+
+Telemetry, tracker, API and database always use the unit in the field name. Conversion happens at the last step: in `units.js` for
+numbers, and in `skydeck/units.py` for sentences made on the server. The `units` message is the first after `hello`, so nothing
+is drawn in the wrong unit.
+
+## Offline start
+
+Over HTTPS or on the PC itself, the browser runs the service worker `sw.js`. It asks SkyDeck first and falls back to its copy of
+the page after 3 seconds. If the page came from the copy, so do all of its scripts, which keeps versions from mixing. It never
+stores anything from `/api`.
 
 ## Threads and the event loop
 
@@ -83,6 +97,7 @@ MSFS can close in any state, which always leads to `waiting`. SkyDeck then tries
 sequenceDiagram
     Browser->>SkyDeck: connect /ws
     SkyDeck->>Browser: hello
+    SkyDeck->>Browser: units
     SkyDeck->>Browser: status
     loop 5 to 30 times per second
         SkyDeck->>Browser: telemetry
@@ -180,7 +195,7 @@ sequenceDiagram
 Protection works in layers. [`LanOnlyMiddleware`](adr/0005-lan-only.md) blocks strangers and other websites. The PIN
 can be set only from the PC. It is stored as a salted scrypt hash and never leaves the server. After 5 wrong PINs, all
 devices wait 30 seconds, doubling up to 15 minutes. Sessions are random tokens in an `HttpOnly`, `SameSite=Strict`
-cookie, last 12 hours and end when SkyDeck restarts. Over HTTP, someone who can record the Wi-Fi traffic can read the
+cookie (also `Secure` over HTTPS), last 12 hours and end when SkyDeck restarts. Over HTTP, someone who can record the Wi-Fi traffic can read the
 PIN; see [the decision record](adr/0010-pin-for-controls.md).
 
 ## Landing measurement

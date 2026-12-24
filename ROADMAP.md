@@ -11,12 +11,12 @@
 - **0.5.0** Remote controls with PIN
 - **0.6.0** New design for every page
 - **0.7.0** Recording, replay, KML and GPX export, approach check, roster, virtual airlines, records and route map
+- **0.8.0** Choice of units, typical takeoff speeds in aircraft profiles, optional HTTPS with an installable app
 
 ## Planned
 
 | Version | Content |
 | --- | --- |
-| 0.8.0 | Choice of units, V-speeds in aircraft profiles, optional HTTPS with full PWA support |
 | 0.9.0 | Single .exe built with PyInstaller |
 | 1.0.0 | Documentation review, screenshots, release |
 
@@ -27,6 +27,7 @@
 - Check the limits of the approach check with real landings, add-ons above all.
 - Compare the automatic checklist ticks with the real aircraft state in the simulator, add-ons above all.
 - Test the control events in the simulator, with default aircraft, A32NX and Fenix.
+- Test the certificate setup and the installed app on a real iPhone and Android phone.
 
 ## Ideas
 

@@ -13,8 +13,8 @@ No. SkyDeck rejects addresses outside your local network. Do not forward its por
 same Wi-Fi can open the dashboard.
 
 **Can others on my Wi-Fi control my simulator?**
-Not without your PIN, and until you set one, nobody can. On a Wi-Fi you share with strangers, do not set a PIN: without
-HTTPS, it can be read by someone who records the traffic.
+Not without your PIN, and until you set one, nobody can. On a Wi-Fi you share with strangers, do not set a PIN, or
+enter it only on the [HTTPS page](SETUP.md#8-install-it-as-an-app). Over plain HTTP, someone who records the traffic can read it.
 
 **Does it work without internet?**
 Yes, except for map images, weather and SimBrief import. See
@@ -40,4 +40,8 @@ No. SimConnect exists only on PC.
 No. SkyDeck uses a local connection. Run it on the gaming PC and open the page elsewhere.
 
 **Why does the screen of my phone lock?**
-Browsers let a page keep the screen on only over HTTPS, planned for 0.8.0. Set a longer screen timeout.
+Browsers let a page keep the screen on only over HTTPS. [Set it up once](SETUP.md#8-install-it-as-an-app) or choose a longer
+screen timeout.
+
+**Is it safe to install the certificate?**
+It is made on your PC and limited to private addresses and the name of your PC, so it cannot be used to imitate a website. Its key never leaves the PC.
