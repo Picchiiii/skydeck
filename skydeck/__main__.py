@@ -3,17 +3,23 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
 import logging
 import sys
+import threading
+import webbrowser
+from pathlib import Path
 
 import qrcode
 import uvicorn
 
 from skydeck import __version__
 from skydeck.app import SourceFactory, create_app
+from skydeck.doctor import run_checks, warn_about_firewall
 from skydeck.network import is_local_address, lan_addresses, port_is_free
 from skydeck.sim.mock import MOCK_STARTS, MockSource
 from skydeck.sim.simvars import load_profiles, load_simvars
+from skydeck.storage import data_dir
 
 log = logging.getLogger("skydeck")
 
@@ -47,6 +53,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--lan-ip", type=private_ip, help="address for the QR code, if the wrong one is picked"
     )
     parser.add_argument("--no-qr", action="store_true", help="do not print the QR code")
+    parser.add_argument("--open", action="store_true", help="open the page in a browser")
+    parser.add_argument(
+        "--check", action="store_true", help="check this PC for common problems and exit"
+    )
+    parser.add_argument(
+        "--data-dir", type=Path, default=data_dir(), help="folder for the logbook (%(default)s)"
+    )
     parser.add_argument(
         "--log-level", default="info", choices=["debug", "info", "warning", "error"]
     )
@@ -102,6 +115,16 @@ def print_banner(args: argparse.Namespace) -> None:
     print("  Press Ctrl+C to stop.\n", flush=True)
 
 
+def yield_to_games() -> None:
+    """Lower this process's priority so MSFS always gets the CPU first."""
+    if sys.platform == "win32":
+        below_normal = 0x4000
+        kernel32 = ctypes.WinDLL("kernel32")
+        kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel32.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+        kernel32.SetPriorityClass(kernel32.GetCurrentProcess(), below_normal)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run SkyDeck.
 
@@ -115,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(
         level=args.log_level.upper(), format="%(asctime)s %(levelname)-7s %(name)s: %(message)s"
     )
+    if args.check:
+        return run_checks(args.port)
     if not args.mock and sys.platform != "win32":
         print("SkyDeck reads MSFS through SimConnect, which needs Windows. Try --mock.")
         return 1
@@ -123,8 +148,16 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     log.info("SkyDeck %s starting", __version__)
-    app = create_app(source_factory(args), mock=args.mock)
+    yield_to_games()
+    # Simulated flights stay out of the real logbook.
+    database = args.data_dir / ("skydeck-mock.sqlite3" if args.mock else "skydeck.sqlite3")
+    app = create_app(source_factory(args), mock=args.mock, database=database, port=args.port)
     print_banner(args)
+    if sys.platform == "win32" and args.host != "127.0.0.1":
+        threading.Thread(target=warn_about_firewall, args=[args.port], daemon=True).start()
+    if args.open:
+        # Shortly after start-up, when the server is listening.
+        threading.Timer(1.5, webbrowser.open, [f"http://localhost:{args.port}"]).start()
     uvicorn.run(
         app,
         host=args.host,
