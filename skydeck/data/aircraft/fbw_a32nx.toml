@@ -1,0 +1,12 @@
+# FlyByWire A32NX. Variable names are from FlyByWire's own a320-simvars.md.
+# Reading "L:" variables needs MSFS 2020 Sim Update 12 or newer.
+name = "FlyByWire A32NX"
+match = "a32nx|flybywire a320|fbw a320"
+priority = 10
+
+[overrides]
+ap_master = { var = "L:A32NX_AUTOPILOT_ACTIVE", unit = "number" }
+# 0 = off, 1 = armed, 2 = active
+ap_autothrottle = { var = "L:A32NX_AUTOTHRUST_STATUS", unit = "number" }
+flaps_index = { var = "L:A32NX_FLAPS_HANDLE_INDEX", unit = "number" }
+parking_brake = { var = "L:A32NX_PARK_BRAKE_LEVER_POS", unit = "number" }

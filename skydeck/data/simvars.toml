@@ -1,0 +1,222 @@
+# Every simulator variable SkyDeck reads. This is the only place their names live.
+#
+#   [key]            name used in the Python code (skydeck/sim/telemetry.py)
+#   var    required  SimConnect variable, or "L:NAME" for an aircraft's own variable
+#   unit   required  unit SimConnect converts the value to; "string" for text
+#   use    required  what SkyDeck uses it for (docs/SIMVARS.md mirrors this)
+#
+# Values arrive raw. Sign flips and unit conversions happen in telemetry.py.
+# Aircraft profiles in data/aircraft/ can replace `var` for a single aircraft.
+
+[title]
+var = "TITLE"
+unit = "string"
+use = "Aircraft name; selects the aircraft profile"
+
+# --- Position ---------------------------------------------------------------
+[latitude]
+var = "PLANE LATITUDE"
+unit = "degrees"
+use = "Position"
+
+[longitude]
+var = "PLANE LONGITUDE"
+unit = "degrees"
+use = "Position"
+
+[altitude_msl]
+var = "PLANE ALTITUDE"
+unit = "feet"
+use = "Altitude above mean sea level"
+
+[altitude_agl]
+var = "PLANE ALT ABOVE GROUND"
+unit = "feet"
+use = "Height above ground; also selects the high polling rate near touchdown"
+
+[on_ground]
+var = "SIM ON GROUND"
+unit = "bool"
+use = "Ground/air state"
+
+# --- Speed ------------------------------------------------------------------
+[ias]
+var = "AIRSPEED INDICATED"
+unit = "knots"
+use = "Indicated airspeed"
+
+[tas]
+var = "AIRSPEED TRUE"
+unit = "knots"
+use = "True airspeed"
+
+[mach]
+var = "AIRSPEED MACH"
+unit = "mach"
+use = "Mach number"
+
+[ground_speed]
+var = "GROUND VELOCITY"
+unit = "knots"
+use = "Ground speed"
+
+[vertical_speed]
+var = "VERTICAL SPEED"
+unit = "feet per minute"
+use = "Vertical speed"
+
+# --- Attitude ---------------------------------------------------------------
+[heading_magnetic]
+var = "PLANE HEADING DEGREES MAGNETIC"
+unit = "degrees"
+use = "Displayed heading"
+
+[heading_true]
+var = "PLANE HEADING DEGREES TRUE"
+unit = "degrees"
+use = "Relative wind; aircraft rotation on the map"
+
+[pitch]
+var = "PLANE PITCH DEGREES"
+unit = "degrees"
+use = "Pitch (the sim reports nose up as negative)"
+
+[bank]
+var = "PLANE BANK DEGREES"
+unit = "degrees"
+use = "Bank (the sim reports right as negative)"
+
+[g_force]
+var = "G FORCE"
+unit = "gforce"
+use = "Load factor"
+
+# --- Configuration ----------------------------------------------------------
+[gear_retractable]
+var = "IS GEAR RETRACTABLE"
+unit = "bool"
+use = "Hides gear transit on fixed-gear aircraft"
+
+[gear_handle]
+var = "GEAR HANDLE POSITION"
+unit = "bool"
+use = "Gear lever down"
+
+[gear_extended]
+var = "GEAR TOTAL PCT EXTENDED"
+unit = "percent over 100"
+use = "Gear extension, 0 to 1"
+
+[flaps_index]
+var = "FLAPS HANDLE INDEX"
+unit = "number"
+use = "Flap lever detent"
+
+[flaps_positions]
+var = "FLAPS NUM HANDLE POSITIONS"
+unit = "number"
+use = "Number of flap detents, not counting zero"
+
+[parking_brake]
+var = "BRAKE PARKING POSITION"
+unit = "bool"
+use = "Parking brake"
+
+[engine_running]
+var = "GENERAL ENG COMBUSTION:1"
+unit = "bool"
+use = "Engine 1 running"
+
+# --- Autopilot --------------------------------------------------------------
+[ap_master]
+var = "AUTOPILOT MASTER"
+unit = "bool"
+use = "Autopilot engaged"
+
+[ap_autothrottle]
+var = "AUTOPILOT THROTTLE ARM"
+unit = "bool"
+use = "Autothrottle armed"
+
+[ap_heading_hold]
+var = "AUTOPILOT HEADING LOCK"
+unit = "bool"
+use = "Heading mode"
+
+[ap_nav_hold]
+var = "AUTOPILOT NAV1 LOCK"
+unit = "bool"
+use = "NAV mode"
+
+[ap_approach_hold]
+var = "AUTOPILOT APPROACH HOLD"
+unit = "bool"
+use = "Approach mode"
+
+[ap_altitude_hold]
+var = "AUTOPILOT ALTITUDE LOCK"
+unit = "bool"
+use = "Altitude mode"
+
+[ap_heading_target]
+var = "AUTOPILOT HEADING LOCK DIR"
+unit = "degrees"
+use = "Selected heading"
+
+[ap_altitude_target]
+var = "AUTOPILOT ALTITUDE LOCK VAR"
+unit = "feet"
+use = "Selected altitude"
+
+[ap_speed_target]
+var = "AUTOPILOT AIRSPEED HOLD VAR"
+unit = "knots"
+use = "Selected speed"
+
+# --- Fuel -------------------------------------------------------------------
+[fuel_weight]
+var = "FUEL TOTAL QUANTITY WEIGHT"
+unit = "pounds"
+use = "Fuel remaining (converted to kg)"
+
+[fuel_quantity]
+var = "FUEL TOTAL QUANTITY"
+unit = "gallons"
+use = "Fuel percentage"
+
+[fuel_capacity]
+var = "FUEL TOTAL CAPACITY"
+unit = "gallons"
+use = "Fuel percentage"
+
+# --- Environment ------------------------------------------------------------
+[wind_direction]
+var = "AMBIENT WIND DIRECTION"
+unit = "degrees"
+use = "Direction the wind blows from, true"
+
+[wind_speed]
+var = "AMBIENT WIND VELOCITY"
+unit = "knots"
+use = "Wind speed"
+
+[oat]
+var = "AMBIENT TEMPERATURE"
+unit = "celsius"
+use = "Outside air temperature"
+
+# --- Simulator --------------------------------------------------------------
+[sim_rate]
+var = "SIMULATION RATE"
+unit = "number"
+use = "Time acceleration"
+
+[time_utc]
+var = "ZULU TIME"
+unit = "seconds"
+use = "Simulator UTC clock, seconds since midnight"
+
+[time_local]
+var = "LOCAL TIME"
+unit = "seconds"
+use = "Simulator local clock, seconds since midnight"

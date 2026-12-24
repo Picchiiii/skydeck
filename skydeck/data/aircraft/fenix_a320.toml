@@ -1,0 +1,7 @@
+# Fenix A320 family. Fenix keeps autopilot and lever state in its own "L:"
+# variables. No overrides are set yet because the names have not been confirmed
+# in the simulator, and a wrong "L:" name silently reads as 0. Until then the
+# autopilot section can be wrong. docs/SIMVARS.md explains how to add them.
+name = "Fenix A320"
+match = "fenix"
+priority = 10
