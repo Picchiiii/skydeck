@@ -260,7 +260,23 @@ select { min-height: 2.75rem; padding: 0 .5rem; border: 1px solid var(--line); b
 #checklist-items .next { background: var(--raised); box-shadow: inset 3px 0 var(--ink); }
 #checklist-items .done { padding: 1rem .75rem; color: var(--engaged); font-weight: 700; }
 #view-checklist .note { margin-top: 1rem; }
-.next-check { width: 100%; text-align: left; }
+.shortcuts { display: flex; gap: .6rem; }
+#next-check { flex: 1; min-width: 0; text-align: left; }
+
+/* --- Controls ------------------------------------------------------------- */
+
+#controls-message:not(:empty) { position: sticky; top: -.75rem; z-index: 1; margin-bottom: 1rem; padding: .75rem 1rem; border-radius: 6px; background: var(--ink); color: #10161c; }
+#controls-setup { display: grid; gap: .5rem; }
+.controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .6rem; }
+.controls button { min-height: 3.6rem; padding: 0 .4rem; }
+.controls button[aria-pressed="true"] { border-color: var(--engaged); color: var(--engaged); font-weight: 700; }
+.controls button[data-waiting] { background: var(--caution); color: #241700; font-weight: 700; }
+button:disabled { opacity: .55; cursor: default; }
+#view-controls .note { margin-top: .6rem; }
+.target { display: flex; align-items: end; gap: .5rem; margin-top: .8rem; max-width: 30rem; }
+.target label { flex: 1; min-width: 0; display: grid; gap: .2rem; color: var(--dim); font-size: .85rem; }
+.target input { width: 100%; color: var(--selected); font-size: 1.2rem; font-weight: 700; }
+.target button { min-width: 3.2rem; }
 
 /* --- Logbook and settings ------------------------------------------------- */
 

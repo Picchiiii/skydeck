@@ -39,7 +39,8 @@ export function updateAircraft(t) {
 /** Load and draw the settings. */
 export async function openSettings() {
   try {
-    const [settings, connection] = await Promise.all([api("settings"), api("connect")]);
+    const [settings, connection, controls] = await Promise.all([api("settings"), api("connect"), api("controls")]);
+    drawPin(controls);
     const own = settings.v_speeds[aircraft] ?? {};
     speeds.v1.value = own.v1 ?? "";
     speeds.vr.value = own.vr ?? "";
@@ -80,6 +81,33 @@ function drawConnection({ urls, qr_svg: code }) {
   target.append(el("div", {}, text, ...others));
 }
 
+const pinForm = document.getElementById("pin-form");
+const pinNote = document.getElementById("pin-note");
+
+function drawPin(state) {
+  pinForm.hidden = !state.can_set_pin;
+  document.getElementById("remove-pin").hidden = !state.pin_set;
+  const now = state.pin_set ? "A PIN is set. " : "No PIN is set, so nothing can be controlled. ";
+  pinNote.textContent = now + (state.can_set_pin
+    ? "A new PIN locks all devices."
+    : "Set or change it in a browser on the PC itself.");
+}
+
+async function changePin(pin, done) {
+  try {
+    drawPin(await api("controls/pin", "PUT", { pin }));
+    pinForm.reset();
+    say(done);
+  } catch (error) {
+    say(error.message);
+  }
+}
+
+pinForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  changePin(pinForm.pin.value, "PIN set");
+});
+document.getElementById("remove-pin").addEventListener("click", () => changePin(null, "PIN removed"));
 auto.addEventListener("change", async () => {
   const saved = await save({ simbrief_auto: auto.checked }, `Automatic import: ${auto.checked ? "on" : "off"}`);
   if (!saved) auto.checked = !auto.checked;

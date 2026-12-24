@@ -88,7 +88,10 @@
         </section>
 
         <section class="wide">
-          <button type="button" class="next-check" id="next-check" data-open="checklist" hidden></button>
+          <div class="shortcuts">
+            <button type="button" data-open="controls">Controls</button>
+            <button type="button" id="next-check" data-open="checklist" hidden></button>
+          </div>
         </section>
 
         <section class="wide">
@@ -96,7 +99,7 @@
           <dl>
             <div><dt>Route</dt><dd data-trip="route">–</dd></div>
             <div><dt>Distance</dt><dd data-trip="distance">–</dd></div>
-            <div><dt>Next waypoint</dt><dd data-trip="next">–</dd></div>
+            <div><dt>Next</dt><dd data-trip="next">–</dd></div>
             <div><dt>Time to go</dt><dd data-trip="ete">–</dd></div>
             <div><dt>Descent in</dt><dd data-trip="tod">–</dd></div>
             <div><dt>Descent path</dt><dd data-trip="path">–</dd></div>
@@ -157,6 +160,67 @@
       <p class="note">Weather from aviationweather.gov. For flight simulation only.</p>
     </div>
 
+    <div class="view view-page" id="view-controls" hidden>
+      <h1>Controls</h1>
+      <p id="controls-message" role="status"></p>
+
+      <div id="controls-setup" hidden>
+        <p>Set a PIN first, so that nobody else on your Wi-Fi can control your simulator.</p>
+        <p id="controls-setup-where"></p>
+      </div>
+
+      <form id="unlock-form" class="fields" hidden>
+        <label>PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" required autocomplete="off"></label>
+        <button>Unlock</button>
+      </form>
+
+      <div id="controls-panel" hidden>
+        <section>
+          <h2>Gear and flaps</h2>
+          <div class="controls">
+            <button type="button" data-command="gear_up" data-confirm data-state="gear_down:false">Gear up</button>
+            <button type="button" data-command="gear_down" data-confirm data-state="gear_down:true">Gear down</button>
+            <button type="button" data-command="flaps_less">Flaps in</button>
+            <button type="button" data-command="flaps_more">Flaps out</button>
+          </div>
+          <p class="note">Gear <b data-field="gear">–</b>, flaps <b data-field="flaps">–</b></p>
+        </section>
+        <section>
+          <h2>Autopilot</h2>
+          <div class="controls">
+            <button type="button" data-toggle="ap" data-field-name="ap_master" data-confirm-off>Autopilot</button>
+            <button type="button" data-command="ap_heading_mode" data-state="ap_heading:true">Heading</button>
+            <button type="button" data-command="ap_nav_mode" data-state="ap_nav:true">Navigation</button>
+            <button type="button" data-command="ap_approach_mode" data-state="ap_approach:true">Approach</button>
+          </div>
+          <form class="target" data-command="ap_heading" data-target="ap_heading_target_deg" data-step="10" data-turn="360">
+            <label>Heading, ° <input name="value" type="number" inputmode="numeric" min="0" max="360" required></label></form>
+          <form class="target" data-command="ap_altitude" data-target="ap_altitude_target_ft" data-step="1000">
+            <label>Altitude, ft <input name="value" type="number" inputmode="numeric" min="0" max="60000" step="100" required></label></form>
+          <form class="target" data-command="ap_speed" data-target="ap_speed_target_kt" data-step="5">
+            <label>Speed, kt <input name="value" type="number" inputmode="numeric" min="40" max="600" required></label></form>
+        </section>
+        <section>
+          <h2>Lights</h2>
+          <div class="controls">
+            <button type="button" data-toggle="light_landing">Landing</button>
+            <button type="button" data-toggle="light_taxi">Taxi</button>
+            <button type="button" data-toggle="light_strobe">Strobe</button>
+            <button type="button" data-toggle="light_beacon">Beacon</button>
+            <button type="button" data-toggle="light_nav">Navigation</button>
+          </div>
+        </section>
+        <section>
+          <h2>Aircraft and simulator</h2>
+          <div class="controls">
+            <button type="button" data-toggle="parking_brake" data-confirm>Parking brake</button>
+            <button type="button" id="pause">Pause</button>
+            <button type="button" id="lock-controls">Lock controls</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
     <div class="view view-page" id="view-checklist" hidden>
       <div id="checklist-parts" role="group" aria-label="Lists"></div>
       <h1 id="checklist-title">Checklist</h1>
@@ -212,6 +276,16 @@
       <section>
         <h2>Connect another device</h2>
         <div id="connect"></div>
+      </section>
+      <section>
+        <h2>Remote controls</h2>
+        <form id="pin-form" class="fields" hidden>
+          <label>New PIN, 4 to 12 digits
+            <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" required autocomplete="new-password"></label>
+          <button>Set PIN</button>
+          <button type="button" id="remove-pin">Remove PIN</button>
+        </form>
+        <p class="note" id="pin-note"></p>
       </section>
       <section>
         <h2>SimBrief</h2>

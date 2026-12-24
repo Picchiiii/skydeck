@@ -20,7 +20,9 @@ export async function api(path, method = "GET", body) {
   }
   if (response.ok) return response.json();
   const { detail } = await response.json().catch(() => ({}));
-  throw new Error(typeof detail === "string" ? detail : "SkyDeck did not accept that value.");
+  const error = new Error(typeof detail === "string" ? detail : "SkyDeck did not accept that value.");
+  error.status = response.status;
+  throw error;
 }
 
 /** Create an element. Text is never parsed as HTML. */

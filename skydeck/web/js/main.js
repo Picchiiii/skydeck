@@ -3,6 +3,7 @@
 import { openBriefing, updateBriefing } from "./briefing.js";
 import { openChecklist, updateChecklist } from "./checklist.js";
 import { Connection } from "./connection.js";
+import { openControls, updateControls, updateStatus } from "./controls.js";
 import { showAlert, showLanding, updateCopilot } from "./copilot.js";
 import { render } from "./dashboard.js";
 import { openLogbook } from "./logbook.js";
@@ -24,6 +25,7 @@ let mock = false;
 function showState(state) {
   const [title, text] = NOTICES[state];
   document.body.dataset.state = state;
+  updateStatus(state);
   document.getElementById("notice-title").textContent = title;
   document.getElementById("notice-text").textContent = text;
   document.getElementById("link").textContent = LINKS[state] + (mock && state !== "offline" ? " (mock flight)" : "");
@@ -44,6 +46,7 @@ const handlers = {
     render(data);
     updatePosition(data);
     updateAircraft(data);
+    updateControls(data);
   },
   copilot(data) {
     updateCopilot(data);
@@ -58,14 +61,16 @@ const handlers = {
   },
 };
 
-const OPENED = { flight() {}, briefing: openBriefing, checklist: openChecklist, map: openMap, logbook: openLogbook, settings: openSettings };
+const OPENED = { flight() {}, controls: openControls, briefing: openBriefing, checklist: openChecklist, map: openMap, logbook: openLogbook, settings: openSettings };
+// Controls are reached from the Flight view, so that tab stays marked.
+const PARENT = { controls: "flight" };
 const tabs = [...document.querySelectorAll("[data-open]")];
 
 function openView(name) {
   document.body.dataset.view = name;
   for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== `view-${name}`;
   for (const tab of tabs) {
-    if (tab.dataset.open === name) tab.setAttribute("aria-current", "page");
+    if (tab.dataset.open === (PARENT[name] ?? name)) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
   OPENED[name]();
