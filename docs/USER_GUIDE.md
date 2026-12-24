@@ -1,10 +1,46 @@
 # User guide
 
-SkyDeck 0.1.0 has one screen, the live dashboard. Later versions add more; see the [roadmap](../ROADMAP.md).
+SkyDeck has four views: **Flight**, **Map**, **Logbook** and **Settings**. The co-pilot strip above them stays visible
+in every view.
+
+## Before each flight
+
+1. On **Map**, search for your destination and choose it. Descent and fuel guidance need it.
+2. In **Settings**, enter V1 and rotate speed. SkyDeck remembers them for each aircraft.
+3. Turn **Voice** on for the device that should speak.
+
+Everything else happens by itself.
+
+## Co-pilot
+
+The strip shows the phase of flight and the most useful advice, for example "1,200 ft above the descent path. Descend
+at 2,100 ft/min to arrive on time." Alerts take its place for a few seconds: blue for information, amber for caution
+and red for a warning.
+
+Tap **Voice off** to turn speech on. Each device has its own switch, so only one needs to speak. After reloading the
+page, browsers stay silent until you tap it once; the button then says **Tap for voice**. For sound from the PC itself,
+turn voice on in the browser there and leave the page open behind MSFS.
+
+| Alert | When |
+| --- | --- |
+| V1, Rotate | At the speeds you entered, during the takeoff roll |
+| 1,000 to 10 ft | At 1000, 500, 100, 50, 40, 30, 20 and 10 ft above the ground, when descending |
+| Top of descent | 2 minutes before, and at the point where a 3:1 descent reaches the destination |
+| Gear | Gear up below 1,000 ft while descending |
+| Sink rate | Descending faster than 1,000 ft/min plus your height, for example 1,500 ft/min at 500 ft |
+| Stall, Overspeed | When the aircraft's own warning is active |
+| Bank angle | Above the limit in Settings, normally 35° |
+| Over 250 kt | Above 255 kt below 10,000 ft for 4 seconds |
+| Low fuel | Below your reserve or, if none is set, below 8% |
+| Arrival below reserve | In cruise, when the fuel on arrival will be below your reserve |
+| Parking brake | Set while moving |
+
+The top of descent uses the direct distance and the airport's elevation. If your route has detours, you can start down a
+little later. For aerobatics or fighter jets, switch off Bank angle and Over 250 kt in Settings.
 
 ## Flight display
 
-The upper part (the left part in landscape) works like an aircraft's primary flight display. The blue and
+In the Flight view, the upper part (the left part in landscape) works like an aircraft's primary flight display. The blue and
 brown background is the horizon and moves with the aircraft. The yellow symbol is your aircraft: above the
 horizon line means nose up. The scale lines are 5 degrees apart.
 
@@ -43,6 +79,44 @@ heading, **NAV** navigation, **APPR** approach, **ALT** altitude hold. Inactive 
 Amber marks something to notice: parking brake set, gear moving, or sim rate other than 1×. A dash means the
 simulator did not provide the value.
 
+## Trip
+
+| Value | Meaning |
+| --- | --- |
+| Route | Departure, detected automatically, and your destination |
+| Distance, Time to go | Direct distance, and time at the current ground speed |
+| Descent in | Time to the top of descent, in cruise |
+| Descent path | Height above or below a 3:1 descent to the destination |
+| Fuel burn | Average of the last 2 minutes |
+| Fuel on arrival | Expected at the current burn. In a descent it is too low if you still have to level off with power, and too high in a long idle descent |
+| Fuel lasts | Time until empty at the current burn |
+
+## Map
+
+The orange line is your path and the dashed blue line leads straight to the destination. Drag the map to look around,
+and tap **Follow aircraft** to return. Clear the search field to remove the destination. Map images need internet.
+
+## Landing result
+
+A card appears a few seconds after touchdown, and the result goes into the logbook. The score starts from the
+touchdown rate:
+
+| Touchdown rate | Score | Label |
+| --- | --- | --- |
+| Up to 100 ft/min | 90 to 100 | Butter |
+| Up to 200 | 75 to 90 | Smooth |
+| Up to 350 | 55 to 75 | Acceptable |
+| Up to 600 | 30 to 55 | Firm |
+| More | 0 to 30 | Hard |
+
+Each bounce costs 8 points. Load above 1.5 g and bank above 5° cost points too. The label follows the final score.
+
+## Logbook
+
+Flights are saved from the initial climb until you park with the parking brake set or the engine off. If MSFS crashes,
+the flight up to that point is kept. A pause does not count as flying time. **Download as CSV** exports all flights.
+Simulated flights have a separate logbook.
+
 ## Messages
 
 | Message | What to do |
@@ -62,4 +136,4 @@ simulator did not provide the value.
 | Fenix A320 | Flight data should work. Autopilot labels, flaps and parking brake can be wrong |
 | Other add-ons | Flight data should work. Autopilot and system states depend on the add-on |
 
-None of this has been confirmed in the simulator yet; 0.1.0 was tested in mock mode.
+None of this has been confirmed in the simulator yet; 0.2.0 was tested in mock mode.

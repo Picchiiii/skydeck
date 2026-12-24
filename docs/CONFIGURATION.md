@@ -1,10 +1,23 @@
 # Configuration
 
-SkyDeck 0.1.0 is configured with command line options and two kinds of data file. A settings page comes in 0.8.0.
+Most settings are on the **Settings** page. Command line options and data files cover the rest.
+
+## Settings page
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| V1, Rotate | empty | Takeoff speeds in knots, 20 to 250, stored for each aircraft |
+| Reserve fuel | empty | In kg. Used for the low fuel and arrival fuel alerts |
+| Bank angle | `35` | Limit for the bank alert in degrees, 10 to 90 |
+| Alerts | all on | Each alert can be switched off, for all devices |
+| Voice | off | Stored on each device |
+
+Settings and logbook are in `%LOCALAPPDATA%\SkyDeck\skydeck.sqlite3`. To back them up, stop SkyDeck and copy that file.
+Mock mode uses `skydeck-mock.sqlite3`.
 
 ## Command line options
 
-Usage: `.\.venv\Scripts\python -m skydeck [options]`
+Usage: `.\start.bat [options]`, or `.\.venv\Scripts\python -m skydeck [options]`. `start.bat` always adds `--open`.
 
 | Option | Default | Purpose |
 | --- | --- | --- |
@@ -12,6 +25,9 @@ Usage: `.\.venv\Scripts\python -m skydeck [options]`
 | `--host` | `0.0.0.0` | Address to listen on. `127.0.0.1` allows this PC only |
 | `--lan-ip` | detected | Address shown in the QR code |
 | `--no-qr` | off | Do not print the QR code |
+| `--open` | off | Open the page in the default browser |
+| `--check` | | Check this PC for common problems and exit |
+| `--data-dir` | `%LOCALAPPDATA%\SkyDeck` | Folder for settings and logbook |
 | `--log-level` | `info` | `debug`, `info`, `warning` or `error` |
 | `--version` | | Print the version and exit |
 | `--mock` | off | Simulate a flight instead of reading MSFS |
@@ -22,7 +38,7 @@ Usage: `.\.venv\Scripts\python -m skydeck [options]`
 Example, a fast flight that starts at the descent:
 
 ```powershell
-.\.venv\Scripts\python -m skydeck --mock --mock-start descent --mock-speed 5
+.\start.bat --mock --mock-start descent --mock-speed 5
 ```
 
 ## SimVars

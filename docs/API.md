@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "0.1.0"}
+{"name": "SkyDeck", "version": "0.2.0"}
 ```
 
 ### GET /api/status
@@ -27,6 +27,80 @@ Returns the latest [telemetry](#telemetry) object, or status 503 if there is non
 {"detail": "No data from the simulator yet"}
 ```
 
+### GET /api/copilot
+
+Returns the latest [copilot](#copilot) object.
+
+### PUT /api/destination
+
+Sets the destination, or clears it with `null`. Returns the new [copilot](#copilot) object, or status 404 for an unknown
+code.
+
+```json
+{"icao": "LSGG"}
+```
+
+### GET /api/airports?q=geneva
+
+Finds up to 8 airports by code, city or name. `size` is `L`, `M` or `S`.
+
+```json
+[{"icao": "LSGG", "name": "Geneva International Airport", "city": "Geneva", "lat": 46.2381, "lon": 6.10895, "elevation_ft": 1411.0, "size": "L"}]
+```
+
+### GET /api/track
+
+Returns the path of the current flight as latitude and longitude.
+
+```json
+{"points": [[47.4535, 8.5565], [47.4552, 8.569]]}
+```
+
+### GET /api/settings
+
+```json
+{
+  "alerts": [{"id": "heights", "label": "Height callouts, 1,000 to 10 ft", "on": true}],
+  "reserve_kg": 1500,
+  "bank_limit_deg": 35,
+  "v_speeds": {"Airbus A320 Neo Asobo": {"v1": 135, "vr": 140}}
+}
+```
+
+### PATCH /api/settings
+
+Changes only what the request contains and returns all settings. Invalid values give status 422. Here `alerts` is an
+object:
+
+```json
+{"alerts": {"bank": false}, "reserve_kg": 1500}
+```
+
+### GET /api/logbook
+
+Returns all flights and the last 200 landings, newest first. The database columns are described in
+[ARCHITECTURE.md](ARCHITECTURE.md#database).
+
+```json
+{
+  "totals": {"flights": 1, "air_s": 1647.0, "distance_nm": 127.8, "airports": 2, "favourite_aircraft": "Airbus A320 Neo Asobo"},
+  "flights": [{"id": "f27e…", "departure": "LSZH", "arrival": "LSGG", "landing_fpm": 160, "landing_score": 81, "landing_label": "Smooth"}],
+  "landings": [{"id": 1, "flight_id": "f27e…", "airport": "LSGG", "fpm": 160, "score": 81, "label": "Smooth"}]
+}
+```
+
+### GET /api/logbook.csv
+
+Downloads all flights as CSV.
+
+### GET /api/connect
+
+Returns the addresses for other devices and a QR code for the first one, or `null` without a network.
+
+```json
+{"urls": ["http://192.168.1.20:8420"], "qr_svg": "<svg …>"}
+```
+
 ## WebSocket
 
 Connect to `ws://<PC address>:8420/ws`. Every message is an object with `type` and `data`. Ignore types you do not
@@ -37,7 +111,7 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "0.1.0", "mock": false}}
+{"type": "hello", "data": {"version": "0.2.0", "mock": false}}
 ```
 
 ### status
@@ -66,21 +140,24 @@ provide it.
   "type": "telemetry",
   "data": {
     "aircraft": "Airbus A320 Neo SkyDeck Mock",
-    "lat": 46.33234,
-    "lon": 6.271909,
-    "alt_msl_ft": 3954.7,
-    "alt_agl_ft": 2543.4,
+    "lat": 46.332339,
+    "lon": 6.271906,
+    "alt_msl_ft": 4077.3,
+    "alt_agl_ft": 2666.0,
     "on_ground": false,
     "ias_kt": 180.0,
-    "tas_kt": 191.7,
-    "mach": 0.294,
-    "gs_kt": 176.2,
-    "vs_fpm": -934.0,
+    "tas_kt": 192.1,
+    "mach": 0.295,
+    "gs_kt": 177.4,
+    "vs_fpm": -986.0,
     "hdg_mag_deg": 228.1,
     "hdg_true_deg": 231.1,
-    "pitch_deg": 2.5,
+    "pitch_deg": 2.4,
     "bank_deg": 0.0,
     "g_force": 1.0,
+    "touchdown_fpm": 0.0,
+    "stall_warning": false,
+    "overspeed_warning": false,
     "gear_retractable": true,
     "gear_down": false,
     "gear_pct": 0.0,
@@ -97,16 +174,16 @@ provide it.
     "ap_heading_target_deg": 228.0,
     "ap_altitude_target_ft": 4000.0,
     "ap_speed_target_kt": 160.0,
-    "fuel_kg": 5056.0,
+    "fuel_kg": 5046.9,
     "fuel_pct": 26.5,
-    "wind_dir_deg": 252.8,
-    "wind_kt": 16.7,
-    "headwind_kt": 15.5,
-    "crosswind_kt": 6.2,
-    "oat_c": 7.2,
+    "wind_dir_deg": 253.0,
+    "wind_kt": 15.8,
+    "headwind_kt": 14.7,
+    "crosswind_kt": 5.9,
+    "oat_c": 6.9,
     "sim_rate": 1.0,
-    "time_utc_s": 37676,
-    "time_local_s": 44876
+    "time_utc_s": 37670,
+    "time_local_s": 44870
   }
 }
 ```
@@ -124,6 +201,7 @@ fields describe the autopilot. These fields need more explanation:
 | `vs_fpm` | Positive is climbing |
 | `pitch_deg` | Positive is nose up |
 | `bank_deg` | Positive is right |
+| `touchdown_fpm` | Sink rate of the last touchdown, always positive |
 | `gear_down` | Position of the gear lever |
 | `gear_pct` | 0 is up, 100 is down |
 | `flaps_max` | Highest lever position |
@@ -134,3 +212,49 @@ fields describe the autopilot. These fields need more explanation:
 | `crosswind_kt` | Positive comes from the right |
 | `time_utc_s` | Simulator time, seconds since midnight UTC |
 | `time_local_s` | Simulator time, seconds since local midnight |
+
+### copilot
+
+Sent every second during a flight. Values that are unknown or make no sense in the current phase are `null`.
+
+```json
+{
+  "type": "copilot",
+  "data": {
+    "phase": "descent",
+    "flight_id": "f27e309fc52243e5abc96f7bfd87fb98",
+    "departure": "LSZH",
+    "destination": {"icao": "LSGG", "name": "Geneva International Airport", "city": "Geneva", "lat": 46.2381, "lon": 6.10895, "elevation_ft": 1411.0, "size": "L"},
+    "air_min": 16,
+    "distance_nm": 42.3,
+    "ete_min": 7.7,
+    "tod_min": null,
+    "path_deviation_ft": -278.2,
+    "required_vs_fpm": -1804.3,
+    "burn_kgh": 1320.0,
+    "endurance_min": 234.7,
+    "fuel_at_destination_kg": 4995.8,
+    "v_speeds": {"v1": 135, "vr": 140},
+    "advice": "On the descent path. Descend at 1,800 ft/min to arrive on time."
+  }
+}
+```
+
+`phase` is `parked`, `taxi`, `takeoff`, `climb`, `cruise`, `descent`, `approach`, `landed` or `null`.
+
+### alert
+
+Sent when the co-pilot has something to say. `level` is `callout`, `info`, `caution` or `warning`. `say` is worded for
+speech.
+
+```json
+{"type": "alert", "data": {"id": "gear", "level": "warning", "text": "Gear not down", "say": "Too low, gear"}}
+```
+
+### landing
+
+Sent about 4 seconds after touchdown.
+
+```json
+{"type": "landing", "data": {"fpm": 160, "g_force": 1.08, "pitch_deg": 5.3, "bank_deg": 0.0, "ias_kt": 138.0, "gs_kt": 132.3, "headwind_kt": 8.9, "crosswind_kt": 3.3, "bounces": 0, "score": 81, "label": "Smooth", "airport": "LSGG"}}
+```

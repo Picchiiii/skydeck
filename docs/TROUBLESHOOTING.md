@@ -1,6 +1,7 @@
 # Troubleshooting
 
-For more detail in the log, start SkyDeck with `--log-level debug`.
+First run `.\start.bat --check`. It finds the most common problems. For more detail in the log, start SkyDeck with
+`--log-level debug`.
 
 ## My phone cannot open the page
 
@@ -23,6 +24,24 @@ Go through these in order:
 
 You opened SkyDeck through a domain name or from outside the local network. Use the address SkyDeck prints.
 
+## It worked before, but now my phone cannot connect
+
+The PC's address changes when it switches between Wi-Fi, cable and USB tethering. Scan the QR code under **Settings** on
+the PC again. A firewall rule for one kind of network, Public or Private, does not cover the other; `--check` shows
+which applies.
+
+## The co-pilot does not speak
+
+- The button at the top must say **Voice on**. If it says **Tap for voice**, tap it.
+- Turn up the media volume and switch off silent mode. Use **Settings > Test voice**.
+- Check that the alert is switched on in Settings.
+- V1 and rotate need your speeds, and top of descent needs a destination.
+- A phone stops speaking when its screen locks.
+
+## The map stays dark
+
+Map images come from the internet. The aircraft, trail and destination still work without it.
+
 ## It stays on "Waiting for MSFS…"
 
 - Check that MSFS runs on the same PC and has reached the main menu.
@@ -31,7 +50,8 @@ You opened SkyDeck through a domain name or from outside the local network. Use 
 
 ## "No module named SimConnect"
 
-Install again inside the virtual environment: `.\.venv\Scripts\python -m pip install -e .`
+Install again inside the virtual environment: `.\.venv\Scripts\python -m pip install -e .` or delete the `.venv`
+folder and run `start.bat`.
 
 ## "Port 8420 is in use"
 
@@ -54,7 +74,7 @@ standard pressure.
 
 ## Units are wrong
 
-Weights are in kg, altitudes in feet and speeds in knots. Choosing other units comes in 0.8.0.
+Weights are in kg, altitudes in feet and speeds in knots. Choosing other units comes in 0.7.0.
 
 ## High CPU use
 

@@ -11,7 +11,11 @@ flowchart LR
     subgraph loop [Event loop]
         Hub[Hub<br>builds Telemetry] --> WS[WebSocket /ws]
         Hub --> REST[REST /api]
+        Hub --> Tracker[FlightTracker<br>phases, alerts, landings]
+        Tracker -->|alerts, landings| Hub
     end
+    Tracker --> DB[(SQLite<br>own thread)]
+    DB --> REST
     WS --> Browser[Browsers on the LAN]
     REST --> Browser
 ```
@@ -20,6 +24,9 @@ flowchart LR
   at this level, so everything after it runs the same code in both modes.
 - **`build_telemetry`** converts raw values into an immutable `Telemetry` snapshot.
 - **`Hub`** keeps the latest snapshot and status and distributes both.
+- **`FlightTracker`** (`skydeck/flight/`) follows the flight. It knows neither the network nor the clock: it receives
+  telemetry and elapsed simulator time, and returns messages through a callback. Tests fly whole flights through it.
+- **`Storage`** runs all SQLite work on one worker thread. Writes return at once.
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
 - **Frontend** (`skydeck/web/`) is static and has no build step.
 
@@ -64,6 +71,10 @@ sequenceDiagram
     loop 5 to 30 times per second
         SkyDeck->>Browser: telemetry
     end
+    loop every second
+        SkyDeck->>Browser: copilot
+    end
+    SkyDeck->>Browser: alert, landing (when they happen)
     Note over Browser,SkyDeck: status is sent again on every change
 ```
 
@@ -77,10 +88,79 @@ If MSFS does not know a variable, it leaves it out of the reply, and all later v
 matches the error to the variable by packet number, removes it and registers the rest again. It also drops any
 message whose value count does not match. A rejected variable appears as `null`.
 
-## Planned: database
+## Flight phases
 
-SQLite arrives in 0.3.0 for the logbook, landings and settings. The schema will be documented here.
+```mermaid
+stateDiagram-v2
+    [*] --> parked
+    parked --> taxi: moving
+    taxi --> takeoff: over 40 kt
+    takeoff --> taxi: rejected, under 30 kt
+    takeoff --> climb: above 1,000 ft
+    climb --> cruise: level for 30 s
+    cruise --> climb: climbing
+    cruise --> descent: over 300 ft/min down
+    descent --> cruise: level for 30 s
+    descent --> climb: climbing
+    descent --> approach: below 2,500 ft with gear and flaps, or below 1,000 ft
+    approach --> climb: go-around
+    approach --> landed: touchdown
+    landed --> takeoff: touch and go
+    landed --> taxi: under 30 kt
+    taxi --> parked: stopped, brake set or engine off
+```
 
-## Planned: flight phases
+Vertical speed is smoothed over 6 seconds, and most conditions must hold for a few seconds. Touchdown leads to `landed`
+from every airborne phase. If SkyDeck starts during a flight, the first sample decides the phase.
 
-The flight phase detector arrives in 0.3.0. Its state machine will be documented here.
+A position jump or a different aircraft means that another flight was loaded; the tracker then starts again. A lost
+connection alone does not end a flight.
+
+## Landing measurement
+
+The sink rate comes from `PLANE TOUCHDOWN NORMAL VELOCITY` if the variable changed at touchdown. Otherwise the last
+vertical speed before contact is used, sampled at 30 Hz. After a bounce, the hardest contact counts. The highest G-force
+within 1.5 seconds of each contact is kept. The result is final after 4 seconds on the ground.
+
+## Database
+
+`PRAGMA user_version` holds the schema version, now 1. SkyDeck refuses to open a newer one.
+
+```mermaid
+erDiagram
+    flights ||--o{ landings : has
+    flights {
+        text id PK
+        text started_at "UTC"
+        text aircraft
+        text departure "ICAO"
+        text arrival "ICAO"
+        real block_s
+        real air_s
+        real distance_nm
+        real fuel_used_kg
+        real max_alt_ft
+        int complete "parked after landing"
+    }
+    landings {
+        int id PK
+        text flight_id FK
+        text at "UTC"
+        text airport "ICAO"
+        int fpm
+        real g_force
+        real pitch_deg
+        real bank_deg
+        real ias_kt
+        real gs_kt
+        real headwind_kt
+        real crosswind_kt
+        int bounces
+        int score
+        text label
+    }
+    settings {
+        int id PK "always 1"
+        text value "JSON"
+    }
+```

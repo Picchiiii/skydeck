@@ -15,12 +15,13 @@ the current one.
 .\.venv\Scripts\ruff format . ; .\.venv\Scripts\ruff check .
 ```
 
-The .exe build arrives in 0.9.0.
+`start.bat` does the same for users. The .exe build arrives in 0.8.0.
 
 ## Architecture
 
 A source thread (`SimConnectSource` or `MockSource`) produces raw values. `call_soon_threadsafe` hands them
 to the `Hub` on the event loop, which builds a `Telemetry` snapshot and pushes it to every WebSocket client.
+The hub also feeds the `FlightTracker`, which detects phases, raises alerts and writes the logbook.
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 | Path | Content |
@@ -30,6 +31,10 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/hub.py` | Latest state, distribution to clients |
 | `skydeck/network.py` | LAN address detection, LAN-only middleware |
 | `skydeck/sim/` | Data sources, SimVar loading, telemetry conversion |
+| `skydeck/flight/` | Phases, alerts, landings, descent and fuel maths, airports; `tracker.py` ties them together |
+| `skydeck/storage.py` | SQLite logbook and settings, on its own thread |
+| `skydeck/settings.py` | Settings model with defaults |
+| `skydeck/doctor.py` | `--check` and the firewall warning |
 | `skydeck/api/` | REST and WebSocket endpoints |
 | `skydeck/data/simvars.toml` | Every SimVar name |
 | `skydeck/data/aircraft/` | One profile per aircraft |
@@ -59,7 +64,14 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **An aircraft profile**: add a `.toml` file to `skydeck/data/aircraft/`. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md#aircraft-profiles).
 
-**Alerts and checklists** do not exist yet (0.4.0 and 0.6.0).
+**An alert**: add a `Rule` to `RULES` in `skydeck/flight/alerts.py` and a case to `tests/test_alerts.py`. The settings
+page picks it up by itself. Describe it in `docs/USER_GUIDE.md`. `test_a_normal_flight_has_only_the_expected_calls`
+must still pass: a false alarm is worse than a missing one.
+
+**A setting**: add a field with a default to `Settings`, an input to `index.html` and `settings.js`, and a line to
+`docs/CONFIGURATION.md`.
+
+**Checklists** do not exist yet (0.4.0).
 
 ## Gotchas
 
@@ -71,6 +83,11 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - The package's `SIMCONNECT_RECV_EXCEPTION` struct is wrong: its `UNKNOWN_SENDID` field holds the real send id.
 - An `L:` variable that does not exist reads as 0 without any error. Never add a guessed name.
 - Aircraft-specific `L:` variables need MSFS 2020 Sim Update 12 or newer.
+- Time in `skydeck/flight/` is simulator time, passed in as `dt`. Never use the wall clock there, or time
+  acceleration breaks it.
+- `PLANE ALT ABOVE GROUND` is not zero on the ground for large aircraft. The tracker subtracts the value it saw there.
+- `PLANE TOUCHDOWN NORMAL VELOCITY` keeps its old value until the next landing, and some aircraft never set it.
+- Browsers block speech until the user has tapped the page once.
 - SimConnect calls belong on the source thread, hub calls on the event loop.
 - Browsers allow service workers and the wake lock only over HTTPS or on localhost.
 
@@ -83,6 +100,6 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Don't
 
 - Don't hard-code SimVar names outside `simvars.toml` and the aircraft profiles.
-- Don't load anything from the internet in the frontend, except map tiles from 0.2.0.
-- Don't weaken `LanOnlyMiddleware`. From 0.7.0 it also protects the simulator controls.
+- Don't load anything from the internet in the frontend, except map tiles.
+- Don't weaken `LanOnlyMiddleware`. From 0.5.0 it also protects the simulator controls.
 - Don't block the event loop or poll faster than `RatePolicy` allows.

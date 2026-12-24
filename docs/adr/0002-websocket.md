@@ -4,7 +4,7 @@ Status: accepted, 2026-12-25
 
 ## Context
 
-Browsers need up to 30 updates per second. Repeated HTTP requests at that rate waste CPU, and server-sent events go only one way, while remote controls (0.7.0) will need both directions.
+Browsers need up to 30 updates per second. Repeated HTTP requests at that rate waste CPU, and server-sent events go only one way, while remote controls (0.5.0) will need both directions.
 
 ## Decision
 

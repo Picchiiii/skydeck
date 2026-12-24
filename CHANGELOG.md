@@ -5,6 +5,25 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
+### Added
+
+- Co-pilot strip with the flight phase and advice for the current situation.
+- Spoken and on-screen alerts: V1, rotate, heights from 1,000 to 10 ft, top of descent, gear, speed below
+  10,000 ft, overspeed, stall, bank, sink rate, fuel and parking brake. Each can be switched off.
+- Live map with trail, destination search and follow mode.
+- Trip figures: distance, time to go, descent path, fuel burn, fuel on arrival and endurance.
+- Flight phase detection, landing analyzer with score, and an automatic logbook with chart and CSV export.
+- Settings page: takeoff speeds per aircraft, reserve fuel, bank limit, alerts and a QR code.
+- `start.bat`, which installs and starts SkyDeck.
+- `--check`, which examines the PC, and a start-up warning when the firewall blocks other devices.
+
+### Changed
+
+- SkyDeck runs at a lower process priority than MSFS.
+- The simulated flight descends by the 3:1 rule and reports its speed as the sim rate.
+
 ## [0.1.0] - 2026-12-25
 
 ### Added

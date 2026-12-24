@@ -22,6 +22,9 @@ The names live in [`simvars.toml`](../skydeck/data/simvars.toml). A test checks 
 | `pitch` | `PLANE PITCH DEGREES` | degrees | Pitch (the sim reports nose up as negative) |
 | `bank` | `PLANE BANK DEGREES` | degrees | Bank (the sim reports right as negative) |
 | `g_force` | `G FORCE` | gforce | Load factor |
+| `touchdown_velocity` | `PLANE TOUCHDOWN NORMAL VELOCITY` | feet per second | Sink rate of the last touchdown |
+| `stall_warning` | `STALL WARNING` | bool | Stall alert |
+| `overspeed_warning` | `OVERSPEED WARNING` | bool | Overspeed alert |
 | `gear_retractable` | `IS GEAR RETRACTABLE` | bool | Hides gear transit on fixed-gear aircraft |
 | `gear_handle` | `GEAR HANDLE POSITION` | bool | Gear lever down |
 | `gear_extended` | `GEAR TOTAL PCT EXTENDED` | percent over 100 | Gear extension, 0 to 1 |
@@ -75,4 +78,4 @@ described under [aircraft profiles](CONFIGURATION.md#aircraft-profiles).
 
 ## Control events
 
-None yet. Remote controls arrive in 0.7.0.
+None yet. Remote controls arrive in 0.5.0.

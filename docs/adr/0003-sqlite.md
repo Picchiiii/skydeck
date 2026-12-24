@@ -1,6 +1,6 @@
 # 0003: SQLite for storage
 
-Status: accepted, implementation planned for 0.3.0, 2026-12-25
+Status: accepted, implemented in 0.2.0, 2026-12-25
 
 ## Context
 

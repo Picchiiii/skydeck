@@ -28,7 +28,7 @@ do not need MSFS.
 | See a whole flight in about 4 minutes | `--mock-speed 10` |
 | Test reconnecting | `--mock-drop 20` |
 
-The flight starts again one minute after it ends. At high speeds, short events such as the flare span only a
+The simulated flight has its destination set and uses its own logbook. It starts again one minute after it ends. At high speeds, short events such as the flare span only a
 few samples.
 
 ## Checks in the simulator
@@ -40,6 +40,9 @@ Mock mode cannot prove that MSFS behaves as expected. With MSFS running, check t
 - [ ] Values match the cockpit, above all the signs of pitch and bank
 - [ ] Pausing, returning to the menu and closing MSFS show the right message
 - [ ] Changing aircraft logs the right profile
+- [ ] Height callouts match the aircraft's own, and 10 ft is called just before touchdown
+- [ ] The landing rate is plausible for a default aircraft and for each add-on
+- [ ] Parking, then loading another flight, gives two logbook entries
 
 ## Debugging
 
