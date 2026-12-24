@@ -24,6 +24,10 @@ function utter(text) {
 /** @param {{level: string, say: string}} alert */
 export function speak(alert) {
   if (!wanted || !unlocked) return;
+  if (reading) {
+    speechSynthesis.cancel();
+    reading = false;
+  }
   if (["callout", "warning"].includes(alert.level)) {
     // "50" is worthless once the aircraft is at 20, so urgent words interrupt.
     if (speechSynthesis.speaking) speechSynthesis.cancel();
@@ -31,6 +35,16 @@ export function speak(alert) {
     return;
   }
   utter(alert.say);
+}
+
+let reading = false;
+
+/** Read a checklist item. It replaces the previous item, but never an alert. */
+export function read(text) {
+  if (!wanted || !unlocked || (speechSynthesis.speaking && !reading)) return;
+  speechSynthesis.cancel();
+  reading = true;
+  utter(text);
 }
 
 /** Speak a sample, turning voice on if needed. */

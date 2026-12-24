@@ -88,6 +88,10 @@
         </section>
 
         <section class="wide">
+          <button type="button" class="next-check" id="next-check" data-open="checklist" hidden></button>
+        </section>
+
+        <section class="wide">
           <h2>Trip</h2>
           <dl>
             <div><dt>Route</dt><dd data-trip="route">–</dd></div>
@@ -151,6 +155,19 @@
       <div id="plan-facts"></div>
       <div id="weather"></div>
       <p class="note">Weather from aviationweather.gov. For flight simulation only.</p>
+    </div>
+
+    <div class="view view-page" id="view-checklist" hidden>
+      <div id="checklist-parts" role="group" aria-label="Lists"></div>
+      <h1 id="checklist-title">Checklist</h1>
+      <ul id="checklist-items"></ul>
+      <p id="checklist-message" role="status"></p>
+      <div class="fields">
+        <button type="button" id="checklist-next">Next list</button>
+        <button type="button" id="checklist-reset">Start over</button>
+        <label>Checklist for this aircraft <select id="checklist-choice"></select></label>
+      </div>
+      <p class="note">For flight simulation only.</p>
     </div>
 
     <div class="view view-map" id="view-map" hidden>
@@ -231,6 +248,7 @@
   <nav aria-label="Views">
     <button type="button" data-open="flight" aria-current="page">Flight</button>
     <button type="button" data-open="briefing">Briefing</button>
+    <button type="button" data-open="checklist">Checklist</button>
     <button type="button" data-open="map">Map</button>
     <button type="button" data-open="logbook">Logbook</button>
     <button type="button" data-open="settings">Settings</button>
