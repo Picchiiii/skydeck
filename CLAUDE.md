@@ -31,7 +31,9 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/hub.py` | Latest state, distribution to clients |
 | `skydeck/network.py` | LAN address detection, LAN-only middleware |
 | `skydeck/sim/` | Data sources, SimVar loading, telemetry conversion |
-| `skydeck/flight/` | Phases, alerts, landings, descent and fuel maths, airports; `tracker.py` ties them together |
+| `skydeck/flight/` | Phases, alerts, landings, descent and fuel maths, airports, plans, routes, weather; `tracker.py` ties them together |
+| `skydeck/flight/dispatcher.py` | Fetches SimBrief plans and weather, partly by itself |
+| `skydeck/online.py` | The only module that uses the internet |
 | `skydeck/storage.py` | SQLite logbook and settings, on its own thread |
 | `skydeck/settings.py` | Settings model with defaults |
 | `skydeck/doctor.py` | `--check` and the firewall warning |
@@ -71,6 +73,8 @@ must still pass: a false alarm is worse than a missing one.
 **A setting**: add a field with a default to `Settings`, an input to `index.html` and `settings.js`, and a line to
 `docs/CONFIGURATION.md`.
 
+**An airline name**: add its ICAO code to `AIRLINES` in `skydeck/flight/plan.py`.
+
 **Checklists** do not exist yet (0.4.0).
 
 ## Gotchas
@@ -90,6 +94,10 @@ must still pass: a false alarm is worse than a missing one.
 - Browsers block speech until the user has tapped the page once.
 - SimConnect calls belong on the source thread, hub calls on the event loop.
 - Browsers allow service workers and the wake lock only over HTTPS or on localhost.
+- SimBrief sends numbers as text and empty elements as `{}` or `[]`. Read them only through the helpers in `plan.py`.
+- Never edit an entry of `MIGRATIONS` in `storage.py`; add a new one.
+- `tests/conftest.py` blocks the internet. Pass a fake `fetch` to `Dispatcher` instead.
+- The clipboard API does not exist over plain HTTP; see `copy` in `logbook.js`.
 
 ## Do
 
@@ -101,5 +109,7 @@ must still pass: a false alarm is worse than a missing one.
 
 - Don't hard-code SimVar names outside `simvars.toml` and the aircraft profiles.
 - Don't load anything from the internet in the frontend, except map tiles.
+- Don't contact another internet service without listing it in `docs/CONFIGURATION.md`, and never send personal data
+  other than the SimBrief username.
 - Don't weaken `LanOnlyMiddleware`. From 0.5.0 it also protects the simulator controls.
 - Don't block the event loop or poll faster than `RatePolicy` allows.

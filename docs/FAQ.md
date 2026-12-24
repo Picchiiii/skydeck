@@ -13,7 +13,12 @@ No. SkyDeck rejects addresses outside your local network. Do not forward its por
 same Wi-Fi can open the dashboard.
 
 **Does it work without internet?**
-Yes, except for map images. Weather and SimBrief (0.3.0) will need it too.
+Yes, except for map images, weather and SimBrief import. See
+[which services SkyDeck contacts](CONFIGURATION.md#internet-services).
+
+**Does SkyDeck send my flights to my virtual airline?**
+No. It records the airline and flight number and prepares a report that you can paste. Use your airline's own software
+if it requires one.
 
 **Can the voice come from my PC instead of my phone?**
 Yes. Turn voice on in the browser on the PC and leave the page open behind MSFS.

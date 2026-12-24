@@ -13,9 +13,13 @@ flowchart LR
         Hub --> REST[REST /api]
         Hub --> Tracker[FlightTracker<br>phases, alerts, landings]
         Tracker -->|alerts, landings| Hub
+        Dispatcher[Dispatcher<br>plans, weather] --> Tracker
+        Dispatcher -->|alerts| Hub
     end
     Tracker --> DB[(SQLite<br>own thread)]
     DB --> REST
+    Dispatcher <-->|HTTPS| Net[SimBrief<br>aviationweather.gov]
+    Dispatcher --> REST
     WS --> Browser[Browsers on the LAN]
     REST --> Browser
 ```
@@ -26,6 +30,8 @@ flowchart LR
 - **`Hub`** keeps the latest snapshot and status and distributes both.
 - **`FlightTracker`** (`skydeck/flight/`) follows the flight. It knows neither the network nor the clock: it receives
   telemetry and elapsed simulator time, and returns messages through a callback. Tests fly whole flights through it.
+- **`Dispatcher`** fetches SimBrief plans and weather. Requests run on a worker thread through `skydeck/online.py`, the
+  only module that uses the internet.
 - **`Storage`** runs all SQLite work on one worker thread. Writes return at once.
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
 - **Frontend** (`skydeck/web/`) is static and has no build step.
@@ -116,6 +122,20 @@ from every airborne phase. If SkyDeck starts during a flight, the first sample d
 A position jump or a different aircraft means that another flight was loaded; the tracker then starts again. A lost
 connection alone does not end a flight.
 
+## Flight plans
+
+`plan.py` converts SimBrief's answer into a `FlightPlan` in SkyDeck's units. SimBrief sends every number as text and
+empty elements as `{}` or `[]`, so the parser accepts all of these. The mock plan `skydeck/data/mock_plan.json` has
+SimBrief's format and goes through the same parser.
+
+`RouteTracker` finds the current leg: the one where flying by way of the aircraft is hardly a detour. It only moves
+forward, which keeps routes that cross themselves in order. More than 40 NM of detour means that the route is not being
+flown, and the direct distance is used.
+
+A plan counts for a flight only if the flight started at the plan's departure airport. Otherwise its speeds, fuel limits
+and flight number are ignored, so an old plan cannot cause false alarms. After parking at the end of a flight, the plan
+is put aside and its id is remembered, so that automatic import does not load it again.
+
 ## Landing measurement
 
 The sink rate comes from `PLANE TOUCHDOWN NORMAL VELOCITY` if the variable changed at touchdown. Otherwise the last
@@ -124,7 +144,8 @@ within 1.5 seconds of each contact is kept. The result is final after 4 seconds 
 
 ## Database
 
-`PRAGMA user_version` holds the schema version, now 1. SkyDeck refuses to open a newer one.
+`PRAGMA user_version` holds the schema version, now 2. `MIGRATIONS` in `storage.py` upgrades older files; SkyDeck refuses to
+open a newer one.
 
 ```mermaid
 erDiagram
@@ -133,6 +154,8 @@ erDiagram
         text id PK
         text started_at "UTC"
         text aircraft
+        text airline "ICAO code, since version 2"
+        text callsign "since version 2"
         text departure "ICAO"
         text arrival "ICAO"
         real block_s
@@ -158,6 +181,11 @@ erDiagram
         int bounces
         int score
         text label
+    }
+    plan {
+        int id PK "always 1"
+        text current "JSON"
+        text finished_id "last flown plan"
     }
     settings {
         int id PK "always 1"

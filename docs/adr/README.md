@@ -10,3 +10,4 @@
 | [0006](0006-http-by-default.md) | HTTP by default, HTTPS optional |
 | [0007](0007-plain-frontend.md) | Frontend without framework or build step |
 | [0008](0008-copilot-on-the-server.md) | Co-pilot logic on the PC, speech in the browser |
+| [0009](0009-standard-library-http.md) | SimBrief and weather through the PC, with the standard library |

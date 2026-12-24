@@ -1,15 +1,41 @@
 # User guide
 
-SkyDeck has four views: **Flight**, **Map**, **Logbook** and **Settings**. The co-pilot strip above them stays visible
+SkyDeck has five views: **Flight**, **Briefing**, **Map**, **Logbook** and **Settings**. The co-pilot strip above them stays visible
 in every view.
 
 ## Before each flight
 
-1. On **Map**, search for your destination and choose it. Descent and fuel guidance need it.
-2. In **Settings**, enter V1 and rotate speed. SkyDeck remembers them for each aircraft.
+1. Generate your flight in SimBrief. SkyDeck loads it within 2 minutes while you are parked, or at once with **Import
+   latest plan** on **Briefing**. Without SimBrief, enter a plan by hand there, or just choose a destination on **Map**.
+2. If the plan has no takeoff speeds, enter V1 and rotate speed in **Settings**. SkyDeck remembers them for each aircraft.
 3. Turn **Voice** on for the device that should speak.
 
 Everything else happens by itself.
+
+## Briefing
+
+Enter your SimBrief username or pilot ID once and tap **Import latest plan**. From then on, new plans load by themselves
+while you are parked, if they are less than a day old. A removed or completed plan does not come back by itself.
+
+A plan sets the destination, the route on the map, the fuel reserves and the takeoff speeds. SimBrief includes takeoff
+speeds only if runway analysis is on when you generate the flight. Speeds you type in after the import replace them. A
+plan is used only for a flight that starts at its departure airport.
+
+The weather covers departure, destination and alternate. Amber text marks difficult conditions: visibility below 1.5 km,
+clouds below 500 ft, thunderstorms, icing or snow, gusts of 25 kt or more, 20 kt of crosswind or 10 kt of tailwind on
+the planned runway. In the forecast, the periods that cover your arrival are highlighted. **Original reports** shows the
+METAR and TAF as published.
+
+This is real-world weather. It matches the simulator only if MSFS uses live weather.
+
+## Virtual airlines
+
+The logbook takes the airline and flight number from the plan, for example IndiGo (IGO) or Air India (AIC), and adds up
+flights, hours and miles for each airline. **Copy report** beside a flight copies its times, fuel and landing rate as
+text, ready to paste into a manual report.
+
+SkyDeck does not send anything to your airline. Keep using the airline's own tracking software if it requires one; both
+can run at the same time.
 
 ## Co-pilot
 
@@ -31,12 +57,14 @@ turn voice on in the browser there and leave the page open behind MSFS.
 | Stall, Overspeed | When the aircraft's own warning is active |
 | Bank angle | Above the limit in Settings, normally 35° |
 | Over 250 kt | Above 255 kt below 10,000 ft for 4 seconds |
-| Low fuel | Below your reserve or, if none is set, below 8% |
-| Arrival below reserve | In cruise, when the fuel on arrival will be below your reserve |
+| Low fuel | Below your reserve or the final reserve of the plan, whichever is higher. Without either, below 8% |
+| Arrival below reserve | In cruise, when the fuel on arrival will be below your reserve, or below the plan's final reserve plus the fuel to the alternate |
 | Parking brake | Set while moving |
+| New SimBrief plan | When a plan was loaded automatically |
+| Arrival weather | Once, 10 minutes before the top of descent or when the descent starts |
 
-The top of descent uses the direct distance and the airport's elevation. If your route has detours, you can start down a
-little later. For aerobatics or fighter jets, switch off Bank angle and Over 250 kt in Settings.
+The top of descent uses the distance along the planned route and the airport's elevation. Without a plan it uses the
+direct distance, so with detours you can start down a little later. For aerobatics or fighter jets, switch off Bank angle and Over 250 kt in Settings.
 
 ## Flight display
 
@@ -84,7 +112,8 @@ simulator did not provide the value.
 | Value | Meaning |
 | --- | --- |
 | Route | Departure, detected automatically, and your destination |
-| Distance, Time to go | Direct distance, and time at the current ground speed |
+| Next waypoint | Next point of the planned route, and the distance to it |
+| Distance, Time to go | Distance along the planned route, or direct without one, and time at the current ground speed |
 | Descent in | Time to the top of descent, in cruise |
 | Descent path | Height above or below a 3:1 descent to the destination |
 | Fuel burn | Average of the last 2 minutes |
@@ -93,7 +122,8 @@ simulator did not provide the value.
 
 ## Map
 
-The orange line is your path and the dashed blue line leads straight to the destination. Drag the map to look around,
+The orange line is your path and the blue line with dots is the planned route. Without a plan, or
+after you choose another destination, a dashed blue line leads straight there. Drag the map to look around,
 and tap **Follow aircraft** to return. Clear the search field to remove the destination. Map images need internet.
 
 ## Landing result
@@ -114,7 +144,8 @@ Each bounce costs 8 points. Load above 1.5 g and bank above 5° cost points too.
 ## Logbook
 
 Flights are saved from the initial climb until you park with the parking brake set or the engine off. If MSFS crashes,
-the flight up to that point is kept. A pause does not count as flying time. **Download as CSV** exports all flights.
+the flight up to that point is kept. A pause does not count as flying time. **Copy report** copies one flight as text, and
+**Download as CSV** exports all flights.
 Simulated flights have a separate logbook.
 
 ## Messages
@@ -136,4 +167,4 @@ Simulated flights have a separate logbook.
 | Fenix A320 | Flight data should work. Autopilot labels, flaps and parking brake can be wrong |
 | Other add-ons | Flight data should work. Autopilot and system states depend on the add-on |
 
-None of this has been confirmed in the simulator yet; 0.2.0 was tested in mock mode.
+None of this has been confirmed in the simulator yet; 0.3.0 was tested in mock mode.

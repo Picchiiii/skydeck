@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "0.2.0"}
+{"name": "SkyDeck", "version": "0.3.0"}
 ```
 
 ### GET /api/status
@@ -40,6 +40,67 @@ code.
 {"icao": "LSGG"}
 ```
 
+### GET /api/plan
+
+Returns the current flight plan, or `null`. Weights are in kg, times in Unix seconds. `takeoff`, `fuel`, `alternate`
+and most other values can be `null` or empty, especially in plans entered by hand.
+
+```json
+{
+  "id": "100000001", "source": "simbrief", "created_at": 1798156800,
+  "airline": "IGO", "airline_name": "IndiGo", "flight_number": "2045", "callsign": "IGO2045",
+  "aircraft": "A320-251N", "registration": "VT-ABC",
+  "origin": {"icao": "VIDP", "name": "Indira Gandhi Intl", "runway": "28", "lat": 28.5665, "lon": 77.1031, "elevation_ft": 777},
+  "destination": {"icao": "VABB", "name": "Chhatrapati Shivaji", "runway": "27", "lat": 19.0887, "lon": 72.8679, "elevation_ft": 39},
+  "alternate": null, "cruise_ft": 35000, "route": "…", "distance_nm": 650, "ete_min": 105, "departs_at": 1798192800,
+  "passengers": 170, "cost_index": "20",
+  "fuel": {"ramp": 7600, "trip": 4300, "alternate": 1500, "reserve": 1100, "landing": 3000},
+  "takeoff": {"v1": 138, "vr": 140, "v2": 144, "flaps": "1", "flex_c": 55},
+  "waypoints": [{"ident": "VIDP", "lat": 28.5665, "lon": 77.1031, "altitude_ft": null, "airway": ""}]
+}
+```
+
+### POST /api/plan/simbrief
+
+Imports the latest plan of the SimBrief user in the settings and returns it. Status 502 means that SimBrief could not
+be reached or had no usable plan; `detail` says why.
+
+### PUT /api/plan
+
+Creates a direct plan. `cruise_ft` and `aircraft` are optional. Returns the plan, or status 404 for an unknown airport.
+
+```json
+{"origin": "VIDP", "destination": "VABB", "cruise_ft": 35000, "aircraft": "A320neo"}
+```
+
+### DELETE /api/plan
+
+Removes the plan.
+
+### GET /api/briefing
+
+Returns the plan and the decoded weather at its airports, or at the destination if there is no plan. Reports are at
+most 5 minutes old. If the weather service fails, `error` has a message and `weather` is empty.
+
+```json
+{
+  "plan": null,
+  "weather": [{
+    "role": "Destination", "icao": "VABB", "name": "Chhatrapati Shivaji",
+    "metar": {
+      "raw": "METAR VABB 241900Z 29004KT 1800 HZ NSC 24/19 Q1013 NOSIG", "observed_at": 1798138800,
+      "text": "Wind 290° 4 kt. Visibility 1.8 km. Haze.", "temperature": "24 °C, dew point 19 °C",
+      "qnh": "1013 hPa (29.91 inHg)", "category": "IFR",
+      "runway_wind": {"runway": "27", "headwind_kt": 4, "crosswind_kt": 1}, "cautions": []
+    },
+    "taf": {"raw": "TAF …", "periods": [
+      {"from": 1798146000, "to": 1798174800, "label": "Changing to", "text": "Visibility 2.2 km. Mist.", "at_arrival": true, "cautions": []}
+    ]}
+  }],
+  "error": null
+}
+```
+
 ### GET /api/airports?q=geneva
 
 Finds up to 8 airports by code, city or name. `size` is `L`, `M` or `S`.
@@ -63,7 +124,9 @@ Returns the path of the current flight as latitude and longitude.
   "alerts": [{"id": "heights", "label": "Height callouts, 1,000 to 10 ft", "on": true}],
   "reserve_kg": 1500,
   "bank_limit_deg": 35,
-  "v_speeds": {"Airbus A320 Neo Asobo": {"v1": 135, "vr": 140}}
+  "v_speeds": {"Airbus A320 Neo Asobo": {"v1": 135, "vr": 140}},
+  "simbrief_user": "",
+  "simbrief_auto": true
 }
 ```
 
@@ -78,13 +141,14 @@ object:
 
 ### GET /api/logbook
 
-Returns all flights and the last 200 landings, newest first. The database columns are described in
+Returns all flights, the last 200 landings, newest first, and totals per airline. The database columns are described in
 [ARCHITECTURE.md](ARCHITECTURE.md#database).
 
 ```json
 {
   "totals": {"flights": 1, "air_s": 1647.0, "distance_nm": 127.8, "airports": 2, "favourite_aircraft": "Airbus A320 Neo Asobo"},
-  "flights": [{"id": "f27e…", "departure": "LSZH", "arrival": "LSGG", "landing_fpm": 160, "landing_score": 81, "landing_label": "Smooth"}],
+  "airlines": [{"airline": "IGO", "name": "IndiGo", "flights": 1, "air_s": 1647.0, "distance_nm": 127.8}],
+  "flights": [{"id": "f27e…", "airline": "IGO", "callsign": "IGO2045", "departure": "LSZH", "arrival": "LSGG", "landing_fpm": 160, "landing_score": 81, "landing_label": "Smooth"}],
   "landings": [{"id": 1, "flight_id": "f27e…", "airport": "LSGG", "fpm": 160, "score": 81, "label": "Smooth"}]
 }
 ```
@@ -111,7 +175,7 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "0.2.0", "mock": false}}
+{"type": "hello", "data": {"version": "0.3.0", "mock": false}}
 ```
 
 ### status
@@ -225,6 +289,10 @@ Sent every second during a flight. Values that are unknown or make no sense in t
     "flight_id": "f27e309fc52243e5abc96f7bfd87fb98",
     "departure": "LSZH",
     "destination": {"icao": "LSGG", "name": "Geneva International Airport", "city": "Geneva", "lat": 46.2381, "lon": 6.10895, "elevation_ft": 1411.0, "size": "L"},
+    "plan_id": "100000001",
+    "callsign": "SDK101",
+    "next_fix": "SDK06",
+    "next_fix_nm": 12.4,
     "air_min": 16,
     "distance_nm": 42.3,
     "ete_min": 7.7,
@@ -240,7 +308,8 @@ Sent every second during a flight. Values that are unknown or make no sense in t
 }
 ```
 
-`phase` is `parked`, `taxi`, `takeoff`, `climb`, `cruise`, `descent`, `approach`, `landed` or `null`.
+`phase` is `parked`, `taxi`, `takeoff`, `climb`, `cruise`, `descent`, `approach`, `landed` or `null`. `plan_id` changes when another plan
+is loaded. `next_fix` is `null` on the ground, without a plan and away from its route.
 
 ### alert
 

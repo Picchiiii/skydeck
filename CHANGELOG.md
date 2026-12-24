@@ -5,6 +5,27 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+### Added
+
+- Briefing page with the flight plan: times, fuel, runways, takeoff speeds and route.
+- SimBrief import by username or pilot ID. While parked, SkyDeck loads new plans by itself.
+- Plans entered by hand: departure, destination, cruise altitude and aircraft.
+- METAR and TAF for departure, destination and alternate in plain language, with wind on the planned runway,
+  warnings for difficult conditions and the forecast for your arrival time.
+- The co-pilot reads the arrival weather shortly before the descent.
+- Planned route and waypoints on the map, and the next waypoint in the trip figures.
+- Airline and flight number in the logbook, totals per airline, and **Copy report** for virtual airlines.
+
+### Changed
+
+- With a plan, distance, time, descent and fuel figures follow the route instead of a straight line.
+- Takeoff speeds and fuel reserves come from the plan when it contains them. If you also set a reserve, the
+  higher one counts.
+- The co-pilot tells you when you have less fuel than planned or are not at the planned departure airport.
+- The logbook database moves to version 2 by itself. SkyDeck 0.2.0 cannot open it afterwards.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

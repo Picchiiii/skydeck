@@ -1,6 +1,6 @@
 # SkyDeck
 
-![version](https://img.shields.io/badge/version-0.2.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-0.3.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 A co-pilot and live dashboard for Microsoft Flight Simulator 2020. SkyDeck runs on your gaming PC and shows
 your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing devices need only a browser.
@@ -14,15 +14,18 @@ Available now:
 - Co-pilot that speaks: V1 and rotate, height callouts, top of descent, and warnings for gear, speed, bank,
   sink rate, stall, fuel and parking brake
 - Advice for every phase of flight, with descent rate and fuel on arrival
-- Live map with your trail and destination
-- Landing analyzer with score, and an automatic logbook with CSV export
+- SimBrief import, automatic when you generate a new plan, or a plan entered by hand
+- Weather briefing in plain language for departure, destination and alternate, also read aloud before the descent
+- Live map with your route, trail and destination
+- Landing analyzer with score, and an automatic logbook with totals per airline, reports for
+  virtual airlines and CSV export
 - Live flight display: airspeed, altitude, vertical speed, heading, attitude, Mach, autopilot modes
 - Fuel, wind with headwind and crosswind, gear, flaps, parking brake, G-force, temperature, sim clocks
 - Reconnects by itself when MSFS starts, stops or crashes
 - Mock mode: a complete simulated flight, no MSFS needed
-- Works only on your local network
+- Reachable only from your local network
 
-Planned: SimBrief and weather briefing, checklists, remote controls and flight replay. See the [roadmap](ROADMAP.md).
+Planned: checklists, remote controls and flight replay. See the [roadmap](ROADMAP.md).
 
 ## Quick start
 
@@ -55,5 +58,7 @@ page does not load, Windows Firewall is the usual cause: see [the firewall step]
 
 [MIT](LICENSE). The bundled B612 font has its own [license](skydeck/web/fonts/LICENSE-B612.txt), as
 has [Leaflet](skydeck/web/vendor/leaflet/LICENSE). Airport data comes from [OurAirports](https://ourairports.com/data/)
-(public domain), map tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright).
-SkyDeck is not affiliated with Microsoft or Asobo Studio. Do not use it for real-world flying.
+(public domain), map tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright),
+weather from [aviationweather.gov](https://aviationweather.gov/). Flight plans come from your own
+[SimBrief](https://www.simbrief.com/) account.
+SkyDeck is not affiliated with Microsoft, Asobo Studio, Navigraph or any airline. Do not use it for real-world flying.

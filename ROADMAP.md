@@ -5,12 +5,13 @@
 - **0.1.0** Project setup, SimConnect bridge, mock mode, WebSocket, basic dashboard
 - **0.2.0** Co-pilot: live map, flight phases, logbook, landing analyzer, alerts and voice callouts, fuel
   monitor, settings page, `start.bat`
+- **0.3.0** Flight planning: SimBrief import, plans by hand, route on the map, METAR and TAF in plain language,
+  airline and flight number in the logbook
 
 ## Planned
 
 | Version | Content |
 | --- | --- |
-| 0.3.0 | Flight planning: SimBrief import, route on the map, METAR and TAF |
 | 0.4.0 | Checklists for each aircraft, following the flight phase |
 | 0.5.0 | Remote controls with PIN |
 | 0.6.0 | Recording, replay, KML and GPX export |
@@ -22,6 +23,8 @@
 
 - Confirm the Fenix A320 variable names in the simulator, then add its overrides.
 - Check which standard variables other add-on airliners and fighters leave empty.
+- Find out which flight tracking system IndiGo Virtual and Air India Virtual use, and whether it offers an interface
+  for sending reports directly.
 
 ## Ideas
 

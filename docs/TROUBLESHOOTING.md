@@ -42,6 +42,20 @@ which applies.
 
 Map images come from the internet. The aircraft, trail and destination still work without it.
 
+## SimBrief import does not work
+
+- **SimBrief does not know the user**: use the username or the numeric pilot ID from the SimBrief account settings, not
+  your e-mail address or display name.
+- **The wrong flight appears**: SimBrief only gives out your latest plan. Generate the flight again.
+- **Nothing loads by itself**: this happens only while parked, for plans less than a day old, and not for a plan you
+  removed or already flew. Tap **Import latest plan** to load it anyway.
+- **Takeoff speeds are missing**: turn on runway analysis in SimBrief before generating the flight.
+
+## The weather is missing
+
+Many small airports publish no METAR or TAF. If all airports fail, check the PC's internet connection: the PC fetches
+the weather, not the phone.
+
 ## It stays on "Waiting for MSFS…"
 
 - Check that MSFS runs on the same PC and has reached the main menu.
