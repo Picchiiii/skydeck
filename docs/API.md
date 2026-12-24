@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "0.5.0"}
+{"name": "SkyDeck", "version": "0.6.0"}
 ```
 
 ### GET /api/status
@@ -254,7 +254,7 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "0.5.0", "mock": false}}
+{"type": "hello", "data": {"version": "0.6.0", "mock": false}}
 ```
 
 ### status
@@ -378,6 +378,7 @@ Sent every second during a flight. Values that are unknown or make no sense in t
     "next_fix": "SDK06",
     "next_fix_nm": 12.4,
     "air_min": 16,
+    "route_done": 0.66,
     "distance_nm": 42.3,
     "ete_min": 7.7,
     "tod_min": null,
@@ -393,7 +394,8 @@ Sent every second during a flight. Values that are unknown or make no sense in t
 ```
 
 `phase` is `parked`, `taxi`, `takeoff`, `climb`, `cruise`, `descent`, `approach`, `landed` or `null`. `plan_id` changes when another plan
-is loaded. `next_fix` is `null` on the ground, without a plan and away from its route.
+is loaded. `next_fix` is `null` on the ground, without a plan and away from its route. `route_done` is the finished share
+of the trip from 0 to 1. `departure` comes from the plan if SkyDeck joined the flight in the air.
 
 ### checklist
 

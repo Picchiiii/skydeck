@@ -40,4 +40,4 @@ No. SimConnect exists only on PC.
 No. SkyDeck uses a local connection. Run it on the gaming PC and open the page elsewhere.
 
 **Why does the screen of my phone lock?**
-Browsers let a page keep the screen on only over HTTPS, planned for 0.7.0. Set a longer screen timeout.
+Browsers let a page keep the screen on only over HTTPS, planned for 0.8.0. Set a longer screen timeout.

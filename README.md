@@ -1,6 +1,6 @@
 # SkyDeck
 
-![version](https://img.shields.io/badge/version-0.5.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-0.6.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 A co-pilot and live dashboard for Microsoft Flight Simulator 2020. SkyDeck runs on your gaming PC and shows
 your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing devices need only a browser.
@@ -59,7 +59,7 @@ page does not load, Windows Firewall is the usual cause: see [the firewall step]
 
 ## License
 
-[MIT](LICENSE). The bundled B612 font has its own [license](skydeck/web/fonts/LICENSE-B612.txt), as
+[MIT](LICENSE). The bundled Mona Sans font has its own [license](skydeck/web/fonts/LICENSE-MonaSans.txt), as
 has [Leaflet](skydeck/web/vendor/leaflet/LICENSE). Airport data comes from [OurAirports](https://ourairports.com/data/)
 (public domain), map tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright),
 weather from [aviationweather.gov](https://aviationweather.gov/). Flight plans come from your own

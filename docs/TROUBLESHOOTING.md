@@ -112,7 +112,7 @@ standard pressure.
 
 ## Units are wrong
 
-Weights are in kg, altitudes in feet and speeds in knots. Choosing other units comes in 0.7.0.
+Weights are in kg, altitudes in feet and speeds in knots. Choosing other units comes in 0.8.0.
 
 ## High CPU use
 

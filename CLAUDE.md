@@ -15,7 +15,7 @@ the current one.
 .\.venv\Scripts\ruff format . ; .\.venv\Scripts\ruff check .
 ```
 
-`start.bat` does the same for users. The .exe build arrives in 0.8.0.
+`start.bat` does the same for users. The .exe build arrives in 0.9.0.
 
 ## Architecture
 
@@ -58,6 +58,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - Catch specific exceptions. Only the reconnect loop in `bridge.py` catches everything, and it logs the traceback.
 - Frontend: JSDoc on exported functions. Change the DOM only when a value changed.
 - UI text is plain and in sentence case. Colours have meanings, listed at the top of `app.css`.
+- Icons are symbols in the sprite at the top of `index.html`; use `icon()` from `api.js` in scripts. Moving scales use `Tape` from `tape.js`.
 - Conventional Commits. Each phase ends with a version bump, a changelog entry and a tag.
 
 ## How to add things

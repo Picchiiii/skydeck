@@ -1,6 +1,6 @@
 # 0006: HTTP by default, HTTPS optional
 
-Status: accepted, HTTPS planned for 0.7.0, 2026-12-25
+Status: accepted, HTTPS planned for 0.8.0, 2026-12-25
 
 ## Context
 

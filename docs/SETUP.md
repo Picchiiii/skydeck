@@ -80,7 +80,7 @@ under **Settings** again after switching.
 - **iPhone and iPad (Safari):** Share > **Add to Home Screen**. SkyDeck then opens without browser bars.
 - **Android (Chrome):** menu > **Add to Home screen**. Over plain HTTP this creates a shortcut, not a full app.
 
-The full app install on Android needs HTTPS, planned for 0.7.0. Until then the screen may lock during a
+The full app install on Android needs HTTPS, planned for 0.8.0. Until then the screen may lock during a
 flight; set a longer screen timeout on the device.
 
 ## 9. Start it with Windows (optional)

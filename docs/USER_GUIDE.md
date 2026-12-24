@@ -37,7 +37,7 @@ Use your phone to move the gear, flaps, lights, parking brake and autopilot, and
 2. On the phone, tap **Controls** in the Flight view and enter the PIN. It stays unlocked for 12 hours, or until you tap
    **Lock controls** or restart SkyDeck.
 
-Green buttons show what the aircraft reports as on. Gear, parking brake and switching the autopilot off need a second
+Green buttons and switches show what the aircraft reports as on, and amber ones wait for a second tap or an answer. Gear, parking brake and switching the autopilot off need a second
 tap. For heading, altitude and speed, choose a value with **−** and **+** or type it, then tap **Set**.
 
 SkyDeck refuses some commands: gear up on the ground, the parking brake while moving, and everything but **Continue**
@@ -49,7 +49,7 @@ cockpit: many add-ons ignore standard commands or do not report their state.
 | Aircraft | What to expect |
 | --- | --- |
 | Default aircraft | Uses the standard commands |
-| FlyByWire A32NX | Uses its own autopilot commands: **Heading** pulls the heading knob, **Navigation** pushes it. **Approach** acts like the APPR button, so a second tap can switch it off |
+| FlyByWire A32NX | Uses its own autopilot commands: **Heading** pulls the heading knob, **Route** pushes it. **Approach** acts like the APPR button, so a second tap can switch it off |
 | Fenix A320 | Many commands may do nothing, because its own are not known |
 | Fighter jets | Uses the standard commands |
 
@@ -89,7 +89,7 @@ For the Fenix A320, flaps and parking brake are not ticked automatically, becaus
 ## Virtual airlines
 
 The logbook takes the airline and flight number from the plan, for example IndiGo (IGO) or Air India (AIC), and adds up
-flights, hours and miles for each airline. **Copy report** beside a flight copies its times, fuel and landing rate as
+flights, hours and miles for each airline. The copy button beside a flight copies its times, fuel and landing rate as
 text, ready to paste into a manual report.
 
 SkyDeck does not send anything to your airline. Keep using the airline's own tracking software if it requires one; both
@@ -128,19 +128,22 @@ direct distance, so with detours you can start down a little later. For aerobati
 
 In the Flight view, the upper part (the left part in landscape) works like an aircraft's primary flight display. The blue and
 brown background is the horizon and moves with the aircraft. The yellow symbol is your aircraft: above the
-horizon line means nose up. The scale lines are 5 degrees apart.
+horizon line means nose up. The scale lines are 5 degrees apart. The yellow triangle on the arc shows the bank angle, with marks
+at 10, 20, 30 and 40 degrees. The sky changes with the local time in the simulator: dawn, day, dusk and night.
+
+Speed is on the left, altitude on the right and heading at the bottom. The scales move behind the boxed current value.
 
 | Value | Meaning |
 | --- | --- |
-| Blue number, left | Speed selected on the autopilot, in knots |
-| Airspeed | Indicated airspeed, the speed shown in the cockpit |
-| Ground speed | Speed over the ground, in knots |
+| Blue number, top left | Speed selected on the autopilot, in knots |
+| Box on the left | Indicated airspeed, the speed shown in the cockpit |
+| GS | Ground speed: speed over the ground, in knots |
 | Mach | Speed relative to the speed of sound |
-| Blue number, right | Altitude selected on the autopilot, in feet |
-| Altitude | True height above mean sea level. It can differ from the cockpit altimeter, which depends on the pressure setting |
-| Above ground | Height above the terrain, in feet |
-| Feet per min | Vertical speed, rounded to 10. Plus is climbing |
-| Heading | Magnetic heading |
+| Blue number, top right | Altitude selected on the autopilot, in feet |
+| Box on the right | Altitude: true height above mean sea level. It can differ from the cockpit altimeter, which depends on the pressure setting |
+| AGL | Height above the terrain, in feet |
+| V/S | Vertical speed in feet per minute, rounded to 10. Plus is climbing |
+| Box at the bottom | Magnetic heading |
 | Pitch | Nose angle. Plus is up |
 | Bank | Roll angle, L or R |
 
@@ -160,7 +163,7 @@ heading, **NAV** navigation, **APPR** approach, **ALT** altitude hold. Inactive 
 | G-force | Load on the aircraft. 1.00 is normal |
 | Outside air | Outside temperature |
 | Sim rate | Time acceleration. 1× is normal |
-| Time in the simulator | UTC and local time inside MSFS, not on your device |
+| UTC, Local time | UTC and local time inside MSFS, not on your device |
 
 Amber marks something to notice: parking brake set, gear moving, or sim rate other than 1×. A dash means the
 simulator did not provide the value.
@@ -169,20 +172,20 @@ simulator did not provide the value.
 
 | Value | Meaning |
 | --- | --- |
-| Route | Departure, detected automatically, and your destination |
+| Line with the aircraft | Departure and destination, and how much of the trip is done. The departure is detected automatically, or comes from the plan if SkyDeck started during the flight |
 | Next | Next point of the planned route, and the distance to it |
 | Distance, Time to go | Distance along the planned route, or direct without one, and time at the current ground speed |
 | Descent in | Time to the top of descent, in cruise |
 | Descent path | Height above or below a 3:1 descent to the destination |
-| Fuel burn | Average of the last 2 minutes |
+| Burn, under Fuel | Average of the last 2 minutes |
 | Fuel on arrival | Expected at the current burn. In a descent it is too low if you still have to level off with power, and too high in a long idle descent |
-| Fuel lasts | Time until empty at the current burn |
+| Lasts, under Fuel | Time until empty at the current burn |
 
 ## Map
 
 The orange line is your path and the blue line with dots is the planned route. Without a plan, or
 after you choose another destination, a dashed blue line leads straight there. Drag the map to look around,
-and tap **Follow aircraft** to return. Clear the search field to remove the destination. Map images need internet.
+and tap **Follow aircraft** at the bottom right to return. Clear the search field to remove the destination. Map images need internet.
 
 ## Landing result
 
@@ -202,7 +205,7 @@ Each bounce costs 8 points. Load above 1.5 g and bank above 5° cost points too.
 ## Logbook
 
 Flights are saved from the initial climb until you park with the parking brake set or the engine off. If MSFS crashes,
-the flight up to that point is kept. A pause does not count as flying time. **Copy report** copies one flight as text, and
+the flight up to that point is kept. A pause does not count as flying time. The copy button beside a flight copies its report as text, and
 **Download as CSV** exports all flights.
 Simulated flights have a separate logbook.
 
@@ -225,4 +228,4 @@ Simulated flights have a separate logbook.
 | Fenix A320 | Flight data should work. Autopilot labels, flaps and parking brake can be wrong |
 | Other add-ons | Flight data should work. Autopilot and system states depend on the add-on |
 
-None of this has been confirmed in the simulator yet; 0.5.0 was tested in mock mode.
+None of this has been confirmed in the simulator yet; 0.6.0 was tested in mock mode.

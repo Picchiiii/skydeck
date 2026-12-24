@@ -5,6 +5,21 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
+### Added
+
+- Moving scales for speed, altitude and heading, and a bank scale, in the flight display.
+- The sky in the flight display follows the time of day in the simulator.
+- A line from departure to destination shows how much of the trip is done.
+- Rings for fuel, checklist progress and the landing score.
+
+### Changed
+
+- New design for every page, with icons, switches and a new font. On laptops and in landscape, the navigation is on the left.
+- The logbook shows flights, landings and airlines as lists that fit on a phone.
+- If SkyDeck starts during a flight, the departure on the dashboard comes from the plan.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added

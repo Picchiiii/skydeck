@@ -9,14 +9,15 @@
   airline and flight number in the logbook
 - **0.4.0** Checklists that follow the flight, with automatic ticks, voice and own files
 - **0.5.0** Remote controls with PIN
+- **0.6.0** New design for every page
 
 ## Planned
 
 | Version | Content |
 | --- | --- |
-| 0.6.0 | Recording, replay, KML and GPX export |
-| 0.7.0 | Choice of units, V-speeds in aircraft profiles, optional HTTPS with full PWA support |
-| 0.8.0 | Single .exe built with PyInstaller |
+| 0.7.0 | Recording, replay, KML and GPX export |
+| 0.8.0 | Choice of units, V-speeds in aircraft profiles, optional HTTPS with full PWA support |
+| 0.9.0 | Single .exe built with PyInstaller |
 | 1.0.0 | Documentation review, screenshots, release |
 
 ## Open questions
