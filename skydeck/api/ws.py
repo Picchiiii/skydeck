@@ -42,10 +42,11 @@ async def live(socket: WebSocket) -> None:
         hub.remove_client(client)
         for task in tasks:
             task.cancel()
-        results = await asyncio.gather(*tasks, return_exceptions=True)
-    for result in results:
+        # Not gather(): if this handler is cancelled meanwhile, gather() replaces the
+        # cancellation with a new one that the server does not recognise as its own.
+        await asyncio.wait(tasks)
+    for task in tasks:
+        error = None if task.cancelled() else task.exception()
         # A vanished client surfaces as one of these; anything else is a bug.
-        if isinstance(result, Exception) and not isinstance(
-            result, (WebSocketDisconnect, RuntimeError, OSError)
-        ):
-            raise result
+        if error and not isinstance(error, (WebSocketDisconnect, RuntimeError, OSError)):
+            raise error

@@ -56,6 +56,15 @@ def test_websocket_streams_live_data(client):
     assert client.get("/api/status").json()["status"] == "live"
 
 
+def test_closing_a_websocket_is_always_clean(client):
+    # The fault this guards against showed up in about 1 of 25 closes.
+    for count in range(200):
+        with client.websocket_connect(f"ws://{HOST}/ws") as socket:
+            for _ in range(count % 4):
+                socket.receive_json()
+    assert client.app.state.hub.client_count == 0
+
+
 def test_telemetry_is_503_without_data():
     app = create_app(lambda s, st: MockSource(s, st), mock=True)
     # Not entering the context manager keeps the source from starting.
