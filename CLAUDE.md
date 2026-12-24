@@ -1,0 +1,88 @@
+# SkyDeck: guide for AI assistants and maintainers
+
+SkyDeck runs next to MSFS 2020 on a Windows PC, reads live data through SimConnect and serves a dashboard to
+browsers on the local network. The user flies a mixed fleet: default aircraft, FlyByWire A32NX, Fenix A320,
+other Airbus and Boeing types, and fighter jets. The app is built in phases; [ROADMAP.md](ROADMAP.md) shows
+the current one.
+
+## Commands
+
+```powershell
+.\.venv\Scripts\python -m pip install -e .[dev]   # install
+.\.venv\Scripts\python -m skydeck --mock          # run without MSFS
+.\.venv\Scripts\python -m skydeck                 # run with MSFS
+.\.venv\Scripts\python -m pytest                  # test
+.\.venv\Scripts\ruff format . ; .\.venv\Scripts\ruff check .
+```
+
+The .exe build arrives in 0.9.0.
+
+## Architecture
+
+A source thread (`SimConnectSource` or `MockSource`) produces raw values. `call_soon_threadsafe` hands them
+to the `Hub` on the event loop, which builds a `Telemetry` snapshot and pushes it to every WebSocket client.
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+| Path | Content |
+| --- | --- |
+| `skydeck/__main__.py` | Command line, start-up banner |
+| `skydeck/app.py` | Creates the FastAPI app and connects its parts |
+| `skydeck/hub.py` | Latest state, distribution to clients |
+| `skydeck/network.py` | LAN address detection, LAN-only middleware |
+| `skydeck/sim/` | Data sources, SimVar loading, telemetry conversion |
+| `skydeck/api/` | REST and WebSocket endpoints |
+| `skydeck/data/simvars.toml` | Every SimVar name |
+| `skydeck/data/aircraft/` | One profile per aircraft |
+| `skydeck/web/` | Frontend: plain HTML, CSS and ES modules, no build step |
+| `tests/` | pytest suite |
+| `docs/` | Documentation; `docs/adr/` holds design decisions |
+
+## Conventions
+
+- Python 3.11+, type hints everywhere, Google-style docstrings, ruff with 100-character lines.
+- Comments explain why, not what.
+- Field names carry units: `alt_msl_ft`, `fuel_kg`. A missing value is `None`, never 0.
+- Log with `logging.getLogger(__name__)`. "MSFS is not running" is normal, so it is not a warning.
+- Catch specific exceptions. Only the reconnect loop in `bridge.py` catches everything, and it logs the traceback.
+- Frontend: JSDoc on exported functions. Change the DOM only when a value changed.
+- UI text is plain and in sentence case. Colours have meanings, listed at the top of `app.css`.
+- Conventional Commits. Each phase ends with a version bump, a changelog entry and a tag.
+
+## How to add things
+
+**A SimVar**
+1. Add it to `skydeck/data/simvars.toml`.
+2. Add a field to `Telemetry` and fill it in `build_telemetry`.
+3. Add a value to `MockFlight.raw()`, in raw SimConnect units and signs.
+4. To show it, add a formatter to `FIELDS` in `format.js` and an element with `data-field` in `index.html`.
+5. Add it to `docs/SIMVARS.md` and `docs/API.md`. Tests fail if you miss step 2, 3 or 5.
+
+**An aircraft profile**: add a `.toml` file to `skydeck/data/aircraft/`. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md#aircraft-profiles).
+
+**Alerts and checklists** do not exist yet (0.4.0 and 0.6.0).
+
+## Gotchas
+
+- `PLANE PITCH DEGREES` is negative nose up and `PLANE BANK DEGREES` is negative to the right.
+  `build_telemetry` flips both; do not flip them again.
+- `AircraftRequests.get()` in the SimConnect package sleeps at least 10 ms per variable. Never use it for polling.
+- If SimConnect rejects a variable, it leaves it out of the reply and all later values shift.
+  `bridge.py` rebuilds the definition without it.
+- The package's `SIMCONNECT_RECV_EXCEPTION` struct is wrong: its `UNKNOWN_SENDID` field holds the real send id.
+- An `L:` variable that does not exist reads as 0 without any error. Never add a guessed name.
+- Aircraft-specific `L:` variables need MSFS 2020 Sim Update 12 or newer.
+- SimConnect calls belong on the source thread, hub calls on the event loop.
+- Browsers allow service workers and the wake lock only over HTTPS or on localhost.
+
+## Do
+
+- Try every change in mock mode, at phone portrait and landscape sizes.
+- Update tests, docs and the changelog together with the code.
+- Say clearly what was tested in MSFS and what only in mock mode.
+
+## Don't
+
+- Don't hard-code SimVar names outside `simvars.toml` and the aircraft profiles.
+- Don't load anything from the internet in the frontend, except map tiles from 0.2.0.
+- Don't weaken `LanOnlyMiddleware`. From 0.7.0 it also protects the simulator controls.
+- Don't block the event loop or poll faster than `RatePolicy` allows.

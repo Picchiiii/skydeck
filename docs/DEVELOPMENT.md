@@ -1,0 +1,54 @@
+# Development
+
+## Set up
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python -m pip install -e .[dev]
+```
+
+The project structure is described in [CLAUDE.md](../CLAUDE.md#architecture).
+
+## Test and lint
+
+```powershell
+.\.venv\Scripts\python -m pytest
+.\.venv\Scripts\ruff format .
+.\.venv\Scripts\ruff check .
+```
+
+The bridge tests use a fake SimConnect DLL that speaks the real message format. They run on Windows only and
+do not need MSFS.
+
+## Mock mode
+
+| Goal | Options after `--mock` |
+| --- | --- |
+| Watch a landing | `--mock-start approach` |
+| See a whole flight in about 4 minutes | `--mock-speed 10` |
+| Test reconnecting | `--mock-drop 20` |
+
+The flight starts again one minute after it ends. At high speeds, short events such as the flare span only a
+few samples.
+
+## Checks in the simulator
+
+Mock mode cannot prove that MSFS behaves as expected. With MSFS running, check that:
+
+- [ ] SkyDeck connects when started before MSFS, and when started during a flight
+- [ ] The log has no "MSFS rejected" lines
+- [ ] Values match the cockpit, above all the signs of pitch and bank
+- [ ] Pausing, returning to the menu and closing MSFS show the right message
+- [ ] Changing aircraft logs the right profile
+
+## Debugging
+
+- `--log-level debug` shows SimConnect errors.
+- <http://localhost:8420/api/telemetry> shows the current values.
+- <http://localhost:8420/api/docs> lists the REST API. This page alone loads files from the internet.
+- MSFS developer mode has a SimVar inspector for looking up variable names.
+
+## Release
+
+Follow [RELEASE_CHECKLIST.md](../RELEASE_CHECKLIST.md). The version lives only in `skydeck/__init__.py`;
+`pyproject.toml` reads it from there.

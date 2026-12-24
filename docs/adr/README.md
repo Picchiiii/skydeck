@@ -1,0 +1,11 @@
+# Architecture decision records
+
+| Number | Decision |
+| --- | --- |
+| [0001](0001-fastapi.md) | FastAPI and Uvicorn for the backend |
+| [0002](0002-websocket.md) | WebSocket for live data |
+| [0003](0003-sqlite.md) | SQLite for storage |
+| [0004](0004-batched-simconnect.md) | One batched SimConnect request |
+| [0005](0005-lan-only.md) | Enforce local network access in the app |
+| [0006](0006-http-by-default.md) | HTTP by default, HTTPS optional |
+| [0007](0007-plain-frontend.md) | Frontend without framework or build step |

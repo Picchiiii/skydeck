@@ -1,0 +1,62 @@
+# Troubleshooting
+
+For more detail in the log, start SkyDeck with `--log-level debug`.
+
+## My phone cannot open the page
+
+Go through these in order:
+
+1. Does <http://localhost:8420> work on the PC? If not, SkyDeck is not running.
+2. Is the phone on the same Wi-Fi, with mobile data and VPN off?
+3. Is the address right? A VPN on the PC can make SkyDeck pick the wrong one. Turn it off, or find the address
+   with `ipconfig` and pass it with `--lan-ip`.
+4. Is the firewall open? Follow [the firewall step](SETUP.md#6-allow-skydeck-through-windows-firewall) and check
+   that Windows treats the network as private.
+5. Did you once click **Cancel** in the firewall prompt? Windows then created blocking rules, which override
+   allowing ones. In **Windows Defender Firewall > Advanced settings > Inbound Rules**, delete the blocking
+   rules for Python.
+6. Does the router separate devices? Look for "client isolation" or "AP isolation" and turn it off. Guest,
+   hotel, campus and office networks often do this and you cannot change it. In that case use a mobile
+   hotspot from the PC or phone.
+
+## "SkyDeck only accepts local connections"
+
+You opened SkyDeck through a domain name or from outside the local network. Use the address SkyDeck prints.
+
+## It stays on "Waiting for MSFS…"
+
+- Check that MSFS runs on the same PC and has reached the main menu.
+- Run SkyDeck and MSFS as the same user, both as administrator or neither.
+- Restart MSFS. SimConnect sometimes stops accepting connections after a crash.
+
+## "No module named SimConnect"
+
+Install again inside the virtual environment: `.\.venv\Scripts\python -m pip install -e .`
+
+## "Port 8420 is in use"
+
+SkyDeck is probably already running in another window. Otherwise choose another port, for example
+`--port 8421`, and change the firewall rule to match.
+
+## Some values show a dash
+
+MSFS did not provide them. The log names every variable it rejected.
+
+## Autopilot, flaps or parking brake are wrong
+
+The aircraft probably uses private variables. See [aircraft support](USER_GUIDE.md#aircraft-support) and
+[aircraft profiles](CONFIGURATION.md#aircraft-profiles).
+
+## Altitude differs from the cockpit
+
+SkyDeck shows true altitude. The cockpit altimeter depends on its pressure setting and, at high altitude, on
+standard pressure.
+
+## Units are wrong
+
+Weights are in kg, altitudes in feet and speeds in knots. Choosing other units comes in 0.8.0.
+
+## High CPU use
+
+SkyDeck should use only a few percent of one CPU core. Close dashboards you do not need and make sure only one
+SkyDeck is running. If it stays high, start with `--log-level debug` and look for repeated errors.
