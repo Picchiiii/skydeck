@@ -101,8 +101,11 @@ def read_facts() -> dict[str, Any]:
         return {"networks": [], "running": False, "store": False}
 
 
-def check_firewall(networks: list[dict[str, str]], port: int) -> list[tuple[str, str, str]]:
-    """Return ``(network name, category, verdict)`` for every connected network."""
+def check_firewall(networks: list[dict[str, str]], ports: list[int]) -> list[tuple[str, str, str]]:
+    """Return ``(network name, category, verdict)`` for every connected network.
+
+    With several ports, the verdict is the first one that is not ``allowed``.
+    """
     addresses = lan_addresses()
     # In a virtual environment python.exe only starts the real one, and the
     # firewall sees the real one.
@@ -112,15 +115,16 @@ def check_firewall(networks: list[dict[str, str]], port: int) -> list[tuple[str,
     for network in networks:
         if network["ip"] in addresses:
             category = network["category"].removesuffix("Authenticated")
-            verdict = firewall_verdict(rules, program, port, category)
+            verdicts = [firewall_verdict(rules, program, port, category) for port in ports]
+            verdict = next((v for v in verdicts if v != "allowed"), "allowed")
             results.append((network["name"], category, verdict))
     return results
 
 
-def warn_about_firewall(port: int) -> None:
+def warn_about_firewall(ports: list[int]) -> None:
     """Log a warning if other devices will not be able to connect."""
     try:
-        results = check_firewall(read_facts()["networks"], port)
+        results = check_firewall(read_facts()["networks"], ports)
     except OSError:
         return  # Only advice; SkyDeck works without it.
     for name, category, verdict in results:
@@ -133,8 +137,11 @@ def warn_about_firewall(port: int) -> None:
             )
 
 
-def run_checks(port: int) -> int:
+def run_checks(ports: list[int]) -> int:
     """Print the state of this PC.
+
+    Args:
+        ports: Ports that SkyDeck will use.
 
     Returns:
         0 when everything needed is fine, otherwise 1.
@@ -160,10 +167,13 @@ def run_checks(port: int) -> int:
     else:
         print("  --  MSFS is not running. Start it to see live data.")
 
-    free = port_is_free("0.0.0.0", port)
-    _report(
-        free, f"Port {port} is {'free' if free else 'in use'}", "SkyDeck may be running already."
-    )
+    for port in ports:
+        free = port_is_free("0.0.0.0", port)
+        _report(
+            free,
+            f"Port {port} is {'free' if free else 'in use'}",
+            "SkyDeck may be running already.",
+        )
 
     addresses = lan_addresses()
     good &= _report(
@@ -172,7 +182,7 @@ def run_checks(port: int) -> int:
         "Connect to a network.",
     )
 
-    for name, category, verdict in check_firewall(facts["networks"], port):
+    for name, category, verdict in check_firewall(facts["networks"], ports):
         good &= _report(
             verdict == "allowed",
             f"Firewall on {name} ({category} network): {verdict}",

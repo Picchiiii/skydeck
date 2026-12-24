@@ -194,7 +194,7 @@ class Dispatcher:
                     "role": role,
                     "icao": icao,
                     "name": name,
-                    "metar": decode_metar(metar, runway) if metar else None,
+                    "metar": decode_metar(metar, runway, tracker.settings.units) if metar else None,
                     "taf": decode_taf(taf, None if role == "Departure" else arrival)
                     if taf
                     else None,
@@ -222,7 +222,9 @@ class Dispatcher:
             return
         if metar:
             text = f"{destination.icao}: {decode_metar(metar)['text']}"
-            say = spoken_weather(metar, destination.city or destination.name)
+            say = spoken_weather(
+                metar, destination.city or destination.name, tracker.settings.units
+            )
             self._emit("alert", Alert("arrival_weather", "info", text, say).to_dict())
 
     async def run(self) -> None:

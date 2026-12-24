@@ -1,6 +1,6 @@
 {
   "name": "Cessna 172 Skyhawk",
-  "match": "\\b(c ?172|172s?|skyhawk)\\b",
+  "match": "cessna.*(skyhawk|\\b172)|\\bc ?172",
   "priority": 10,
   "lists": [
     {

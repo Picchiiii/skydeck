@@ -11,7 +11,7 @@
         {"item": "Ejection seat", "action": "Safe"},
         {"item": "Canopy", "action": "Clear"},
         {"item": "Battery", "action": "On"},
-        {"item": "Fuel quantity", "action": "Checked", "plan": "{fuel_kg} kg planned, checked"},
+        {"item": "Fuel quantity", "action": "Checked", "plan": "{fuel} planned, checked"},
         {"item": "Throttles", "action": "Off"}
       ]
     },

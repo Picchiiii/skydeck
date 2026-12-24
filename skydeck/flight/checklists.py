@@ -86,7 +86,9 @@ class Item(BaseModel):
         return plan
 
 
-PLAN_VALUES = {"v1", "vr", "v2", "flaps", "flex_c", "fuel_kg", "cruise_ft"}
+# "fuel" is a text in the chosen unit. The flex temperature is always in °C, because
+# that is what the aircraft's computer takes.
+PLAN_VALUES = {"v1", "vr", "v2", "flaps", "flex_c", "fuel", "fuel_kg", "cruise_ft"}
 
 
 class CheckList(BaseModel):

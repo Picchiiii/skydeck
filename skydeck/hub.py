@@ -81,6 +81,9 @@ class Hub:
     def add_client(self) -> Client:
         """Register a browser and queue the current state for it."""
         client = Client()
+        if self.tracker:
+            # First, so that nothing is drawn in the wrong units.
+            client.push(self._units_message())
         client.push(self._status_message())
         if self.telemetry:
             client.push(self._telemetry_message(self.telemetry))
@@ -135,6 +138,10 @@ class Hub:
         if self.tracker and self._clients:
             self.broadcast("copilot", self.tracker.snapshot())
 
+    def send_units(self) -> None:
+        """Send the chosen units to every browser."""
+        self._send(self._units_message())
+
     def broadcast(self, kind: str, data: dict[str, Any]) -> None:
         """Send a message to every browser."""
         self._send({"type": kind, "data": data})
@@ -145,6 +152,9 @@ class Hub:
 
     def _status_message(self) -> Message:
         return {"type": "status", "data": {"status": self.status.value}}
+
+    def _units_message(self) -> Message:
+        return {"type": "units", "data": self.tracker.settings.units.model_dump()}
 
     @staticmethod
     def _telemetry_message(telemetry: Telemetry) -> Message:

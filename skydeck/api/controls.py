@@ -15,8 +15,17 @@ log = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/controls")
 
-COOKIE = "skydeck_session"
+# Cookies ignore the port, so HTTP and HTTPS would overwrite each other's session.
+COOKIES = {"http": "skydeck_session", "https": "skydeck_session_https"}
 PIN = r"^\d{4,12}$"
+
+
+def _cookie(request: Request) -> str:
+    return COOKIES[request.url.scheme]
+
+
+def _pc_url(request: Request) -> str:
+    return f"http://localhost:{request.app.state.port}"
 
 
 def _access(request: Request) -> Access:
@@ -30,12 +39,13 @@ def _on_this_pc(request: Request) -> bool:
 def _state(request: Request, unlocked: bool | None = None) -> dict[str, Any]:
     access = _access(request)
     if unlocked is None:
-        unlocked = access.allows(request.cookies.get(COOKIE))
+        unlocked = access.allows(request.cookies.get(_cookie(request)))
     return {
         "pin_set": access.pin_set,
         "unlocked": unlocked,
         "can_set_pin": _on_this_pc(request),
         "wait_s": access.wait_s,
+        "pc_url": _pc_url(request),
     }
 
 
@@ -69,7 +79,13 @@ async def unlock(request: Request, response: Response, body: PinBody) -> dict[st
     log.info("Controls: unlocked for %s", request.client.host)
     # Scripts cannot read the cookie, and other sites cannot make a browser send it.
     response.set_cookie(
-        COOKIE, token, max_age=SESSION_S, path="/api/controls", httponly=True, samesite="strict"
+        _cookie(request),
+        token,
+        max_age=SESSION_S,
+        path="/api/controls",
+        secure=request.url.scheme == "https",
+        httponly=True,
+        samesite="strict",
     )
     return _state(request, True)
 
@@ -77,8 +93,8 @@ async def unlock(request: Request, response: Response, body: PinBody) -> dict[st
 @router.post("/lock")
 async def lock(request: Request, response: Response) -> dict[str, Any]:
     """Lock this browser again."""
-    _access(request).lock(request.cookies.get(COOKIE))
-    response.delete_cookie(COOKIE, path="/api/controls")
+    _access(request).lock(request.cookies.get(_cookie(request)))
+    response.delete_cookie(_cookie(request), path="/api/controls")
     return _state(request, False)
 
 
@@ -86,9 +102,7 @@ async def lock(request: Request, response: Response) -> dict[str, Any]:
 async def change_pin(request: Request, body: NewPinBody) -> dict[str, Any]:
     """Set, change or remove the PIN. Works only in a browser on this PC."""
     if not _on_this_pc(request):
-        raise HTTPException(
-            403, f"Set the PIN on the PC itself, at http://localhost:{request.app.state.port}"
-        )
+        raise HTTPException(403, f"Set the PIN on the PC itself, at {_pc_url(request)}")
     await _access(request).change_pin(body.pin)
     log.info("Controls: PIN %s", "changed" if body.pin else "removed")
     return _state(request)
@@ -104,7 +118,7 @@ class CommandBody(BaseModel):
 @router.post("")
 async def run(request: Request, body: CommandBody) -> dict[str, str]:
     """Send a command to the simulator."""
-    if not _access(request).allows(request.cookies.get(COOKIE)):
+    if not _access(request).allows(request.cookies.get(_cookie(request))):
         raise HTTPException(401, "Enter the PIN first.")
     if body.command not in CONTROLS:
         raise HTTPException(404, "Unknown command")

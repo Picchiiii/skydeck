@@ -9,7 +9,7 @@
       "items": [
         {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
         {"item": "Doors and belts", "action": "Secure"},
-        {"item": "Fuel quantity", "action": "Checked", "plan": "{fuel_kg} kg planned, checked"},
+        {"item": "Fuel quantity", "action": "Checked", "plan": "{fuel} planned, checked"},
         {"item": "Flight plan", "action": "Entered"},
         {"item": "Beacon", "action": "On"}
       ]

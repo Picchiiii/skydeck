@@ -6,6 +6,8 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from skydeck.units import Units
+
 
 class VSpeeds(BaseModel):
     """Takeoff speeds for one aircraft, in knots IAS."""
@@ -25,6 +27,7 @@ class Settings(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    units: Units = Units()
     alerts: dict[str, bool] = {}  # alert id to on/off; missing ids are on
     reserve_kg: float | None = Field(None, ge=0, le=200_000)
     bank_limit_deg: float = Field(35, ge=10, le=90)
@@ -39,11 +42,14 @@ class Settings(BaseModel):
     def merged(self, changes: Settings) -> Settings:
         """Return a copy with only the fields set in ``changes`` replaced.
 
-        Entries of dictionaries are merged one by one, so two
+        Units and entries of dictionaries are merged one by one, so two
         devices can change different ones without undoing each other.
         """
         update = {name: getattr(changes, name) for name in changes.model_fields_set}
         for name in ("alerts", "v_speeds", "checklists"):
             if name in update:
                 update[name] = {**getattr(self, name), **update[name]}
+        if "units" in update:
+            chosen = changes.units.model_dump(exclude_unset=True)
+            update["units"] = self.units.model_copy(update=chosen)
         return self.model_copy(update=update)

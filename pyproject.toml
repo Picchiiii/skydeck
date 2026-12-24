@@ -15,6 +15,7 @@ dependencies = [
     "uvicorn>=0.38",
     "websockets>=15",
     "qrcode>=8",
+    "cryptography>=46",
     # Pinned: bridge.py relies on this package's low-level DLL bindings.
     "SimConnect==0.4.26; sys_platform == 'win32'",
 ]

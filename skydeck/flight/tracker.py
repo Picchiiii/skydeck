@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -24,6 +24,7 @@ from skydeck.flight.recording import Columns, Recording
 from skydeck.flight.roster import Duty, Roster, operation, operation_name
 from skydeck.flight.route import Progress, RouteTracker
 from skydeck.settings import Settings, VSpeeds
+from skydeck.sim.simvars import AircraftProfile, find_profile
 from skydeck.sim.telemetry import Telemetry
 
 log = logging.getLogger(__name__)
@@ -89,6 +90,7 @@ class FlightTracker:
         emit: Callable[[str, dict[str, Any]], None],
         default_plan: FlightPlan | None = None,
         roster: Roster | None = None,
+        profiles: Sequence[AircraftProfile] = (),
     ) -> None:
         """Create the tracker.
 
@@ -98,9 +100,12 @@ class FlightTracker:
             emit: Sends a message of the given type to all browsers.
             default_plan: Plan for every new flight; used in mock mode.
             roster: Flights to fly; landings tick them off.
+            profiles: Aircraft profiles, for typical takeoff speeds.
         """
         self.settings = Settings()
         self._airports = airports
+        self._profiles = list(profiles)
+        self._typical = ("", VSpeeds())  # aircraft title and speeds of its profile
         self._store = store
         self._emit = emit
         self._default_plan = default_plan
@@ -231,12 +236,13 @@ class FlightTracker:
 
     def plan_values(self) -> dict[str, float | str | None]:
         """Return figures of the plan for the checklists; empty if it is for another flight."""
-        speeds = self._speeds(self._last) if self._last else VSpeeds()
+        speeds = self._speeds(self._last)[0] if self._last else VSpeeds()
         values: dict[str, float | str | None] = {"v1": speeds.v1, "vr": speeds.vr}
         if self.plan and (self._trip is None or self._plan_in_use(self._trip.record)):
             takeoff, fuel = self.plan.takeoff, self.plan.fuel
             values["cruise_ft"] = self.plan.cruise_ft
             values["fuel_kg"] = fuel.ramp if fuel else None
+            values["fuel"] = self.settings.units.weight_text(fuel.ramp) if fuel else None
             if takeoff:
                 values.update(v2=takeoff.v2, flaps=takeoff.flaps, flex_c=takeoff.flex_c)
         return values
@@ -330,11 +336,21 @@ class FlightTracker:
 
     # --- Output ---------------------------------------------------------------
 
-    def _speeds(self, t: Telemetry) -> VSpeeds:
-        record = self._trip.record if self._trip else None
-        if self._plan_speeds and (record is None or self._plan_in_use(record)):
-            return self._plan_speeds
-        return self.settings.v_speeds.get(t.aircraft or "", VSpeeds())
+    def _speeds(self, t: Telemetry) -> tuple[VSpeeds, str | None]:
+        """Return the takeoff speeds and their source: plan, settings, profile or None."""
+        record, title = self._trip.record if self._trip else None, t.aircraft or ""
+        if title != self._typical[0]:
+            profile = find_profile(title, self._profiles)
+            self._typical = (title, profile.v_speeds if profile else VSpeeds())
+        in_use = record is None or self._plan_in_use(record)
+        for source, speeds in (
+            ("plan", self._plan_speeds if in_use else None),
+            ("settings", self.settings.v_speeds.get(title)),
+            ("profile", self._typical[1]),
+        ):
+            if speeds and (speeds.v1 or speeds.vr):
+                return speeds, source
+        return VSpeeds(), None
 
     def _progress(self, t: Telemetry) -> Progress | None:
         """Return the progress on the planned route, if it is being flown."""
@@ -390,7 +406,7 @@ class FlightTracker:
             phase=phase,
             height_ft=height,
             settings=self.settings,
-            speeds=self._speeds(t),
+            speeds=self._speeds(t)[0],
             tod_min=nav["tod_min"],
             fuel_at_destination_kg=nav["fuel_at_destination_kg"],
             plan_reserve_kg=fuel.reserve if fuel else None,
@@ -403,6 +419,7 @@ class FlightTracker:
         if t is None or phase is None:
             return {"phase": None, "destination": self._destination_dict(), **self._plan_dict()}
         nav = self._navigation(t, phase)
+        speeds, speeds_source = self._speeds(t)
         record = self._trip.record if self._trip else None
         progress = None if t.on_ground else self._progress(t)
         return {
@@ -417,7 +434,8 @@ class FlightTracker:
             "air_min": round(record.air_s / 60) if record else 0,
             "route_done": self._route_done(t, record, progress, nav["ete_min"]),
             **{k: None if v is None else round(v, 1) for k, v in nav.items()},
-            "v_speeds": self._speeds(t).model_dump(),
+            "v_speeds": speeds.model_dump(),
+            "v_speeds_source": speeds_source,
             "advice": self._advice(t, phase, nav),
         }
 
@@ -431,10 +449,14 @@ class FlightTracker:
             fuel = self.plan.fuel
             low = fuel and t.fuel_kg is not None and t.fuel_kg < 0.97 * fuel.ramp
             if low and phase is Phase.PARKED:
-                return f"Load {fuel.ramp:,.0f} kg of fuel. You have {t.fuel_kg:,.0f} kg."
+                units = self.settings.units
+                return (
+                    f"Load {units.weight_text(fuel.ramp)} of fuel. "
+                    f"You have {units.weight_text(t.fuel_kg)}."
+                )
         if phase is Phase.PARKED and not self.destination and (duty := self.roster.next()):
             return f"Next on your roster: {duty.origin} to {duty.destination}."
-        return advise(t, phase, nav, self.destination, self._speeds(t))
+        return advise(t, phase, nav, self.destination, self._speeds(t)[0])
 
     def _departure(self, record: FlightRecord | None, progress: Progress | None) -> str | None:
         """Return where the flight began, from the plan if SkyDeck joined it in the air."""

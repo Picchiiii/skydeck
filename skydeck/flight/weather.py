@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from skydeck.sim.telemetry import wind_components
+from skydeck.units import Units
 
 KM_PER_MILE = 1.609344
 # Countries that report visibility in statute miles, by ICAO prefix.
@@ -148,13 +149,17 @@ def _cautions(report: dict[str, Any], on_runway: dict[str, Any] | None) -> list[
     return found
 
 
-def decode_metar(report: dict[str, Any], runway: str = "") -> dict[str, Any]:
+def decode_metar(
+    report: dict[str, Any], runway: str = "", units: Units | None = None
+) -> dict[str, Any]:
     """Convert a METAR from aviationweather.gov.
 
     Args:
         report: One METAR in the service's JSON format.
         runway: Planned runway, for the wind components.
+        units: Units for temperature and pressure.
     """
+    units = units or Units()
     icao = report["icaoId"]
     temperature, dew, pressure = report.get("temp"), report.get("dewp"), report.get("altim")
     on_runway = runway_wind(report, runway)
@@ -164,10 +169,9 @@ def decode_metar(report: dict[str, Any], runway: str = "") -> dict[str, Any]:
         "text": _describe(report, icao),
         "temperature": None
         if temperature is None
-        else f"{temperature:g} °C" + ("" if dew is None else f", dew point {dew:g} °C"),
-        "qnh": None
-        if pressure is None
-        else f"{round(pressure)} hPa ({pressure * 0.0295300:.2f} inHg)",
+        else units.temperature_text(temperature)
+        + ("" if dew is None else f", dew point {units.temperature_text(dew)}"),
+        "qnh": None if pressure is None else units.pressure_text(pressure),
         "category": report.get("fltCat"),
         "runway_wind": on_runway,
         "cautions": _cautions(report, on_runway),
@@ -178,7 +182,7 @@ def _digits(text: str) -> str:
     return " ".join(text)
 
 
-def spoken_weather(report: dict[str, Any], place: str) -> str:
+def spoken_weather(report: dict[str, Any], place: str, units: Units | None = None) -> str:
     """Word a METAR for speech, digit by digit where pilots do so."""
     direction, speed = report.get("wdir"), report.get("wspd")
     parts = [f"Arrival weather for {place}"]
@@ -193,7 +197,7 @@ def spoken_weather(report: dict[str, Any], place: str) -> str:
         parts.append(re.sub(r"(\d) m$", r"\1 meters", visibility.replace(" km", " kilometers")))
     parts += _weather(report)
     if report.get("altim") is not None:
-        parts.append(f"Q N H {_digits(str(round(report['altim'])))}")
+        parts.append((units or Units()).pressure_speech(report["altim"]))
     return ". ".join(parts) + "."
 
 

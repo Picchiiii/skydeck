@@ -8,6 +8,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from skydeck.settings import VSpeeds
+
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 STRING_UNIT = "string"
@@ -63,6 +65,7 @@ class AircraftProfile:
         priority: Higher wins when several profiles match.
         overrides: Replacement ``(var, unit)`` by SimVar key.
         events: Replacement event names by command.
+        v_speeds: Typical takeoff speeds, used when nothing better is known.
     """
 
     id: str
@@ -71,6 +74,7 @@ class AircraftProfile:
     priority: int
     overrides: dict[str, tuple[str, str]]
     events: dict[str, str]
+    v_speeds: VSpeeds
 
 
 def load_simvars(path: Path = DATA_DIR / "simvars.toml") -> dict[str, SimVar]:
@@ -121,7 +125,8 @@ def load_profiles(
         Profiles in the order they should be tried.
 
     Raises:
-        ValueError: If a profile overrides a key or command that does not exist.
+        ValueError: If a profile names a key or command that does not exist, or an
+            impossible speed.
     """
     profiles = []
     known_events = load_events().keys()
@@ -143,6 +148,7 @@ def load_profiles(
                 priority=raw.get("priority", 0),
                 overrides=overrides,
                 events=events,
+                v_speeds=VSpeeds(**raw.get("v_speeds", {})),
             )
         )
     return sorted(profiles, key=lambda p: -p.priority)

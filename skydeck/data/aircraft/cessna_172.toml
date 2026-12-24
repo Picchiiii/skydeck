@@ -1,0 +1,8 @@
+# Cessna 172 Skyhawk. The handbook has the nose wheel lifted at 55 KIAS on a
+# normal takeoff. Single-engine aircraft have no V1.
+name = "Cessna 172 Skyhawk"
+# "Skyhawk" alone would also match the A-4 fighter.
+match = 'cessna.*(skyhawk|\b172)|\bc ?172'
+
+[v_speeds]
+vr = 55

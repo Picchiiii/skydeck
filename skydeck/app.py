@@ -25,7 +25,7 @@ from skydeck.flight.roster import Roster
 from skydeck.flight.tracker import FlightTracker
 from skydeck.hub import Hub
 from skydeck.network import LanOnlyMiddleware
-from skydeck.sim.simvars import DATA_DIR
+from skydeck.sim.simvars import DATA_DIR, load_profiles, load_simvars
 from skydeck.sim.source import SampleCallback, SimSource, StatusCallback
 from skydeck.storage import Storage
 
@@ -58,6 +58,8 @@ def create_app(
     database: Path | str = ":memory:",
     port: int = 8420,
     own_checklists: Path | None = None,
+    https_port: int | None = None,
+    certificate: Path | None = None,
 ) -> FastAPI:
     """Create the application.
 
@@ -67,6 +69,8 @@ def create_app(
         database: Database file, or ``:memory:`` to keep nothing.
         port: Port the server listens on, for the connection QR code.
         own_checklists: Folder with the user's checklist files.
+        https_port: Port for HTTPS, or None when it is off.
+        certificate: Certificate that devices must trust for HTTPS.
     """
     hub = Hub()
     airports = Airports()
@@ -75,7 +79,12 @@ def create_app(
         storage.submit(storage.load_roster).result(), storage.save_duty, storage.delete_duty
     )
     hub.tracker = FlightTracker(
-        airports, storage, hub.broadcast, mock_plan() if mock else None, roster
+        airports,
+        storage,
+        hub.broadcast,
+        mock_plan() if mock else None,
+        roster,
+        load_profiles(load_simvars()),
     )
     tracker = hub.tracker
     tracker.settings = storage.submit(storage.load_settings).result()
@@ -122,6 +131,8 @@ def create_app(
     app.state.hub = hub
     app.state.mock = mock
     app.state.port = port
+    app.state.https_port = https_port
+    app.state.certificate = certificate
     app.state.airports = airports
     app.state.storage = storage
     app.state.controls = simulator

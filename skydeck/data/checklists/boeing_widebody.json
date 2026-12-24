@@ -10,7 +10,7 @@
         {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
         {"item": "Battery and external power", "action": "On"},
         {"item": "Inertial reference", "action": "On"},
-        {"item": "Fuel on board", "action": "Checked", "plan": "{fuel_kg} kg planned, checked"},
+        {"item": "Fuel on board", "action": "Checked", "plan": "{fuel} planned, checked"},
         {"item": "Flight plan in the FMC", "action": "Entered and checked"},
         {"item": "Takeoff speeds", "action": "Entered", "plan": "V1 {v1}, rotate {vr}"},
         {"item": "Flap setting for takeoff", "action": "Planned", "plan": "Flaps {flaps}"},

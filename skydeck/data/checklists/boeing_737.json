@@ -11,7 +11,7 @@
         {"item": "Battery", "action": "On"},
         {"item": "Ground power or APU", "action": "On the buses"},
         {"item": "IRS", "action": "NAV"},
-        {"item": "Fuel on board", "action": "Checked", "plan": "{fuel_kg} kg planned, checked"},
+        {"item": "Fuel on board", "action": "Checked", "plan": "{fuel} planned, checked"},
         {"item": "Flight plan in the FMC", "action": "Entered and checked"},
         {"item": "Takeoff speeds", "action": "Entered", "plan": "V1 {v1}, rotate {vr}"},
         {"item": "Flap setting for takeoff", "action": "Planned", "plan": "Flaps {flaps}"},

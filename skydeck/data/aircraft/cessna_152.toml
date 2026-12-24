@@ -1,0 +1,6 @@
+# Cessna 152. The handbook has the nose wheel lifted at 50 KIAS on a normal takeoff.
+name = "Cessna 152"
+match = 'cessna.*\b152|\bc ?152'
+
+[v_speeds]
+vr = 50

@@ -10,6 +10,7 @@ from typing import Any
 import qrcode
 import qrcode.image.svg
 from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from skydeck import __version__
@@ -239,6 +240,8 @@ async def change_settings(request: Request, changes: Settings) -> dict[str, Any]
     hub = _hub(request)
     hub.tracker.change_settings(changes)
     request.app.state.storage.save_settings(hub.tracker.settings)
+    if changes.model_fields_set & {"units"}:
+        hub.send_units()  # Before the texts that use them.
     hub.checklists.settings_changed()
     hub.send_copilot()
     return _settings_response(hub.tracker.settings)
@@ -268,10 +271,27 @@ async def connect(request: Request) -> dict[str, Any]:
     The addresses are looked up on every call, because they change when the PC
     switches networks.
     """
-    port = request.app.state.port
-    urls = [f"http://{ip}:{port}" for ip in lan_addresses()]
+    state = request.app.state
+    addresses = lan_addresses()
+    urls = [f"http://{ip}:{state.port}" for ip in addresses]
+    secure = [f"https://{ip}:{state.https_port}" for ip in addresses] if state.https_port else []
     image = None
     if urls:
         code = qrcode.make(urls[0], image_factory=qrcode.image.svg.SvgPathImage, border=2)
         image = code.to_string(encoding="unicode")
-    return {"urls": urls, "qr_svg": image}
+    return {"urls": urls, "secure_urls": secure, "qr_svg": image}
+
+
+@router.get("/certificate")
+async def certificate(request: Request) -> FileResponse:
+    """Return the certificate that a device must trust to use HTTPS."""
+    path = request.app.state.certificate
+    if path is None:
+        raise HTTPException(404, "HTTPS is off")
+    # Phones offer to install a file of this type. As an attachment, iPhones only save it.
+    return FileResponse(
+        path,
+        media_type="application/x-x509-ca-cert",
+        filename="skydeck.crt",
+        content_disposition_type="inline",
+    )
