@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SkyDeck</title>
+  <meta name="description" content="Live flight dashboard for Microsoft Flight Simulator">
+  <meta name="theme-color" content="#141a21">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="preload" href="/fonts/b612-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body data-state="offline">
+  <main>
+    <section class="pfd" aria-label="Flight display">
+      <div class="world" id="world" aria-hidden="true">
+        <svg id="ladder" viewBox="-100 -100 200 200"></svg>
+      </div>
+      <svg class="aircraft-symbol" viewBox="-100 -20 200 40" aria-hidden="true">
+        <path d="M-90 0H-38V12M90 0H38V12"/>
+        <rect x="-4" y="-4" width="8" height="8"/>
+      </svg>
+
+      <ul class="modes" aria-label="Autopilot">
+        <li data-mode="ap_master">AP</li>
+        <li data-mode="ap_autothrottle">A/THR</li>
+        <li data-mode="ap_heading">HDG</li>
+        <li data-mode="ap_nav">NAV</li>
+        <li data-mode="ap_approach">APPR</li>
+        <li data-mode="ap_altitude">ALT</li>
+      </ul>
+
+      <div class="tape tape-speed">
+        <p class="target"><span class="sr">Selected speed</span><b data-field="ap_speed_target_kt">–</b></p>
+        <p class="primary"><b data-field="ias_kt">–</b><span>Airspeed, kt</span></p>
+        <p class="secondary"><b data-field="gs_kt">–</b><span>Ground speed</span></p>
+        <p class="secondary"><b data-field="mach">–</b><span>Mach</span></p>
+      </div>
+
+      <div class="tape tape-altitude">
+        <p class="target"><span class="sr">Selected altitude</span><b data-field="ap_altitude_target_ft">–</b></p>
+        <p class="primary"><b data-field="alt_msl_ft">–</b><span>Altitude, ft</span></p>
+        <p class="secondary"><b data-field="alt_agl_ft">–</b><span>Above ground</span></p>
+        <p class="secondary"><b data-field="vs_fpm">–</b><span>Feet per min</span></p>
+      </div>
+
+      <div class="heading">
+        <p><b data-field="hdg_mag_deg">–</b><span>Heading</span></p>
+        <p><b data-field="pitch_deg">–</b><span>Pitch</span></p>
+        <p><b data-field="bank_deg">–</b><span>Bank</span></p>
+      </div>
+
+      <div class="notice" role="status">
+        <h1 id="notice-title">Connecting to SkyDeck…</h1>
+        <p id="notice-text"></p>
+      </div>
+    </section>
+
+    <div class="systems">
+      <section>
+        <h2>Fuel</h2>
+        <p class="big"><b data-field="fuel_kg">–</b> <span>kg</span></p>
+        <div class="bar" aria-hidden="true"><i id="fuel-bar"></i></div>
+        <p class="note"><b data-field="fuel_pct">–</b> of capacity</p>
+      </section>
+
+      <section>
+        <h2>Wind</h2>
+        <div class="wind">
+          <svg id="wind-arrow" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-16V16M-7 8L0 16L7 8"/></svg>
+          <p class="big"><b data-field="wind">–</b></p>
+        </div>
+        <p class="note" data-field="wind_components">–</p>
+      </section>
+
+      <section class="wide">
+        <h2>Configuration</h2>
+        <dl>
+          <div><dt>Gear</dt><dd data-field="gear">–</dd></div>
+          <div><dt>Flaps</dt><dd data-field="flaps">–</dd></div>
+          <div><dt>Parking brake</dt><dd data-field="parking_brake">–</dd></div>
+          <div><dt>G-force</dt><dd data-field="g_force">–</dd></div>
+          <div><dt>Outside air</dt><dd data-field="oat_c">–</dd></div>
+          <div><dt>Sim rate</dt><dd data-field="sim_rate">–</dd></div>
+        </dl>
+      </section>
+
+      <section class="wide clocks">
+        <h2>Time in the simulator</h2>
+        <p><b data-field="time_utc_s">–</b><span>UTC</span></p>
+        <p><b data-field="time_local_s">–</b><span>Local</span></p>
+      </section>
+
+      <footer>
+        <span id="aircraft"></span>
+        <span id="link">Not connected</span>
+        <span>SkyDeck <span id="version"></span></span>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>
