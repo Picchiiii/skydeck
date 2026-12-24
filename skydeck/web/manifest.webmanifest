@@ -4,8 +4,8 @@
   "description": "Live flight dashboard for Microsoft Flight Simulator",
   "start_url": "/",
   "display": "fullscreen",
-  "background_color": "#141a21",
-  "theme_color": "#141a21",
+  "background_color": "#0b1728",
+  "theme_color": "#0b1728",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

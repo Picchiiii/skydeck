@@ -1,6 +1,6 @@
 /** The checklist page. All devices share the same ticks. */
 
-import { api, el } from "./api.js";
+import { api, el, fillRing } from "./api.js";
 import { read } from "./speech.js";
 
 const parts = document.getElementById("checklist-parts");
@@ -10,6 +10,9 @@ const message = document.getElementById("checklist-message");
 const next = document.getElementById("checklist-next");
 const choice = document.getElementById("checklist-choice");
 const reset = document.getElementById("checklist-reset");
+const count = document.getElementById("checklist-count");
+const ring = document.getElementById("checklist-ring");
+const shortcutText = document.getElementById("next-check-text");
 const shortcut = document.getElementById("next-check");
 
 let state = null;
@@ -48,11 +51,16 @@ function draw() {
   if (!list) {
     parts.replaceChildren();
     title.textContent = "Checklist";
+    count.textContent = "";
+    fillRing(ring, 0);
     items.replaceChildren(el("li", { class: "empty", text: "Load an aircraft in MSFS to see its checklists." }));
     return;
   }
   const left = list.items.filter((entry) => !entry.done).length;
-  shortcut.textContent = left ? `${list.title}: ${left} to check` : `${list.title}: complete`;
+  shortcutText.replaceChildren(
+    el("b", { text: list.title }), " ", el("small", { text: left ? `${left} to check` : "Complete" }));
+  count.textContent = left ? `${list.items.length - left} of ${list.items.length} done` : "Complete";
+  fillRing(ring, 1 - left / list.items.length);
 
   const focused = document.activeElement?.id;
   parts.replaceChildren(...state.lists.map((part, number) => {
@@ -65,7 +73,6 @@ function draw() {
   title.textContent = list.title;
   const upcoming = list.items.findIndex((entry) => !entry.done);
   items.replaceChildren(...list.items.map((entry, number) => row(entry, number, number === upcoming)));
-  if (!left) items.append(el("li", { class: "done", text: `${list.title} checklist complete` }));
   next.disabled = state.current + 1 >= state.lists.length;
   choice.replaceChildren(...state.available.map(({ id, name }) => el("option", { value: id, text: name })));
   choice.value = state.id;

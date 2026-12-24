@@ -64,9 +64,17 @@ const handlers = {
 const OPENED = { flight() {}, controls: openControls, briefing: openBriefing, checklist: openChecklist, map: openMap, logbook: openLogbook, settings: openSettings };
 // Controls are reached from the Flight view, so that tab stays marked.
 const PARENT = { controls: "flight" };
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const tabs = [...document.querySelectorAll("[data-open]")];
 
+/** Switch views, with a short cross-fade where the browser can do that. */
 function openView(name) {
+  if (name === document.body.dataset.view) return;
+  if (document.startViewTransition && !calm.matches) document.startViewTransition(() => switchView(name));
+  else switchView(name);
+}
+
+function switchView(name) {
   document.body.dataset.view = name;
   for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== `view-${name}`;
   for (const tab of tabs) {

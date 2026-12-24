@@ -1,6 +1,6 @@
 /** The briefing page: flight plan, SimBrief import and airport weather. */
 
-import { api, el } from "./api.js";
+import { api, el, icon } from "./api.js";
 import { duration, number } from "./format.js";
 
 const REFRESH_MS = 5 * 60 * 1000;
@@ -46,9 +46,12 @@ function drawPlan(plan) {
   }
   const airline = plan.airline_name && plan.airline_name !== plan.airline ? ` ${plan.airline_name}` : "";
   head.replaceChildren(
-    el("p", { class: "route-title" }, el("b", { text: `${plan.origin.icao} to ${plan.destination.icao}` })),
-    el("p", { text: `${plan.origin.name} to ${plan.destination.name}` }),
-    ...(plan.callsign ? [el("p", { class: "note", text: `${plan.callsign}${airline}` })] : []),
+    ...(plan.callsign ? [el("p", { class: "flight-no" }, el("b", { text: plan.callsign }), airline)] : []),
+    el("p", { class: "legs" },
+      el("b", { text: plan.origin.icao }),
+      el("span", { class: "leg-line", "aria-hidden": "true" }, icon("plane")),
+      el("b", { text: plan.destination.icao })),
+    el("p", { class: "leg-names" }, el("span", { text: plan.origin.name }), el("span", { text: plan.destination.name })),
   );
   const speeds = plan.takeoff;
   const sections = [
@@ -81,7 +84,7 @@ function drawPlan(plan) {
     plan.route && ["Route", el("p", { class: "route-text", text: plan.route })],
   ];
   facts.replaceChildren(...sections.filter(Boolean).map(([title, content]) =>
-    el("section", {}, el("h2", { text: title }), content)));
+    el("section", { class: "panel" }, el("h2", { text: title }), content)));
 }
 
 const caution = (texts) => (texts.length ? [el("p", { class: "caution", text: texts.join(", ") })] : []);
@@ -93,7 +96,8 @@ function runwayWind(wind) {
 }
 
 function drawStation({ role, icao, name, metar, taf }) {
-  const parts = [el("h2", { text: `${role}: ${icao}${name ? ` ${name}` : ""}` })];
+  const parts = [el("h2", { text: role }),
+    el("p", { class: "station" }, el("b", { text: icao }), el("span", { text: name }))];
   if (metar) {
     parts.push(
       ...caution(metar.cautions),
@@ -119,7 +123,7 @@ function drawStation({ role, icao, name, metar, taf }) {
   if (raw.length) {
     parts.push(el("details", {}, el("summary", { text: "Original reports" }), ...raw.map((text) => el("p", { class: "note", text }))));
   }
-  return el("section", {}, ...parts);
+  return el("section", { class: "panel" }, ...parts);
 }
 
 /** Load and draw the briefing. */

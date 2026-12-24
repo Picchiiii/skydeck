@@ -5,34 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SkyDeck</title>
   <meta name="description" content="Live flight dashboard and co-pilot for Microsoft Flight Simulator">
-  <meta name="theme-color" content="#141a21">
+  <meta name="theme-color" content="#0b1728">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
-  <link rel="preload" href="/fonts/b612-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/css/app.css">
   <script defer src="/vendor/leaflet/leaflet.js"></script>
   <script type="module" src="/js/main.js"></script>
 </head>
 <body data-state="offline" data-view="flight">
-  <header class="copilot" id="copilot">
-    <p class="advice" aria-live="polite"><b id="phase">Co-pilot</b> <span id="advice"></span></p>
-    <button type="button" id="voice" aria-pressed="false">Voice off</button>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-flight" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 14h5l1.5 2h4l1.5-2h5M12 7v3"/></symbol>
+    <symbol id="i-briefing" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-7.95 6 6 0 0 1 11.4 1.2A3.4 3.4 0 0 1 17.6 18z"/><path d="M9 21h6"/></symbol>
+    <symbol id="i-checklist" viewBox="0 0 24 24"><path d="M4 6.5l1.5 1.5L8.5 5M4 12.5l1.5 1.5 3-3M4 18.5l1.5 1.5 3-3M12 7h8M12 13h8M12 19h8"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"/></symbol>
+    <symbol id="i-logbook" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v18H6.5A1.5 1.5 0 0 1 5 19.5zM5 18h14M9 7.5h6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-controls" viewBox="0 0 24 24"><rect x="6" y="12" width="12" height="9" rx="3"/><path d="M12 12V6"/><circle cx="12" cy="4.5" r="1.5"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 12c0-.8-1-1.4-2.2-1.4H14L9.5 3H7.700l2 7.600H5.5L3.7 8.300H2.300L3.3 12l-1 3.700h1.4l1.8-2.300h4.200l-2 7.600h1.800L14 13.4h4.800C20 13.4 21 12.8 21 12z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  </svg>
+  <header>
+    <div class="copilot" id="copilot">
+      <p class="advice" aria-live="polite"><b id="phase">Co-pilot</b> <span id="advice"></span></p>
+      <button type="button" id="voice" aria-pressed="false">Voice off</button>
+    </div>
   </header>
 
   <main>
     <div class="view view-flight" id="view-flight">
-      <section class="pfd" aria-label="Flight display">
+      <section class="pfd" id="pfd" aria-label="Flight display">
         <div class="world" id="world" aria-hidden="true">
           <svg id="ladder" viewBox="-100 -100 200 200"></svg>
         </div>
+        <svg class="bank" viewBox="-100 -100 200 40" aria-hidden="true">
+          <path class="bank-scale" d="M-64.3-76.600A100 100 0 0 1 64.3-76.600M-50-86.600L-54-93.500M50-86.600L54-93.500M-34.2-94L-36-99M34.2-94L36-99M-17.4-98.500L-18-101M17.4-98.500L18-101"/>
+          <path id="bank-pointer" d="M0-98L-5-89H5Z"/>
+        </svg>
         <svg class="aircraft-symbol" viewBox="-100 -20 200 40" aria-hidden="true">
           <path d="M-90 0H-38V12M90 0H38V12"/>
-          <rect x="-4" y="-4" width="8" height="8"/>
+          <rect x="-4" y="-4" width="8" height="8" rx="2"/>
         </svg>
 
         <ul class="modes" aria-label="Autopilot">
@@ -45,23 +64,22 @@
         </ul>
 
         <div class="tape tape-speed">
-          <p class="target"><span class="sr">Selected speed</span><b data-field="ap_speed_target_kt">–</b></p>
-          <p class="primary"><b data-field="ias_kt">–</b><span>Airspeed, kt</span></p>
-          <p class="secondary"><b data-field="gs_kt">–</b><span>Ground speed</span></p>
-          <p class="secondary"><b data-field="mach">–</b><span>Mach</span></p>
+          <div class="scale" id="speed-tape" aria-hidden="true"></div>
+          <p class="selected"><span class="sr">Selected speed</span><b data-field="ap_speed_target_kt">–</b></p>
+          <p class="readout"><span class="sr">Airspeed, knots</span><b data-field="ias_kt">–</b></p>
+          <p class="minor"><span>GS</span> <b data-field="gs_kt">–</b><br><span>Mach</span> <b data-field="mach">–</b></p>
         </div>
 
         <div class="tape tape-altitude">
-          <p class="target"><span class="sr">Selected altitude</span><b data-field="ap_altitude_target_ft">–</b></p>
-          <p class="primary"><b data-field="alt_msl_ft">–</b><span>Altitude, ft</span></p>
-          <p class="secondary"><b data-field="alt_agl_ft">–</b><span>Above ground</span></p>
-          <p class="secondary"><b data-field="vs_fpm">–</b><span>Feet per min</span></p>
+          <div class="scale" id="altitude-tape" aria-hidden="true"></div>
+          <p class="selected"><span class="sr">Selected altitude</span><b data-field="ap_altitude_target_ft">–</b></p>
+          <p class="readout"><span class="sr">Altitude, feet</span><b data-field="alt_msl_ft">–</b></p>
+          <p class="minor"><span>AGL</span> <b data-field="alt_agl_ft">–</b><br><span>V/S</span> <b data-field="vs_fpm">–</b></p>
         </div>
 
         <div class="heading">
-          <p><b data-field="hdg_mag_deg">–</b><span>Heading</span></p>
-          <p><b data-field="pitch_deg">–</b><span>Pitch</span></p>
-          <p><b data-field="bank_deg">–</b><span>Bank</span></p>
+          <div class="scale" id="heading-tape" aria-hidden="true"></div>
+          <p class="readout"><span class="sr">Heading</span><b data-field="hdg_mag_deg">–</b></p>
         </div>
 
         <div class="notice" role="status">
@@ -71,60 +89,52 @@
       </section>
 
       <div class="systems">
-        <section>
-          <h2>Fuel</h2>
-          <p class="big"><b data-field="fuel_kg">–</b> <span>kg</span></p>
-          <div class="bar" aria-hidden="true"><i id="fuel-bar"></i></div>
-          <p class="note"><b data-field="fuel_pct">–</b> of capacity</p>
-        </section>
-
-        <section>
-          <h2>Wind</h2>
-          <div class="wind">
-            <svg id="wind-arrow" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M0-16V16M-7 8L0 16L7 8"/></svg>
-            <p class="big"><b data-field="wind">–</b></p>
-          </div>
-          <p class="note" data-field="wind_components">–</p>
-        </section>
-
-        <section class="wide">
-          <div class="shortcuts">
-            <button type="button" data-open="controls">Controls</button>
-            <button type="button" id="next-check" data-open="checklist" hidden></button>
-          </div>
-        </section>
-
-        <section class="wide">
-          <h2>Trip</h2>
-          <dl>
-            <div><dt>Route</dt><dd data-trip="route">–</dd></div>
-            <div><dt>Distance</dt><dd data-trip="distance">–</dd></div>
-            <div><dt>Next</dt><dd data-trip="next">–</dd></div>
+        <section class="panel trip">
+          <h2 class="sr">Trip</h2>
+          <p class="legs"><b data-trip="from">–</b><span class="leg-line unknown" aria-hidden="true"><i></i><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg></span><b data-trip="to">–</b></p>
+          <dl class="figures">
             <div><dt>Time to go</dt><dd data-trip="ete">–</dd></div>
+            <div><dt>Distance</dt><dd data-trip="distance">–</dd></div>
             <div><dt>Descent in</dt><dd data-trip="tod">–</dd></div>
+            <div><dt>Next</dt><dd data-trip="next">–</dd></div>
             <div><dt>Descent path</dt><dd data-trip="path">–</dd></div>
-            <div><dt>Fuel burn</dt><dd data-trip="burn">–</dd></div>
             <div><dt>Fuel on arrival</dt><dd data-trip="arrival_fuel">–</dd></div>
-            <div><dt>Fuel lasts</dt><dd data-trip="endurance">–</dd></div>
           </dl>
         </section>
 
-        <section class="wide">
-          <h2>Configuration</h2>
-          <dl>
+        <div class="shortcuts">
+          <button type="button" data-open="controls"><svg class="icon" aria-hidden="true"><use href="#i-controls"/></svg><span>Controls</span></button>
+          <button type="button" id="next-check" data-open="checklist" hidden><svg class="icon" aria-hidden="true"><use href="#i-checklist"/></svg><span id="next-check-text"></span></button>
+        </div>
+
+        <section class="panel gauge">
+          <h2>Fuel</h2>
+          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle id="fuel-ring" cx="50" cy="50" r="44" pathLength="100"/></svg>
+          <p><b class="value" data-field="fuel_kg">–</b> kg<br><b data-field="fuel_pct">–</b> of capacity</p>
+          <p class="more">Burn <b data-trip="burn">–</b><br>Lasts <b data-trip="endurance">–</b></p>
+        </section>
+
+        <section class="panel gauge">
+          <h2>Wind</h2>
+          <svg class="dial" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="44"/><path d="M0-44v7M0 44v-7M-44 0h7M44 0h-7"/><g id="wind-arrow"><path class="arrow" d="M0-32V28M-11 15L0 30L11 15"/></g></svg>
+          <p><b class="value" data-field="wind">–</b></p>
+          <p class="more" data-field="wind_components">–</p>
+        </section>
+
+        <section class="panel wide">
+          <h2>Aircraft</h2>
+          <dl class="figures">
             <div><dt>Gear</dt><dd data-field="gear">–</dd></div>
             <div><dt>Flaps</dt><dd data-field="flaps">–</dd></div>
             <div><dt>Parking brake</dt><dd data-field="parking_brake">–</dd></div>
+            <div><dt>Pitch</dt><dd data-field="pitch_deg">–</dd></div>
+            <div><dt>Bank</dt><dd data-field="bank_deg">–</dd></div>
             <div><dt>G-force</dt><dd data-field="g_force">–</dd></div>
             <div><dt>Outside air</dt><dd data-field="oat_c">–</dd></div>
             <div><dt>Sim rate</dt><dd data-field="sim_rate">–</dd></div>
+            <div><dt>UTC</dt><dd data-field="time_utc_s">–</dd></div>
+            <div><dt>Local time</dt><dd data-field="time_local_s">–</dd></div>
           </dl>
-        </section>
-
-        <section class="wide clocks">
-          <h2>Time in the simulator</h2>
-          <p><b data-field="time_utc_s">–</b><span>UTC</span></p>
-          <p><b data-field="time_local_s">–</b><span>Local</span></p>
         </section>
 
         <footer>
@@ -135,62 +145,40 @@
       </div>
     </div>
 
-    <div class="view view-page" id="view-briefing" hidden>
-      <h1>Briefing</h1>
-      <div id="plan-head"></div>
-      <form id="simbrief-form" class="fields">
-        <label>SimBrief username or pilot ID
-          <input name="user" required maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-        <button>Import latest plan</button>
-        <button type="button" id="remove-plan" hidden>Remove plan</button>
-      </form>
-      <p id="briefing-message" role="status"></p>
-      <details class="manual">
-        <summary>Enter a plan by hand</summary>
-        <form id="manual-form" class="fields">
-          <label>From <input name="origin" required maxlength="4" size="6" autocomplete="off" autocapitalize="characters" placeholder="VIDP"></label>
-          <label>To <input name="destination" required maxlength="4" size="6" autocomplete="off" autocapitalize="characters" placeholder="VABB"></label>
-          <label>Cruise altitude, ft <input name="cruise" type="number" inputmode="numeric" min="0" max="60000" step="100"></label>
-          <label>Aircraft <input name="aircraft" maxlength="60" autocomplete="off"></label>
-          <button>Save plan</button>
-        </form>
-      </details>
-      <div id="plan-facts"></div>
-      <div id="weather"></div>
-      <p class="note">Weather from aviationweather.gov. For flight simulation only.</p>
-    </div>
-
     <div class="view view-page" id="view-controls" hidden>
       <h1>Controls</h1>
-      <p id="controls-message" role="status"></p>
+      <p id="controls-message" class="toast" role="status"></p>
 
-      <div id="controls-setup" hidden>
+      <section class="panel" id="controls-setup" hidden>
         <p>Set a PIN first, so that nobody else on your Wi-Fi can control your simulator.</p>
-        <p id="controls-setup-where"></p>
-      </div>
+        <p class="note" id="controls-setup-where"></p>
+      </section>
 
-      <form id="unlock-form" class="fields" hidden>
-        <label>PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" required autocomplete="off"></label>
-        <button>Unlock</button>
+      <form id="unlock-form" class="panel pin" hidden>
+        <label>Enter your PIN <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" required autocomplete="off"></label>
+        <button class="primary">Unlock</button>
       </form>
 
-      <div id="controls-panel" hidden>
-        <section>
+      <div id="controls-panel" class="columns flow" hidden>
+        <section class="panel">
           <h2>Gear and flaps</h2>
-          <div class="controls">
+          <div class="segmented">
             <button type="button" data-command="gear_up" data-confirm data-state="gear_down:false">Gear up</button>
             <button type="button" data-command="gear_down" data-confirm data-state="gear_down:true">Gear down</button>
+          </div>
+          <p class="note">Gear: <span data-field="gear">–</span></p>
+          <div class="stepper">
             <button type="button" data-command="flaps_less">Flaps in</button>
+            <p><span>Flaps</span><b data-field="flaps">–</b></p>
             <button type="button" data-command="flaps_more">Flaps out</button>
           </div>
-          <p class="note">Gear <b data-field="gear">–</b>, flaps <b data-field="flaps">–</b></p>
         </section>
-        <section>
+        <section class="panel">
           <h2>Autopilot</h2>
-          <div class="controls">
-            <button type="button" data-toggle="ap" data-field-name="ap_master" data-confirm-off>Autopilot</button>
+          <button type="button" class="switch" data-toggle="ap" data-field-name="ap_master" data-confirm-off><span>Autopilot</span></button>
+          <div class="segmented">
             <button type="button" data-command="ap_heading_mode" data-state="ap_heading:true">Heading</button>
-            <button type="button" data-command="ap_nav_mode" data-state="ap_nav:true">Navigation</button>
+            <button type="button" data-command="ap_nav_mode" data-state="ap_nav:true">Route</button>
             <button type="button" data-command="ap_approach_mode" data-state="ap_approach:true">Approach</button>
           </div>
           <form class="target" data-command="ap_heading" data-target="ap_heading_target_deg" data-step="10" data-turn="360">
@@ -200,20 +188,22 @@
           <form class="target" data-command="ap_speed" data-target="ap_speed_target_kt" data-step="5">
             <label>Speed, kt <input name="value" type="number" inputmode="numeric" min="40" max="600" required></label></form>
         </section>
-        <section>
+        <section class="panel">
           <h2>Lights</h2>
-          <div class="controls">
-            <button type="button" data-toggle="light_landing">Landing</button>
-            <button type="button" data-toggle="light_taxi">Taxi</button>
-            <button type="button" data-toggle="light_strobe">Strobe</button>
-            <button type="button" data-toggle="light_beacon">Beacon</button>
-            <button type="button" data-toggle="light_nav">Navigation</button>
+          <div class="switches">
+            <button type="button" class="switch" data-toggle="light_landing"><span>Landing</span></button>
+            <button type="button" class="switch" data-toggle="light_taxi"><span>Taxi</span></button>
+            <button type="button" class="switch" data-toggle="light_strobe"><span>Strobe</span></button>
+            <button type="button" class="switch" data-toggle="light_beacon"><span>Beacon</span></button>
+            <button type="button" class="switch" data-toggle="light_nav"><span>Navigation</span></button>
           </div>
         </section>
-        <section>
+        <section class="panel">
           <h2>Aircraft and simulator</h2>
-          <div class="controls">
-            <button type="button" data-toggle="parking_brake" data-confirm>Parking brake</button>
+          <div class="switches">
+            <button type="button" class="switch" data-toggle="parking_brake" data-confirm><span>Parking brake</span></button>
+          </div>
+          <div class="fields">
             <button type="button" id="pause">Pause</button>
             <button type="button" id="lock-controls">Lock controls</button>
           </div>
@@ -221,13 +211,43 @@
       </div>
     </div>
 
+    <div class="view view-page" id="view-briefing" hidden>
+      <h1 class="sr">Briefing</h1>
+      <div id="plan-head"></div>
+      <section class="panel">
+        <form id="simbrief-form" class="fields">
+          <label class="grow">SimBrief username or pilot ID
+            <input name="user" required maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <button class="primary">Import latest plan</button>
+          <button type="button" id="remove-plan" hidden>Remove plan</button>
+        </form>
+        <p id="briefing-message" role="status"></p>
+        <details class="manual">
+          <summary>Enter a plan by hand</summary>
+          <form id="manual-form" class="fields">
+            <label>From <input name="origin" required maxlength="4" size="6" autocomplete="off" autocapitalize="characters" placeholder="VIDP"></label>
+            <label>To <input name="destination" required maxlength="4" size="6" autocomplete="off" autocapitalize="characters" placeholder="VABB"></label>
+            <label>Cruise altitude, ft <input name="cruise" type="number" inputmode="numeric" min="0" max="60000" step="100"></label>
+            <label>Aircraft <input name="aircraft" maxlength="60" autocomplete="off"></label>
+            <button>Save plan</button>
+          </form>
+        </details>
+      </section>
+      <div id="weather" class="columns"></div>
+      <div id="plan-facts" class="columns"></div>
+      <p class="note">Weather from aviationweather.gov. For flight simulation only.</p>
+    </div>
+
     <div class="view view-page" id="view-checklist" hidden>
       <div id="checklist-parts" role="group" aria-label="Lists"></div>
-      <h1 id="checklist-title">Checklist</h1>
+      <div class="list-head">
+        <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle id="checklist-ring" cx="50" cy="50" r="42" pathLength="100"/></svg>
+        <div><h1 id="checklist-title">Checklist</h1><p class="note" id="checklist-count"></p></div>
+      </div>
       <ul id="checklist-items"></ul>
       <p id="checklist-message" role="status"></p>
       <div class="fields">
-        <button type="button" id="checklist-next">Next list</button>
+        <button type="button" id="checklist-next" class="primary">Next list</button>
         <button type="button" id="checklist-reset">Start over</button>
         <label>Checklist for this aircraft <select id="checklist-choice"></select></label>
       </div>
@@ -245,93 +265,100 @@
         </form>
         <p class="map-trip"><b data-trip="route">–</b> <span data-trip="distance"></span> <span data-trip="ete"></span></p>
       </div>
-      <button type="button" id="follow" aria-pressed="true">Following</button>
+      <button type="button" id="follow" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg><span>Following</span></button>
     </div>
 
     <div class="view view-page" id="view-logbook" hidden>
       <h1>Logbook</h1>
       <dl class="totals" id="totals"></dl>
-      <section>
-        <h2>Touchdown rate by landing, ft/min</h2>
-        <div id="landing-chart"></div>
-      </section>
-      <section id="airlines-section" hidden>
-        <h2>Airlines</h2>
-        <div class="table" id="airlines"></div>
-      </section>
-      <section>
-        <h2>Landings</h2>
-        <div class="table" id="landings"></div>
-      </section>
-      <section>
-        <h2>Flights</h2>
-        <div class="table" id="flights"></div>
-        <p id="copy-message" role="status"></p>
-        <p><a href="/api/logbook.csv" download>Download as CSV</a></p>
-      </section>
+      <div class="columns">
+        <section class="panel wide">
+          <h2>Touchdown rate by landing, ft/min</h2>
+          <div id="landing-chart"></div>
+        </section>
+        <section class="panel wide" id="airlines-section" hidden>
+          <h2>Airlines</h2>
+          <ul class="rows" id="airlines"></ul>
+        </section>
+        <section class="panel">
+          <h2>Flights</h2>
+          <ul class="rows" id="flights"></ul>
+          <p id="copy-message" role="status"></p>
+          <p><a href="/api/logbook.csv" download>Download as CSV</a></p>
+        </section>
+        <section class="panel">
+          <h2>Landings</h2>
+          <ul class="rows" id="landings"></ul>
+        </section>
+      </div>
     </div>
 
     <div class="view view-page" id="view-settings" hidden>
       <h1>Settings</h1>
-      <section>
-        <h2>Connect another device</h2>
-        <div id="connect"></div>
-      </section>
-      <section>
-        <h2>Remote controls</h2>
-        <form id="pin-form" class="fields" hidden>
-          <label>New PIN, 4 to 12 digits
-            <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" required autocomplete="new-password"></label>
-          <button>Set PIN</button>
-          <button type="button" id="remove-pin">Remove PIN</button>
-        </form>
-        <p class="note" id="pin-note"></p>
-      </section>
-      <section>
-        <h2>SimBrief</h2>
-        <label class="check">Import new plans while parked <input type="checkbox" id="simbrief-auto"></label>
-        <p class="note">Enter your username on the Briefing page.</p>
-      </section>
-      <section>
-        <h2>Takeoff speeds</h2>
-        <form id="speeds">
-          <p class="note" id="speeds-aircraft"></p>
-          <label>V1 <input name="v1" type="number" inputmode="numeric" min="20" max="250"> kt</label>
-          <label>Rotate <input name="vr" type="number" inputmode="numeric" min="20" max="250"> kt</label>
-          <button>Save speeds</button>
-        </form>
-      </section>
-      <section>
-        <h2>Limits</h2>
-        <form id="limits">
-          <label>Reserve fuel <input name="reserve_kg" type="number" inputmode="numeric" min="0" max="200000"> kg</label>
-          <label>Bank angle <input name="bank_limit_deg" type="number" inputmode="numeric" min="10" max="90" required> °</label>
-          <button>Save limits</button>
-        </form>
-      </section>
-      <section>
-        <h2>Alerts</h2>
-        <p class="note">These apply to all devices. Turn on Voice at the top to hear them on this one.</p>
-        <div id="alert-toggles"></div>
-        <button type="button" id="test-voice">Test voice</button>
-      </section>
-      <p id="settings-message" role="status"></p>
+      <div class="columns flow">
+        <section class="panel">
+          <h2>Connect another device</h2>
+          <div id="connect"></div>
+        </section>
+        <section class="panel">
+          <h2>Remote controls</h2>
+          <form id="pin-form" class="fields" hidden>
+            <label>New PIN, 4 to 12 digits
+              <input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" required autocomplete="new-password"></label>
+            <button>Set PIN</button>
+            <button type="button" id="remove-pin">Remove PIN</button>
+          </form>
+          <p class="note" id="pin-note"></p>
+        </section>
+        <section class="panel">
+          <h2>SimBrief</h2>
+          <label class="check">Import new plans while parked <input type="checkbox" id="simbrief-auto"></label>
+          <p class="note">Enter your username on the Briefing page.</p>
+        </section>
+        <section class="panel">
+          <h2>Takeoff speeds</h2>
+          <form id="speeds" class="fields">
+            <p class="note" id="speeds-aircraft"></p>
+            <label>V1, kt <input name="v1" type="number" inputmode="numeric" min="20" max="250"></label>
+            <label>Rotate, kt <input name="vr" type="number" inputmode="numeric" min="20" max="250"></label>
+            <button>Save speeds</button>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>Limits</h2>
+          <form id="limits" class="fields">
+            <label>Reserve fuel, kg <input name="reserve_kg" type="number" inputmode="numeric" min="0" max="200000"></label>
+            <label>Bank angle, ° <input name="bank_limit_deg" type="number" inputmode="numeric" min="10" max="90" required></label>
+            <button>Save limits</button>
+          </form>
+        </section>
+        <section class="panel">
+          <h2>Alerts</h2>
+          <p class="note">These apply to all devices. Turn on Voice at the top to hear them on this one.</p>
+          <div id="alert-toggles"></div>
+          <button type="button" id="test-voice">Test voice</button>
+        </section>
+      </div>
+      <p id="settings-message" class="toast" role="status"></p>
     </div>
   </main>
 
   <nav aria-label="Views">
-    <button type="button" data-open="flight" aria-current="page">Flight</button>
-    <button type="button" data-open="briefing">Briefing</button>
-    <button type="button" data-open="checklist">Checklist</button>
-    <button type="button" data-open="map">Map</button>
-    <button type="button" data-open="logbook">Logbook</button>
-    <button type="button" data-open="settings">Settings</button>
+    <button type="button" data-open="flight" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-flight"/></svg><span>Flight</span></button>
+    <button type="button" data-open="briefing"><svg class="icon" aria-hidden="true"><use href="#i-briefing"/></svg><span>Briefing</span></button>
+    <button type="button" data-open="checklist"><svg class="icon" aria-hidden="true"><use href="#i-checklist"/></svg><span>Checklist</span></button>
+    <button type="button" data-open="map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span>Map</span></button>
+    <button type="button" data-open="logbook"><svg class="icon" aria-hidden="true"><use href="#i-logbook"/></svg><span>Logbook</span></button>
+    <button type="button" data-open="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
   </nav>
 
   <aside class="landing-card" id="landing-card" role="dialog" aria-label="Landing result" hidden>
-    <p class="verdict"><b id="landing-label"></b> <span id="landing-score"></span></p>
-    <dl id="landing-details"></dl>
-    <button type="button" id="landing-close">Close</button>
+    <div class="list-head">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle id="landing-ring" cx="50" cy="50" r="42" pathLength="100"/></svg>
+      <p class="verdict"><b id="landing-label"></b><span id="landing-score"></span></p>
+    </div>
+    <dl class="figures" id="landing-details"></dl>
+    <button type="button" id="landing-close" class="primary">Close</button>
   </aside>
 </body>
 </html>

@@ -3,7 +3,7 @@
 /* global L */
 import { api, el } from "./api.js";
 
-const PLANE = '<svg viewBox="-12 -12 24 24"><path d="M0-11L1.8-4L11 2V4L1.8 2L1.2 7.5L4 9.5V11L0 10L-4 11V9.5L-1.2 7.5L-1.8 2L-11 4V2L-1.8-4Z" fill="#ffb52e" stroke="#10161c" stroke-width="1"/></svg>';
+const PLANE = '<svg viewBox="-12 -12 24 24"><path d="M0-11L1.8-4L11 2V4L1.8 2L1.2 7.5L4 9.5V11L0 10L-4 11V9.5L-1.2 7.5L-1.8 2L-11 4V2L-1.8-4Z" fill="#ffb938" stroke="#0b1728" stroke-width="1"/></svg>';
 const LABEL_ZOOM = 8; // closer than this, waypoint names fit
 const TRAIL_STEP = 0.0015; // degrees, about 0.1 NM
 
@@ -36,9 +36,9 @@ function create() {
   }).addTo(map);
   route = L.layerGroup().addTo(map);
   map.on("zoomend", showNames);
-  trail = L.polyline(points, { color: "#ffb52e", weight: 3 }).addTo(map);
-  course = L.polyline([], { color: "#5cd6f5", weight: 2, dashArray: "6 8" }).addTo(map);
-  target = L.circleMarker([0, 0], { radius: 7, color: "#5cd6f5", fillColor: "#10161c", fillOpacity: 1, weight: 3 });
+  trail = L.polyline(points, { color: "#ffb938", weight: 3 }).addTo(map);
+  course = L.polyline([], { color: "#5fd0ff", weight: 2, dashArray: "6 8" }).addTo(map);
+  target = L.circleMarker([0, 0], { radius: 7, color: "#5fd0ff", fillColor: "#0b1728", fillOpacity: 1, weight: 3 });
   target.bindTooltip("", { permanent: true, direction: "right", offset: [8, 0] });
   plane = L.marker([0, 0], {
     icon: L.divIcon({ html: `<div class="plane">${PLANE}</div>`, iconSize: [40, 40], className: "" }),
@@ -58,9 +58,9 @@ function drawPlan() {
     last = lon + 360 * Math.round((last - lon) / 360);
     return [lat, last];
   });
-  L.polyline(line, { color: "#5cd6f5", weight: 3, opacity: 0.8 }).addTo(route);
+  L.polyline(line, { color: "#5fd0ff", weight: 3, opacity: 0.8 }).addTo(route);
   plan.waypoints.slice(0, -1).forEach((point, i) => {
-    L.circleMarker(line[i], { radius: 4, color: "#5cd6f5", fillColor: "#10161c", fillOpacity: 1, weight: 2 })
+    L.circleMarker(line[i], { radius: 4, color: "#5fd0ff", fillColor: "#0b1728", fillOpacity: 1, weight: 2 })
       .bindTooltip(el("span", { text: point.ident }), { permanent: true, direction: "right", offset: [5, 0], className: "waypoint" })
       .addTo(route);
   });
@@ -85,7 +85,7 @@ async function loadPlan(id) {
 function setFollow(on) {
   follow = on;
   followButton.setAttribute("aria-pressed", String(on));
-  followButton.textContent = on ? "Following" : "Follow aircraft";
+  followButton.querySelector("span").textContent = on ? "Following" : "Follow aircraft";
   if (on) draw();
 }
 

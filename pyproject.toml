@@ -8,7 +8,7 @@ description = "LAN companion dashboard for Microsoft Flight Simulator 2020"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-license-files = ["LICENSE", "skydeck/web/fonts/LICENSE-B612.txt"]
+license-files = ["LICENSE", "skydeck/web/fonts/LICENSE-MonaSans.txt"]
 dynamic = ["version"]
 dependencies = [
     "fastapi>=0.125",

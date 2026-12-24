@@ -1,6 +1,6 @@
-/** The logbook: totals, landing chart and tables. */
+/** The logbook: totals, landing chart and lists. */
 
-import { api, el } from "./api.js";
+import { api, el, icon } from "./api.js";
 import { duration, number } from "./format.js";
 
 const chart = document.getElementById("landing-chart");
@@ -16,14 +16,14 @@ function svg(tag, attributes, text) {
   return element;
 }
 
-function table(target, columns, rows, empty) {
-  if (!rows.length) return target.replaceChildren(el("p", { class: "empty", text: empty }));
-  const cell = (tag, column, value) => el(tag, column.num ? { class: "num" } : {}, value ?? "");
-  target.replaceChildren(
-    el("table", {},
-      el("thead", {}, el("tr", {}, ...columns.map((c) => cell("th", c, c.name)))),
-      el("tbody", {}, ...rows.map((row) => el("tr", {}, ...columns.map((c) => cell("td", c, c.value(row))))))),
-  );
+/** Fill a list with rows: a title and a note on the left, a value and a note on the right. */
+function rows(target, entries, empty) {
+  if (!entries.length) return target.replaceChildren(el("li", { class: "empty", text: empty }));
+  target.replaceChildren(...entries.map(({ title, note, value, valueNote, action }) =>
+    el("li", {},
+      el("p", {}, el("b", { text: title }), el("span", { text: note })),
+      el("p", { class: "num" }, el("b", { text: value }), el("span", { text: valueNote })),
+      ...(action ? [action] : []))));
 }
 
 function drawChart(landings) {
@@ -38,7 +38,7 @@ function drawChart(landings) {
   const y = (fpm) => top + (height - top - bottom) * (1 - fpm / max);
   const slot = Math.min(48, (width - left) / shown.length);
   const barWidth = Math.min(24, Math.max(2, slot - 2));
-  const plot = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Touchdown rate of recent landings. The table below lists the values." });
+  const plot = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Touchdown rate of recent landings. The list of landings below has the values." });
   for (let fpm = 0; fpm <= max; fpm += max / 4) {
     plot.append(svg("line", { x1: left, x2: width, y1: y(fpm), y2: y(fpm) }));
     plot.append(svg("text", { x: left - 8, y: y(fpm) + 4, "text-anchor": "end" }, String(fpm)));
@@ -106,7 +106,7 @@ function report(flight, landing) {
 }
 
 function copyButton(flight, landings) {
-  const button = el("button", { type: "button", text: "Copy report" });
+  const button = el("button", { type: "button", class: "round", "aria-label": "Copy report", title: "Copy report" }, icon("copy"));
   button.addEventListener("click", async () => {
     // The newest landing comes first, and it is the one that ended the flight.
     const done = await copy(report(flight, landings.find((l) => l.flight_id === flight.id)));
@@ -137,31 +137,24 @@ export async function openLogbook() {
   );
   drawChart(landings);
   document.getElementById("airlines-section").hidden = !airlines.length;
-  table(document.getElementById("airlines"), [
-    { name: "Airline", value: (a) => a.name },
-    { name: "Flights", num: true, value: (a) => number(a.flights) },
-    { name: "Air time", num: true, value: (a) => duration(a.air_s / 60) },
-    { name: "NM", num: true, value: (a) => number(a.distance_nm) },
-  ], airlines, "");
-  table(document.getElementById("landings"), [
-    { name: "Date", value: (l) => day(l.at) },
-    { name: "Airport", value: (l) => l.airport ?? "–" },
-    { name: "Result", value: (l) => l.label },
-    { name: "Score", num: true, value: (l) => l.score },
-    { name: "Ft/min", num: true, value: (l) => number(l.fpm) },
-    { name: "G", num: true, value: (l) => l.g_force.toFixed(2) },
-    { name: "Bounces", num: true, value: (l) => l.bounces },
-  ], landings, "No landings yet.");
-  table(document.getElementById("flights"), [
-    { name: "Date", value: (f) => day(f.started_at) },
-    { name: "Flight", value: (f) => f.callsign ?? "–" },
-    { name: "From", value: (f) => f.departure ?? "–" },
-    { name: "To", value: (f) => f.arrival ?? "–" },
-    { name: "Air time", num: true, value: (f) => duration(f.air_s / 60) },
-    { name: "Block time", num: true, value: (f) => duration(f.block_s / 60) },
-    { name: "NM", num: true, value: (f) => number(f.distance_nm) },
-    { name: "Fuel, kg", num: true, value: (f) => number(f.fuel_used_kg) },
-    { name: "Aircraft", value: (f) => f.aircraft ?? "–" },
-    { name: "Report", value: (f) => copyButton(f, landings) },
-  ], flights, "Flights are logged automatically once you take off.");
+  rows(document.getElementById("airlines"), airlines.map((a) => ({
+    title: a.name,
+    note: a.flights === 1 ? "1 flight" : `${number(a.flights)} flights`,
+    value: duration(a.air_s / 60),
+    valueNote: `${number(a.distance_nm)} NM`,
+  })), "");
+  rows(document.getElementById("landings"), landings.map((l) => ({
+    title: l.label,
+    note: `${l.airport ?? "Unknown airport"}, ${day(l.at)}`,
+    value: `${number(l.fpm)} ft/min`,
+    valueNote: [`${l.score} of 100`, `${l.g_force.toFixed(2)} g`,
+      ...(l.bounces ? [l.bounces === 1 ? "1 bounce" : `${l.bounces} bounces`] : [])].join(", "),
+  })), "No landings yet.");
+  rows(document.getElementById("flights"), flights.map((f) => ({
+    title: `${f.departure ?? "–"} to ${f.arrival ?? "–"}`,
+    note: [f.callsign, day(f.started_at), f.aircraft].filter(Boolean).join(", "),
+    value: duration(f.air_s / 60),
+    valueNote: `${number(f.distance_nm)} NM, ${number(f.fuel_used_kg)} kg`,
+    action: copyButton(f, landings),
+  })), "Flights are logged automatically once you take off.");
 }

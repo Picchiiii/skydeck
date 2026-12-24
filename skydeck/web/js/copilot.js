@@ -1,6 +1,6 @@
 /** The co-pilot strip, trip figures, alerts and the landing card. */
 
-import { el } from "./api.js";
+import { el, fillRing } from "./api.js";
 import { number, TRIP } from "./format.js";
 import { speak } from "./speech.js";
 
@@ -17,6 +17,7 @@ const phase = document.getElementById("phase");
 const advice = document.getElementById("advice");
 const card = document.getElementById("landing-card");
 const trip = [...document.querySelectorAll("[data-trip]")];
+const legs = [...document.querySelectorAll(".leg-line")];
 
 let state = {};
 let alertTimer = null;
@@ -34,6 +35,10 @@ export function updateCopilot(data) {
   for (const element of trip) {
     const text = TRIP[element.dataset.trip](data);
     if (element.textContent !== text) element.textContent = text;
+  }
+  for (const leg of legs) {
+    leg.classList.toggle("unknown", data.route_done == null);
+    leg.style.setProperty("--done", data.route_done ?? 0);
   }
   if (!strip.dataset.level) showAdvice();
 }
@@ -60,6 +65,7 @@ function side(value, positive, negative) {
 export function showLanding(landing) {
   document.getElementById("landing-label").textContent = landing.label;
   document.getElementById("landing-score").textContent = `${landing.score} of 100`;
+  fillRing(document.getElementById("landing-ring"), landing.score / 100);
   const rows = {
     "Touchdown rate": `${number(landing.fpm)} ft/min`,
     "G-force": landing.g_force.toFixed(2),

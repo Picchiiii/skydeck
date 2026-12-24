@@ -25,6 +25,24 @@ export async function api(path, method = "GET", body) {
   throw error;
 }
 
+const SVG = "http://www.w3.org/2000/svg";
+
+/** An icon from the sprite in index.html. */
+export function icon(name) {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(SVG, "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
+/** Fill a ring from 0 to 1. */
+export function fillRing(circle, share) {
+  circle.style.strokeDashoffset = 100 - 100 * Math.min(1, Math.max(0, share));
+}
+
 /** Create an element. Text is never parsed as HTML. */
 export function el(tag, { text, ...attributes } = {}, ...children) {
   const element = document.createElement(tag);
