@@ -15,6 +15,7 @@ from starlette.types import Scope
 
 from skydeck import __version__
 from skydeck.api import routes, ws
+from skydeck.flight.checklists import ChecklistRunner, load_library
 from skydeck.flight.dispatcher import Dispatcher
 from skydeck.flight.geo import Airports
 from skydeck.flight.plan import FlightPlan, parse_simbrief
@@ -48,7 +49,12 @@ def mock_plan() -> FlightPlan:
 
 
 def create_app(
-    make_source: SourceFactory, *, mock: bool, database: Path | str = ":memory:", port: int = 8420
+    make_source: SourceFactory,
+    *,
+    mock: bool,
+    database: Path | str = ":memory:",
+    port: int = 8420,
+    own_checklists: Path | None = None,
 ) -> FastAPI:
     """Create the application.
 
@@ -57,6 +63,7 @@ def create_app(
         mock: Whether the data is simulated; shown in the UI.
         database: Database file, or ``:memory:`` to keep nothing.
         port: Port the server listens on, for the connection QR code.
+        own_checklists: Folder with the user's checklist files.
     """
     hub = Hub()
     airports = Airports()
@@ -67,6 +74,8 @@ def create_app(
     if not mock:
         plan, tracker.finished_plan_id = storage.submit(storage.load_plan).result()
         tracker.set_plan(plan)
+
+    hub.checklists = ChecklistRunner(tracker, load_library(own_checklists), hub.broadcast)
 
     def plan_changed() -> None:
         if not mock:
@@ -105,6 +114,7 @@ def create_app(
     app.state.port = port
     app.state.airports = airports
     app.state.storage = storage
+    app.state.own_checklists = own_checklists
     app.state.dispatcher = dispatcher
     app.state.plan_changed = plan_changed
     app.add_middleware(LanOnlyMiddleware)

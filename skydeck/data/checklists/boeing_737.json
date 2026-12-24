@@ -1,0 +1,149 @@
+{
+  "name": "Boeing 737",
+  "match": "\\b(b ?-?)?73[6-9]\\b|\\b737",
+  "priority": 10,
+  "lists": [
+    {
+      "title": "Preflight",
+      "when": "before_start",
+      "items": [
+        {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
+        {"item": "Battery", "action": "On"},
+        {"item": "Ground power or APU", "action": "On the buses"},
+        {"item": "IRS", "action": "NAV"},
+        {"item": "Fuel on board", "action": "Checked", "plan": "{fuel_kg} kg planned, checked"},
+        {"item": "Flight plan in the FMC", "action": "Entered and checked"},
+        {"item": "Takeoff speeds", "action": "Entered", "plan": "V1 {v1}, rotate {vr}"},
+        {"item": "Flap setting for takeoff", "action": "Planned", "plan": "Flaps {flaps}"},
+        {"item": "Mode control panel", "action": "V2, heading and altitude set"},
+        {"item": "Altimeters", "action": "Set, both sides"}
+      ]
+    },
+    {
+      "title": "Before start",
+      "when": "before_start",
+      "items": [
+        {"item": "Doors", "action": "Closed"},
+        {"item": "Fuel pumps", "action": "On"},
+        {"item": "Hydraulic pumps", "action": "On"},
+        {"item": "Passenger signs", "action": "On"},
+        {"item": "Trim", "action": "Set for takeoff"},
+        {"item": "Packs", "action": "Off for start"},
+        {"item": "Anti-collision light", "action": "On"},
+        {"item": "APU bleed", "action": "On"}
+      ]
+    },
+    {
+      "title": "Before taxi",
+      "when": "taxi_out",
+      "items": [
+        {"item": "Both engines", "action": "Stable"},
+        {"item": "Generators", "action": "On"},
+        {"item": "Probe heat", "action": "On"},
+        {"item": "Anti-ice", "action": "As needed"},
+        {"item": "Packs", "action": "Auto"},
+        {"item": "Isolation valve", "action": "Auto"},
+        {"item": "Engine start switches", "action": "Continuous"},
+        {"item": "Autobrake", "action": "RTO"},
+        {"item": "Engine start levers", "action": "Idle detent"},
+        {"item": "Flight controls", "action": "Checked"},
+        {"item": "Flaps", "action": "Takeoff setting, green light", "plan": "Flaps {flaps}, green light", "auto": {"flaps_index": {"min": 1}}}
+      ]
+    },
+    {
+      "title": "Before takeoff",
+      "when": "taxi_out",
+      "items": [
+        {"item": "Flaps", "action": "Takeoff setting", "plan": "Flaps {flaps}", "auto": {"flaps_index": {"min": 1}}},
+        {"item": "Stabilizer trim", "action": "In the green band"},
+        {"item": "Takeoff speeds", "action": "Checked", "plan": "V1 {v1}, rotate {vr}"},
+        {"item": "Autothrottle", "action": "Armed"},
+        {"item": "Transponder", "action": "TA/RA"},
+        {"item": "Strobe and landing lights", "action": "On"},
+        {"item": "Cabin", "action": "Ready"}
+      ]
+    },
+    {
+      "title": "After takeoff",
+      "when": "climb",
+      "items": [
+        {"item": "Landing gear", "action": "Up", "auto": {"gear_down": false}},
+        {"item": "Gear lever", "action": "Off"},
+        {"item": "Flaps", "action": "Up, no lights", "auto": {"flaps_index": {"max": 0}}},
+        {"item": "Engine bleeds and packs", "action": "On, auto"},
+        {"item": "Autobrake", "action": "Off"},
+        {"item": "Altimeters", "action": "Standard above the transition altitude"},
+        {"item": "Landing lights", "action": "Off above 10,000 ft"}
+      ]
+    },
+    {
+      "title": "Descent",
+      "when": "cruise",
+      "items": [
+        {"item": "Arrival weather", "action": "Checked"},
+        {"item": "Arrival and runway in the FMC", "action": "Entered"},
+        {"item": "Pressurization", "action": "Landing altitude set"},
+        {"item": "Landing speeds", "action": "VREF and minimums set"},
+        {"item": "Autobrake", "action": "As needed"},
+        {"item": "Recall", "action": "Checked"}
+      ]
+    },
+    {
+      "title": "Approach",
+      "when": "descent",
+      "items": [
+        {"item": "Altimeters", "action": "QNH set below the transition level"},
+        {"item": "Passenger signs", "action": "On"},
+        {"item": "Landing lights", "action": "On below 10,000 ft"}
+      ]
+    },
+    {
+      "title": "Landing",
+      "when": "approach",
+      "items": [
+        {"item": "Engine start switches", "action": "Continuous"},
+        {"item": "Speed brake", "action": "Armed, green light"},
+        {"item": "Landing gear", "action": "Down, three green", "auto": {"gear_down": true}},
+        {"item": "Flaps", "action": "30 or 40, green light"},
+        {"item": "Cabin", "action": "Ready"}
+      ]
+    },
+    {
+      "title": "After landing",
+      "when": "taxi_in",
+      "items": [
+        {"item": "Speed brake", "action": "Down"},
+        {"item": "Flaps", "action": "Up", "auto": {"flaps_index": {"max": 0}}},
+        {"item": "Strobe and landing lights", "action": "Off"},
+        {"item": "Autobrake", "action": "Off"},
+        {"item": "Probe heat", "action": "Off"},
+        {"item": "Transponder", "action": "As needed"},
+        {"item": "APU", "action": "Start"}
+      ]
+    },
+    {
+      "title": "Shutdown",
+      "when": "shutdown",
+      "items": [
+        {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
+        {"item": "APU or ground power", "action": "On the buses"},
+        {"item": "Engine start levers", "action": "Cutoff"},
+        {"item": "Fuel pumps", "action": "Off"},
+        {"item": "Anti-collision light", "action": "Off"},
+        {"item": "Hydraulic pumps", "action": "Set"},
+        {"item": "Passenger signs", "action": "Off"}
+      ]
+    },
+    {
+      "title": "Securing the aircraft",
+      "when": "shutdown",
+      "items": [
+        {"item": "IRS", "action": "Off"},
+        {"item": "Emergency exit lights", "action": "Off"},
+        {"item": "Window heat", "action": "Off"},
+        {"item": "Packs", "action": "Off"},
+        {"item": "APU and battery", "action": "Off"}
+      ]
+    }
+  ]
+}

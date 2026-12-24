@@ -58,7 +58,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--check", action="store_true", help="check this PC for common problems and exit"
     )
     parser.add_argument(
-        "--data-dir", type=Path, default=data_dir(), help="folder for the logbook (%(default)s)"
+        "--data-dir",
+        type=Path,
+        default=data_dir(),
+        help="folder for logbook and own checklists (%(default)s)",
     )
     parser.add_argument(
         "--log-level", default="info", choices=["debug", "info", "warning", "error"]
@@ -151,7 +154,13 @@ def main(argv: list[str] | None = None) -> int:
     yield_to_games()
     # Simulated flights stay out of the real logbook.
     database = args.data_dir / ("skydeck-mock.sqlite3" if args.mock else "skydeck.sqlite3")
-    app = create_app(source_factory(args), mock=args.mock, database=database, port=args.port)
+    app = create_app(
+        source_factory(args),
+        mock=args.mock,
+        database=database,
+        port=args.port,
+        own_checklists=args.data_dir / "checklists",
+    )
     print_banner(args)
     if sys.platform == "win32" and args.host != "127.0.0.1":
         threading.Thread(target=warn_about_firewall, args=[args.port], daemon=True).start()

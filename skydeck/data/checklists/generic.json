@@ -1,0 +1,85 @@
+{
+  "name": "Any other aircraft",
+  "match": ".*",
+  "priority": -100,
+  "lists": [
+    {
+      "title": "Before start",
+      "when": "before_start",
+      "items": [
+        {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
+        {"item": "Doors and belts", "action": "Secure"},
+        {"item": "Fuel quantity", "action": "Checked", "plan": "{fuel_kg} kg planned, checked"},
+        {"item": "Flight plan", "action": "Entered"},
+        {"item": "Beacon", "action": "On"}
+      ]
+    },
+    {
+      "title": "Before takeoff",
+      "when": "taxi_out",
+      "items": [
+        {"item": "Engines", "action": "Running, in limits"},
+        {"item": "Flight controls", "action": "Free and correct"},
+        {"item": "Altimeter", "action": "Set"},
+        {"item": "Trim", "action": "Takeoff"},
+        {"item": "Flaps", "action": "Takeoff setting"},
+        {"item": "Takeoff speeds", "action": "Known", "plan": "V1 {v1}, rotate {vr}"},
+        {"item": "Lights and transponder", "action": "On"}
+      ]
+    },
+    {
+      "title": "After takeoff",
+      "when": "climb",
+      "items": [
+        {"item": "Landing gear", "action": "Up, if retractable", "auto": {"gear_down": false}},
+        {"item": "Flaps", "action": "Up", "auto": {"flaps_index": {"max": 0}}},
+        {"item": "Climb power", "action": "Set"}
+      ]
+    },
+    {
+      "title": "Cruise",
+      "when": "cruise",
+      "items": [
+        {"item": "Power and mixture", "action": "Set"},
+        {"item": "Fuel", "action": "Enough to the destination with reserve"}
+      ]
+    },
+    {
+      "title": "Descent",
+      "when": "descent",
+      "items": [
+        {"item": "Arrival weather", "action": "Checked"},
+        {"item": "Altimeter", "action": "Set"},
+        {"item": "Approach", "action": "Planned"}
+      ]
+    },
+    {
+      "title": "Landing",
+      "when": "approach",
+      "items": [
+        {"item": "Landing gear", "action": "Down", "auto": {"gear_down": true}},
+        {"item": "Flaps", "action": "Landing setting"},
+        {"item": "Landing light", "action": "On"},
+        {"item": "Speed", "action": "Stable"}
+      ]
+    },
+    {
+      "title": "After landing",
+      "when": "taxi_in",
+      "items": [
+        {"item": "Flaps", "action": "Up", "auto": {"flaps_index": {"max": 0}}},
+        {"item": "Lights and transponder", "action": "As needed"}
+      ]
+    },
+    {
+      "title": "Shutdown",
+      "when": "shutdown",
+      "items": [
+        {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
+        {"item": "Engines", "action": "Off"},
+        {"item": "Lights", "action": "Off"},
+        {"item": "Battery", "action": "Off"}
+      ]
+    }
+  ]
+}

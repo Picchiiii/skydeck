@@ -12,6 +12,7 @@ import time
 from collections import deque
 from typing import Any
 
+from skydeck.flight.checklists import ChecklistRunner
 from skydeck.flight.tracker import FlightTracker
 from skydeck.sim.source import SimStatus
 from skydeck.sim.telemetry import RawValues, Telemetry, build_telemetry
@@ -67,6 +68,7 @@ class Hub:
         self.status = SimStatus.WAITING
         self.telemetry: Telemetry | None = None
         self.tracker: FlightTracker | None = None
+        self.checklists: ChecklistRunner | None = None
         self._clients: set[Client] = set()
         self._last_sample = 0.0
         self._last_copilot = 0.0
@@ -84,6 +86,8 @@ class Hub:
             client.push(self._telemetry_message(self.telemetry))
         if self.tracker:
             client.push({"type": "copilot", "data": self.tracker.snapshot()})
+        if self.checklists:
+            client.push({"type": "checklist", "data": self.checklists.snapshot()})
         self._clients.add(client)
         return client
 
@@ -117,6 +121,8 @@ class Hub:
             return
         try:
             self.tracker.update(self.telemetry, gap * (self.telemetry.sim_rate or 1.0))
+            if self.checklists:
+                self.checklists.update(self.telemetry)
         except Exception:
             # A fault in the co-pilot must not take the instruments down with it.
             log.exception("Flight tracking failed for one sample")

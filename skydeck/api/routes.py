@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 from skydeck import __version__
 from skydeck.flight.alerts import ALERT_LABELS
+from skydeck.flight.checklists import ChecklistRunner, load_library
 from skydeck.flight.plan import manual_plan
 from skydeck.hub import Hub
 from skydeck.network import lan_addresses
@@ -96,6 +97,68 @@ async def set_destination(request: Request, body: DestinationBody) -> dict[str, 
     return hub.tracker.snapshot()
 
 
+@router.get("/checklist")
+async def get_checklist(request: Request) -> dict[str, Any]:
+    """Return the checklists of this aircraft, reading changed files first."""
+    library = await asyncio.to_thread(load_library, request.app.state.own_checklists)
+    checklists = _hub(request).checklists
+    checklists.set_library(library)
+    return checklists.snapshot()
+
+
+class ChecklistItemBody(BaseModel):
+    """Request body for ticking an item. Lists and items count from 0."""
+
+    id: str
+    list: int
+    item: int
+    done: bool
+
+
+class ChecklistOpenBody(BaseModel):
+    """Request body for opening a list."""
+
+    id: str
+    list: int
+
+
+def _checklists(request: Request, expected: str) -> ChecklistRunner:
+    checklists = _hub(request).checklists
+    if checklists.id != expected:
+        raise HTTPException(409, "The checklist has changed. Try again.")
+    return checklists
+
+
+@router.put("/checklist/item")
+async def tick_item(request: Request, body: ChecklistItemBody) -> dict[str, Any]:
+    """Tick or clear an item."""
+    checklists = _checklists(request, body.id)
+    try:
+        checklists.tick(body.list, body.item, body.done)
+    except IndexError as error:
+        raise HTTPException(404, str(error)) from error
+    return checklists.snapshot()
+
+
+@router.put("/checklist/open")
+async def open_list(request: Request, body: ChecklistOpenBody) -> dict[str, Any]:
+    """Open another list on all devices."""
+    checklists = _checklists(request, body.id)
+    try:
+        checklists.open(body.list)
+    except IndexError as error:
+        raise HTTPException(404, str(error)) from error
+    return checklists.snapshot()
+
+
+@router.post("/checklist/reset")
+async def reset_checklist(request: Request) -> dict[str, Any]:
+    """Clear all ticks."""
+    checklists = _hub(request).checklists
+    checklists.start_over()
+    return checklists.snapshot()
+
+
 @router.get("/plan")
 async def get_plan(request: Request) -> dict[str, Any] | None:
     """Return the current flight plan, or null."""
@@ -176,6 +239,7 @@ async def change_settings(request: Request, changes: Settings) -> dict[str, Any]
     hub = _hub(request)
     hub.tracker.change_settings(changes)
     request.app.state.storage.save_settings(hub.tracker.settings)
+    hub.checklists.settings_changed()
     hub.send_copilot()
     return _settings_response(hub.tracker.settings)
 

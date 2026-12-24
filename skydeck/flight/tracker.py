@@ -100,10 +100,12 @@ class FlightTracker:
         self._route: RouteTracker | None = None
         self._plan_speeds: VSpeeds | None = None
         self._ground_offset = 0.0
+        self.session = 0  # counts loaded flights
         self._start_fresh()
         self.set_plan(default_plan)
 
     def _start_fresh(self) -> None:
+        self.session += 1
         self._phases = PhaseDetector()
         self._landings = LandingAnalyzer()
         self._alerts = AlertEngine()
@@ -213,6 +215,18 @@ class FlightTracker:
         if self._last and self.phase and not self._last.on_ground:
             return self._navigation(self._last, self.phase)["ete_min"]
         return self.plan.ete_min if self.plan else None
+
+    def plan_values(self) -> dict[str, float | str | None]:
+        """Return figures of the plan for the checklists; empty if it is for another flight."""
+        speeds = self._speeds(self._last) if self._last else VSpeeds()
+        values: dict[str, float | str | None] = {"v1": speeds.v1, "vr": speeds.vr}
+        if self.plan and (self._trip is None or self._plan_in_use(self._trip.record)):
+            takeoff, fuel = self.plan.takeoff, self.plan.fuel
+            values["cruise_ft"] = self.plan.cruise_ft
+            values["fuel_kg"] = fuel.ramp if fuel else None
+            if takeoff:
+                values.update(v2=takeoff.v2, flaps=takeoff.flaps, flex_c=takeoff.flex_c)
+        return values
 
     # --- Flight progress ------------------------------------------------------
 

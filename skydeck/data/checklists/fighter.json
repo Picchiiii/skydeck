@@ -1,0 +1,105 @@
+{
+  "name": "Fighter jet",
+  "match": "\\bf/?a?-? ?(4|5|14|15|16|18|22|35|86|104|117)[a-j]?\\b|hornet|viper|tomcat|strike eagle|raptor|lightning ii|typhoon|eurofighter|rafale|mirage|gripen|tornado|harrier|\\b(mig|su)-? ?\\d\\d|\\bt-?(38|45)|hawk t|darkstar",
+  "priority": 5,
+  "lists": [
+    {
+      "title": "Before start",
+      "when": "before_start",
+      "items": [
+        {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
+        {"item": "Ejection seat", "action": "Safe"},
+        {"item": "Canopy", "action": "Clear"},
+        {"item": "Battery", "action": "On"},
+        {"item": "Fuel quantity", "action": "Checked", "plan": "{fuel_kg} kg planned, checked"},
+        {"item": "Throttles", "action": "Off"}
+      ]
+    },
+    {
+      "title": "Engine start",
+      "when": "before_start",
+      "items": [
+        {"item": "APU or external air", "action": "On"},
+        {"item": "Engines", "action": "Started, idle in limits"},
+        {"item": "Generators", "action": "On"},
+        {"item": "Displays and HUD", "action": "On"},
+        {"item": "Navigation alignment", "action": "Complete"}
+      ]
+    },
+    {
+      "title": "Before takeoff",
+      "when": "taxi_out",
+      "items": [
+        {"item": "Canopy", "action": "Closed and locked"},
+        {"item": "Flight controls", "action": "Checked"},
+        {"item": "Trim", "action": "Takeoff"},
+        {"item": "Flaps", "action": "Half or auto"},
+        {"item": "Speed brake", "action": "In"},
+        {"item": "Ejection seat", "action": "Armed"},
+        {"item": "Parking brake", "action": "Released", "auto": {"parking_brake": false}},
+        {"item": "Lights and transponder", "action": "On"}
+      ]
+    },
+    {
+      "title": "After takeoff",
+      "when": "climb",
+      "items": [
+        {"item": "Landing gear", "action": "Up", "auto": {"gear_down": false}},
+        {"item": "Flaps", "action": "Up or auto"},
+        {"item": "Engine instruments", "action": "In limits"},
+        {"item": "Altimeter", "action": "Set"}
+      ]
+    },
+    {
+      "title": "Fuel check",
+      "when": "cruise",
+      "items": [
+        {"item": "Fuel state", "action": "Enough to return with reserve"},
+        {"item": "Oxygen and cabin pressure", "action": "Checked"},
+        {"item": "External tanks", "action": "Feeding"}
+      ]
+    },
+    {
+      "title": "Descent",
+      "when": "descent",
+      "items": [
+        {"item": "Arrival weather", "action": "Checked"},
+        {"item": "Altimeter", "action": "Set"},
+        {"item": "Landing weight", "action": "Within limits"},
+        {"item": "Fuel state", "action": "Checked"}
+      ]
+    },
+    {
+      "title": "Landing",
+      "when": "approach",
+      "items": [
+        {"item": "Landing gear", "action": "Down", "auto": {"gear_down": true}},
+        {"item": "Flaps", "action": "Full or auto"},
+        {"item": "Hook", "action": "Up on a runway, down on a carrier"},
+        {"item": "Speed brake", "action": "As needed"},
+        {"item": "Approach", "action": "On speed, angle of attack checked"}
+      ]
+    },
+    {
+      "title": "After landing",
+      "when": "taxi_in",
+      "items": [
+        {"item": "Ejection seat", "action": "Safe"},
+        {"item": "Speed brake", "action": "In"},
+        {"item": "Flaps", "action": "Up"},
+        {"item": "Landing light", "action": "Off"}
+      ]
+    },
+    {
+      "title": "Shutdown",
+      "when": "shutdown",
+      "items": [
+        {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
+        {"item": "Avionics", "action": "Off"},
+        {"item": "Throttles", "action": "Off"},
+        {"item": "Canopy", "action": "Open when the engines have stopped"},
+        {"item": "Battery", "action": "Off"}
+      ]
+    }
+  ]
+}

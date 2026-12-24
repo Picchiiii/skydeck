@@ -1,0 +1,117 @@
+{
+  "name": "Cessna 172 Skyhawk",
+  "match": "\\b(c ?172|172s?|skyhawk)\\b",
+  "priority": 10,
+  "lists": [
+    {
+      "title": "Before start",
+      "when": "before_start",
+      "items": [
+        {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
+        {"item": "Seats and belts", "action": "Secure"},
+        {"item": "Fuel selector", "action": "Both"},
+        {"item": "Fuel shutoff", "action": "In"},
+        {"item": "Fuel quantity", "action": "Checked"},
+        {"item": "Avionics", "action": "Off"},
+        {"item": "Circuit breakers", "action": "In"}
+      ]
+    },
+    {
+      "title": "Engine start",
+      "when": "before_start",
+      "items": [
+        {"item": "Throttle", "action": "Open 1/4 inch"},
+        {"item": "Mixture", "action": "Idle cutoff"},
+        {"item": "Master switch", "action": "On"},
+        {"item": "Beacon", "action": "On"},
+        {"item": "Fuel pump, cold engine", "action": "On, mixture rich 3 to 5 seconds, then cutoff"},
+        {"item": "Ignition", "action": "Start"},
+        {"item": "Mixture", "action": "Rich when the engine fires"},
+        {"item": "Engine", "action": "Running", "auto": {"engine_running": true}},
+        {"item": "Fuel pump", "action": "Off"},
+        {"item": "Oil pressure", "action": "Green"},
+        {"item": "Avionics", "action": "On"},
+        {"item": "Navigation lights", "action": "As needed"}
+      ]
+    },
+    {
+      "title": "Before takeoff",
+      "when": "taxi_out",
+      "items": [
+        {"item": "Parking brake", "action": "Set for the run-up"},
+        {"item": "Flight controls", "action": "Free and correct"},
+        {"item": "Altimeter", "action": "Set"},
+        {"item": "Trim", "action": "Takeoff"},
+        {"item": "Run-up, 1,800 RPM", "action": "Magnetos, suction and ammeter checked"},
+        {"item": "Throttle", "action": "1,000 RPM"},
+        {"item": "Flaps", "action": "Up to 10°"},
+        {"item": "Mixture", "action": "Rich, leaned above 3,000 ft"},
+        {"item": "Landing and strobe lights", "action": "On"},
+        {"item": "Transponder", "action": "ALT"},
+        {"item": "Parking brake", "action": "Released", "auto": {"parking_brake": false}}
+      ]
+    },
+    {
+      "title": "After takeoff",
+      "when": "climb",
+      "items": [
+        {"item": "Flaps", "action": "Up", "auto": {"flaps_index": {"max": 0}}},
+        {"item": "Climb speed", "action": "75 to 85 kt"},
+        {"item": "Landing light", "action": "As needed"}
+      ]
+    },
+    {
+      "title": "Cruise",
+      "when": "cruise",
+      "items": [
+        {"item": "Power", "action": "2,100 to 2,700 RPM"},
+        {"item": "Mixture", "action": "Lean"},
+        {"item": "Trim", "action": "Set"}
+      ]
+    },
+    {
+      "title": "Descent",
+      "when": "descent",
+      "items": [
+        {"item": "Arrival weather", "action": "Checked"},
+        {"item": "Altimeter", "action": "Set"},
+        {"item": "Mixture", "action": "Enrich"},
+        {"item": "Fuel selector", "action": "Both"}
+      ]
+    },
+    {
+      "title": "Before landing",
+      "when": "approach",
+      "items": [
+        {"item": "Seats and belts", "action": "Secure"},
+        {"item": "Mixture", "action": "Rich"},
+        {"item": "Landing light", "action": "On"},
+        {"item": "Autopilot", "action": "Off", "auto": {"ap_master": false}},
+        {"item": "Flaps", "action": "As needed, full below 85 kt"},
+        {"item": "Final approach", "action": "60 to 70 kt"}
+      ]
+    },
+    {
+      "title": "After landing",
+      "when": "taxi_in",
+      "items": [
+        {"item": "Flaps", "action": "Up", "auto": {"flaps_index": {"max": 0}}},
+        {"item": "Strobe and landing lights", "action": "Off"},
+        {"item": "Transponder", "action": "As needed"}
+      ]
+    },
+    {
+      "title": "Shutdown",
+      "when": "shutdown",
+      "items": [
+        {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
+        {"item": "Avionics", "action": "Off"},
+        {"item": "Mixture", "action": "Idle cutoff"},
+        {"item": "Engine", "action": "Stopped", "auto": {"engine_running": false}},
+        {"item": "Ignition", "action": "Off"},
+        {"item": "Lights", "action": "Off"},
+        {"item": "Master switch", "action": "Off"}
+      ]
+    }
+  ]
+}

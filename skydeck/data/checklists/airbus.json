@@ -1,0 +1,146 @@
+{
+  "name": "Airbus A318 to A380",
+  "match": "\\ba ?-?3(1[89]|[2-5]\\d|80)|a32nx|fenix|\\bfnx",
+  "priority": 0,
+  "unreliable": {"fenix|\\bfnx": ["flaps_index", "parking_brake"]},
+  "lists": [
+    {
+      "title": "Cockpit preparation",
+      "when": "before_start",
+      "items": [
+        {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
+        {"item": "Batteries and external power", "action": "On"},
+        {"item": "ADIRS", "action": "NAV"},
+        {"item": "Fuel on board", "action": "Checked", "plan": "{fuel_kg} kg planned, checked"},
+        {"item": "Flight plan in the MCDU", "action": "Entered and checked"},
+        {"item": "Takeoff performance", "action": "Entered", "plan": "V1 {v1}, rotate {vr}"},
+        {"item": "Flap setting for takeoff", "action": "Planned", "plan": "Configuration {flaps}"},
+        {"item": "Flex temperature", "action": "Entered or TOGA planned", "plan": "{flex_c} °C"},
+        {"item": "Initial altitude", "action": "Set on the FCU"},
+        {"item": "Seat belt signs", "action": "On"},
+        {"item": "Altimeters", "action": "Set, both sides"}
+      ]
+    },
+    {
+      "title": "Before start",
+      "when": "before_start",
+      "items": [
+        {"item": "APU", "action": "Available, bleed on"},
+        {"item": "Doors", "action": "Closed"},
+        {"item": "Fuel pumps", "action": "On"},
+        {"item": "Beacon", "action": "On"},
+        {"item": "Thrust levers", "action": "Idle"},
+        {"item": "Parking brake", "action": "Set, or released for pushback"}
+      ]
+    },
+    {
+      "title": "After start",
+      "when": "taxi_out",
+      "items": [
+        {"item": "Both engines", "action": "Stable"},
+        {"item": "APU bleed, then APU", "action": "Off"},
+        {"item": "Engine and wing anti-ice", "action": "As needed"},
+        {"item": "Ground spoilers", "action": "Armed"},
+        {"item": "Rudder trim", "action": "Zero"},
+        {"item": "Pitch trim", "action": "Set for takeoff"},
+        {"item": "Flaps", "action": "Takeoff setting", "plan": "Configuration {flaps}", "auto": {"flaps_index": {"min": 1}}},
+        {"item": "ECAM status", "action": "Checked"}
+      ]
+    },
+    {
+      "title": "Before takeoff",
+      "when": "taxi_out",
+      "items": [
+        {"item": "Flight controls", "action": "Checked"},
+        {"item": "Autobrake", "action": "MAX"},
+        {"item": "Takeoff configuration", "action": "Tested, no blue on the memo"},
+        {"item": "Takeoff speeds", "action": "Checked", "plan": "V1 {v1}, rotate {vr}"},
+        {"item": "Flight directors", "action": "On"},
+        {"item": "Transponder and TCAS", "action": "TA/RA"},
+        {"item": "Strobe and landing lights", "action": "On"},
+        {"item": "Cabin", "action": "Ready"}
+      ]
+    },
+    {
+      "title": "After takeoff",
+      "when": "climb",
+      "items": [
+        {"item": "Landing gear", "action": "Up", "auto": {"gear_down": false}},
+        {"item": "Flaps", "action": "Zero", "auto": {"flaps_index": {"max": 0}}},
+        {"item": "Ground spoilers", "action": "Disarmed"},
+        {"item": "Packs", "action": "On"},
+        {"item": "Altimeters", "action": "Standard above the transition altitude"},
+        {"item": "Landing lights", "action": "Off above 10,000 ft"}
+      ]
+    },
+    {
+      "title": "Approach preparation",
+      "when": "cruise",
+      "items": [
+        {"item": "Arrival weather", "action": "Checked"},
+        {"item": "Arrival and runway in the MCDU", "action": "Entered"},
+        {"item": "Approach performance", "action": "Entered: QNH, wind, minimums"},
+        {"item": "Autobrake", "action": "As needed"},
+        {"item": "Landing elevation", "action": "Auto"}
+      ]
+    },
+    {
+      "title": "Approach",
+      "when": "descent",
+      "items": [
+        {"item": "Seat belt signs", "action": "On"},
+        {"item": "Landing lights", "action": "On below 10,000 ft"},
+        {"item": "Altimeters", "action": "QNH set below the transition level"},
+        {"item": "Minimums", "action": "Set"},
+        {"item": "Approach phase", "action": "Activated"},
+        {"item": "Engine mode selector", "action": "As needed"}
+      ]
+    },
+    {
+      "title": "Landing",
+      "when": "approach",
+      "items": [
+        {"item": "Landing gear", "action": "Down", "auto": {"gear_down": true}},
+        {"item": "Flaps", "action": "Landing setting", "auto": {"flaps_index": {"min": 3}}},
+        {"item": "Ground spoilers", "action": "Armed"},
+        {"item": "Autothrust", "action": "SPEED or off"},
+        {"item": "ECAM memo", "action": "Landing, no blue"},
+        {"item": "Cabin", "action": "Ready"}
+      ]
+    },
+    {
+      "title": "After landing",
+      "when": "taxi_in",
+      "items": [
+        {"item": "Ground spoilers", "action": "Disarmed"},
+        {"item": "Flaps", "action": "Zero", "auto": {"flaps_index": {"max": 0}}},
+        {"item": "Strobe and landing lights", "action": "Off or auto"},
+        {"item": "Transponder", "action": "As needed"},
+        {"item": "APU", "action": "Start"}
+      ]
+    },
+    {
+      "title": "Parking",
+      "when": "shutdown",
+      "items": [
+        {"item": "Parking brake", "action": "Set", "auto": {"parking_brake": true}},
+        {"item": "APU or external power", "action": "Supplying"},
+        {"item": "Engine masters", "action": "Off"},
+        {"item": "Beacon", "action": "Off"},
+        {"item": "Seat belt signs", "action": "Off"},
+        {"item": "Fuel pumps", "action": "Off"}
+      ]
+    },
+    {
+      "title": "Securing the aircraft",
+      "when": "shutdown",
+      "items": [
+        {"item": "ADIRS", "action": "Off"},
+        {"item": "Exterior lights", "action": "Off"},
+        {"item": "APU and bleed", "action": "Off"},
+        {"item": "Emergency exit lights", "action": "Off"},
+        {"item": "Batteries", "action": "Off"}
+      ]
+    }
+  ]
+}

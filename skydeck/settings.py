@@ -23,17 +23,18 @@ class Settings(BaseModel):
     reserve_kg: float | None = Field(None, ge=0, le=200_000)
     bank_limit_deg: float = Field(35, ge=10, le=90)
     v_speeds: dict[str, VSpeeds] = {}  # by aircraft title
+    checklists: dict[str, str] = {}  # aircraft title to checklist id; "" is automatic
     simbrief_user: str = Field("", max_length=64, pattern=r"^[\w .@-]*$")  # name or pilot ID
     simbrief_auto: bool = True  # import new plans while parked
 
     def merged(self, changes: Settings) -> Settings:
         """Return a copy with only the fields set in ``changes`` replaced.
 
-        Entries of ``alerts`` and ``v_speeds`` are merged one by one, so two
+        Entries of dictionaries are merged one by one, so two
         devices can change different ones without undoing each other.
         """
         update = {name: getattr(changes, name) for name in changes.model_fields_set}
-        for name in ("alerts", "v_speeds"):
+        for name in ("alerts", "v_speeds", "checklists"):
             if name in update:
                 update[name] = {**getattr(self, name), **update[name]}
         return self.model_copy(update=update)
