@@ -13,7 +13,7 @@ from skydeck.flight.route import RouteTracker, Waypoint
 from skydeck.flight.tracker import FlightTracker
 from skydeck.settings import Settings, VSpeeds
 from skydeck.storage import MIGRATIONS, Storage
-from tests.helpers import telemetry
+from tests.helpers import NoStore, telemetry
 
 
 @pytest.fixture(scope="module")
@@ -24,14 +24,6 @@ def airports():
 @pytest.fixture
 def ofp():
     return json.loads(MOCK_PLAN.read_text(encoding="utf-8"))
-
-
-class NoStore:
-    """Discards everything."""
-
-    def save_flight(self, *_): ...
-
-    def save_landing(self, *_): ...
 
 
 def make_tracker(airports, plan=None):

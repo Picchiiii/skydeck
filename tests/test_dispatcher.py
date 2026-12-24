@@ -15,7 +15,7 @@ from skydeck.flight.tracker import FlightTracker
 from skydeck.online import OnlineError
 from skydeck.settings import Settings
 from skydeck.sim.mock import MockSource
-from tests.helpers import telemetry
+from tests.helpers import NoStore, telemetry
 
 
 class Services:
@@ -41,12 +41,7 @@ class Services:
 def setup():
     services, sent = Services(), []
 
-    class Store:
-        def save_flight(self, *_): ...
-
-        def save_landing(self, *_): ...
-
-    tracker = FlightTracker(Airports(), Store(), lambda *_: None)
+    tracker = FlightTracker(Airports(), NoStore(), lambda *_: None)
     tracker.settings = Settings(simbrief_user="pilot one")
     dispatcher = Dispatcher(
         tracker, lambda: None, lambda kind, data: sent.append(data["say"]), services

@@ -64,6 +64,10 @@ class Airports:
         """Return the airport with this ICAO code."""
         return self._by_code.get(code.strip().upper())
 
+    def large(self) -> list[Airport]:
+        """Return all large airports."""
+        return [a for a in self._by_code.values() if a.size == "L"]
+
     def nearest(self, lat: float, lon: float, within_nm: float = 5.0) -> Airport | None:
         """Return the closest airport within a distance, or None."""
         band = within_nm / 60

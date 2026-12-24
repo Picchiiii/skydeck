@@ -15,12 +15,13 @@ from starlette.types import Scope
 
 from skydeck import __version__
 from skydeck.access import Access
-from skydeck.api import controls, routes, ws
+from skydeck.api import controls, flights, routes, ws
 from skydeck.controls import Controls
 from skydeck.flight.checklists import ChecklistRunner, load_library
 from skydeck.flight.dispatcher import Dispatcher
 from skydeck.flight.geo import Airports
 from skydeck.flight.plan import FlightPlan, parse_simbrief
+from skydeck.flight.roster import Roster
 from skydeck.flight.tracker import FlightTracker
 from skydeck.hub import Hub
 from skydeck.network import LanOnlyMiddleware
@@ -70,7 +71,12 @@ def create_app(
     hub = Hub()
     airports = Airports()
     storage = Storage(database)
-    hub.tracker = FlightTracker(airports, storage, hub.broadcast, mock_plan() if mock else None)
+    roster = Roster(
+        storage.submit(storage.load_roster).result(), storage.save_duty, storage.delete_duty
+    )
+    hub.tracker = FlightTracker(
+        airports, storage, hub.broadcast, mock_plan() if mock else None, roster
+    )
     tracker = hub.tracker
     tracker.settings = storage.submit(storage.load_settings).result()
     if not mock:
@@ -125,6 +131,7 @@ def create_app(
     app.state.plan_changed = plan_changed
     app.add_middleware(LanOnlyMiddleware)
     app.include_router(routes.router)
+    app.include_router(flights.router)
     app.include_router(controls.router)
     app.include_router(ws.router)
     # Last, because it matches every remaining path.

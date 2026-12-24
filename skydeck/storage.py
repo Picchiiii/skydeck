@@ -20,6 +20,8 @@ from typing import Any
 
 from skydeck.flight.landing import Landing
 from skydeck.flight.plan import AIRLINES, FlightPlan
+from skydeck.flight.recording import Columns, pack
+from skydeck.flight.roster import Duty, operation, operation_name
 from skydeck.flight.tracker import FlightRecord
 from skydeck.settings import Settings
 
@@ -49,10 +51,17 @@ CREATE TABLE plan (
 );
 """,
     "CREATE TABLE access (id INTEGER PRIMARY KEY CHECK (id = 1), pin_hash TEXT);",
+    """
+CREATE TABLE recordings (
+    flight_id TEXT PRIMARY KEY REFERENCES flights(id), samples INTEGER NOT NULL, data BLOB NOT NULL
+);
+CREATE TABLE roster (id TEXT PRIMARY KEY, value TEXT NOT NULL);
+ALTER TABLE flights ADD COLUMN virtual_airline TEXT;
+""",
 )
 
 CSV_COLUMNS = (
-    "started_at", "airline", "callsign", "aircraft", "departure", "arrival",
+    "started_at", "operation_name", "airline", "callsign", "aircraft", "departure", "arrival",
     "block_min", "air_min", "distance_nm", "fuel_used_kg",
     "max_alt_ft", "landing_fpm", "landing_score",
 )  # fmt: skip
@@ -130,6 +139,41 @@ class Storage:
         marks = ", ".join(f":{name}" for name in values)
         self._write(f"INSERT INTO landings ({', '.join(values)}) VALUES ({marks})", values)
 
+    def save_recording(self, flight_id: str, columns: Columns) -> None:
+        """Insert or replace the recording of a saved flight."""
+
+        def run() -> None:
+            # Compressing takes a moment, so it happens on this thread too.
+            with self._db:
+                self._db.execute(
+                    "INSERT OR REPLACE INTO recordings VALUES (?, ?, ?)",
+                    (flight_id, len(columns["t"]), pack(columns)),
+                )
+
+        self._worker.submit(run).add_done_callback(self._report)
+
+    def save_duty(self, duty: Duty) -> None:
+        """Insert or update a roster entry."""
+        self._write(
+            "INSERT INTO roster VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET value = excluded.value",
+            (duty.id, duty.model_dump_json()),
+        )
+
+    def delete_duty(self, duty_id: str) -> None:
+        """Remove a roster entry."""
+        self._write("DELETE FROM roster WHERE id = ?", (duty_id,))
+
+    def set_operation(self, flight_id: str, code: str | None) -> None:
+        """Choose who a flight counts for: a code, "" for personal or None for automatic."""
+        self._write("UPDATE flights SET virtual_airline = ? WHERE id = ?", (code, flight_id))
+
+    def keep_operation(self, flight_id: str, code: str) -> None:
+        """Remember who a flight was for before its roster entry goes away."""
+        self._write(
+            "UPDATE flights SET virtual_airline = ? WHERE id = ? AND virtual_airline IS NULL",
+            (code, flight_id),
+        )
+
     def save_settings(self, settings: Settings) -> None:
         """Replace the settings."""
         self._write("INSERT OR REPLACE INTO settings VALUES (1, ?)", (settings.model_dump_json(),))
@@ -175,10 +219,56 @@ class Storage:
         row = self._db.execute("SELECT pin_hash FROM access").fetchone()
         return row["pin_hash"] if row else None
 
+    def load_roster(self) -> list[Duty]:
+        """Return all roster entries in the order they were added."""
+        duties = []
+        for row in self._db.execute("SELECT value FROM roster ORDER BY rowid"):
+            try:
+                duties.append(Duty.model_validate_json(row["value"]))
+            except ValueError:
+                log.exception("A saved roster entry is not valid; ignoring it")
+        return duties
+
+    def recording(self, flight_id: str) -> bytes | None:
+        """Return the packed recording of a flight."""
+        row = self._db.execute(
+            "SELECT data FROM recordings WHERE flight_id = ?", (flight_id,)
+        ).fetchone()
+        return row["data"] if row else None
+
+    def flight(self, flight_id: str) -> dict[str, Any] | None:
+        """Return one flight of the logbook."""
+        return next((f for f in self.logbook()["flights"] if f["id"] == flight_id), None)
+
+    def flown_routes(self) -> list[dict[str, Any]]:
+        """Return every pair of airports flown between, with the number of flights."""
+        rows = self._db.execute(
+            """SELECT departure, arrival, COUNT(*) AS flights FROM flights
+               WHERE departure IS NOT NULL AND arrival IS NOT NULL AND departure != arrival
+               GROUP BY departure, arrival"""
+        )
+        return [dict(row) for row in rows]
+
     def logbook(self) -> dict[str, Any]:
         """Return totals, flights and landings, newest first."""
+        names = self.load_settings().virtual_airlines
+        duties = {duty.flight_id: duty for duty in self.load_roster() if duty.flight_id}
+
+        def with_operation(flight: sqlite3.Row) -> dict[str, Any]:
+            chosen = flight["virtual_airline"]
+            code = operation(flight["airline"], duties.get(flight["id"]), chosen, names)
+            return {
+                **dict(flight),
+                "complete": bool(flight["complete"]),
+                "recorded": bool(flight["recorded"]),
+                "rostered": flight["id"] in duties,
+                "operation": code,
+                "operation_name": operation_name(code, names),
+            }
+
         flights = self._db.execute(
-            """SELECT f.*, l.fpm AS landing_fpm, l.score AS landing_score, l.label AS landing_label
+            """SELECT f.*, l.fpm AS landing_fpm, l.score AS landing_score, l.label AS landing_label,
+                      EXISTS (SELECT 1 FROM recordings WHERE flight_id = f.id) AS recorded
                FROM flights f LEFT JOIN landings l
                ON l.id = (SELECT MAX(id) FROM landings WHERE flight_id = f.id)
                ORDER BY f.started_at DESC, f.rowid DESC"""
@@ -213,7 +303,7 @@ class Storage:
                 "airports": airports,
                 "favourite_aircraft": favourite["aircraft"] if favourite else None,
             },
-            "flights": [{**dict(f), "complete": bool(f["complete"])} for f in flights],
+            "flights": [with_operation(flight) for flight in flights],
             "landings": [dict(row) for row in landings],
         }
 

@@ -31,3 +31,13 @@ CRUISING = {
 def telemetry(**changes):
     """Return a cruise snapshot with some raw values changed."""
     return build_telemetry({**CRUISING, **changes})
+
+
+class NoStore:
+    """A logbook that keeps nothing."""
+
+    def save_flight(self, *_): ...
+
+    def save_landing(self, *_): ...
+
+    def save_recording(self, *_): ...

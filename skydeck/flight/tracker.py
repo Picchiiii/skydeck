@@ -20,6 +20,8 @@ from skydeck.flight.planning import (
     path_deviation_ft,
     required_vs_fpm,
 )
+from skydeck.flight.recording import Columns, Recording
+from skydeck.flight.roster import Duty, Roster, operation, operation_name
 from skydeck.flight.route import Progress, RouteTracker
 from skydeck.settings import Settings, VSpeeds
 from skydeck.sim.telemetry import Telemetry
@@ -30,6 +32,7 @@ TRACK_SPACING_NM = 0.1
 TRACK_LIMIT = 4_000
 PATH_HINTS_BEYOND_NM = 8.0
 TOO_EARLY_FT = -4_000.0
+AUTOSAVE_S = 300.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,6 +63,9 @@ class FlightStore(Protocol):
     def save_landing(self, flight_id: str, airport: str | None, landing: Landing) -> None:
         """Add a landing."""
 
+    def save_recording(self, flight_id: str, columns: Columns) -> None:
+        """Insert or replace the recording of a saved flight."""
+
 
 @dataclass(slots=True)
 class Trip:
@@ -67,6 +73,8 @@ class Trip:
 
     record: FlightRecord
     burn: BurnMeter = field(default_factory=BurnMeter)
+    recording: Recording = field(default_factory=Recording)
+    unsaved_s: float = 0.0
     landed: bool = False
     flown: bool = False
 
@@ -80,6 +88,7 @@ class FlightTracker:
         store: FlightStore,
         emit: Callable[[str, dict[str, Any]], None],
         default_plan: FlightPlan | None = None,
+        roster: Roster | None = None,
     ) -> None:
         """Create the tracker.
 
@@ -88,12 +97,14 @@ class FlightTracker:
             store: Receives flights and landings.
             emit: Sends a message of the given type to all browsers.
             default_plan: Plan for every new flight; used in mock mode.
+            roster: Flights to fly; landings tick them off.
         """
         self.settings = Settings()
         self._airports = airports
         self._store = store
         self._emit = emit
         self._default_plan = default_plan
+        self.roster = Roster() if roster is None else roster  # An empty one is falsy.
         self.destination: Airport | None = None
         self.plan: FlightPlan | None = None
         self.finished_plan_id: str | None = None
@@ -152,7 +163,7 @@ class FlightTracker:
             self._phase_changed(t, phase)
         self._extend_track(t)
         if self._trip:
-            self._advance(t, moved, dt)
+            self._advance(t, moved, height, dt)
         landing = self._landings.update(t, height, dt)
         if landing:
             self._landed(t, landing)
@@ -163,7 +174,9 @@ class FlightTracker:
     def save_progress(self) -> None:
         """Save the current flight, so a crash or shutdown loses nothing."""
         if self._trip and self._trip.flown:
+            self._trip.unsaved_s = 0.0
             self._store.save_flight(self._trip.record)
+            self._store.save_recording(self._trip.record.id, self._trip.recording.copy())
 
     def set_destination(self, airport: Airport | None) -> None:
         """Change the destination, for example to divert.
@@ -273,7 +286,7 @@ class FlightTracker:
             record, airline=self.plan.airline or None, callsign=self.plan.callsign or None
         )
 
-    def _advance(self, t: Telemetry, moved: float, dt: float) -> None:
+    def _advance(self, t: Telemetry, moved: float, height: float, dt: float) -> None:
         trip = self._trip
         trip.burn.update(t.fuel_kg, dt)
         record = trip.record
@@ -285,6 +298,10 @@ class FlightTracker:
             fuel_used_kg=trip.burn.used_kg,
             max_alt_ft=max(record.max_alt_ft, t.alt_msl_ft or 0),
         )
+        trip.recording.add(t, height, dt)
+        trip.unsaved_s += dt
+        if trip.unsaved_s >= AUTOSAVE_S:
+            self.save_progress()
 
     def _landed(self, t: Telemetry, landing: Landing) -> None:
         airport = self._airports.nearest(t.lat, t.lon)
@@ -295,6 +312,7 @@ class FlightTracker:
             self._trip.record = replace(self._trip.record, arrival=icao)
             self.save_progress()
             self._store.save_landing(self._trip.record.id, icao, landing)
+            self.roster.flown(self._trip.record, self.settings.virtual_airlines)
         self._emit("landing", {**asdict(landing), "airport": icao})
         if self.settings.alerts.get("landing", True):
             text = f"{landing.label} landing, {landing.fpm} ft/min"
@@ -393,6 +411,7 @@ class FlightTracker:
             "departure": self._departure(record, progress),
             "destination": self._destination_dict(),
             **self._plan_dict(),
+            "operation": self._operation(record),
             "next_fix": progress.next.ident if progress else None,
             "next_fix_nm": round(progress.next_nm, 1) if progress else None,
             "air_min": round(record.air_s / 60) if record else 0,
@@ -413,6 +432,8 @@ class FlightTracker:
             low = fuel and t.fuel_kg is not None and t.fuel_kg < 0.97 * fuel.ramp
             if low and phase is Phase.PARKED:
                 return f"Load {fuel.ramp:,.0f} kg of fuel. You have {t.fuel_kg:,.0f} kg."
+        if phase is Phase.PARKED and not self.destination and (duty := self.roster.next()):
+            return f"Next on your roster: {duty.origin} to {duty.destination}."
         return advise(t, phase, nav, self.destination, self._speeds(t))
 
     def _departure(self, record: FlightRecord | None, progress: Progress | None) -> str | None:
@@ -440,6 +461,29 @@ class FlightTracker:
             flown = record.air_s / 60
             return round(flown / (flown + ete_min), 3) if flown + ete_min else 0.0
         return None
+
+    def _duty(self, record: FlightRecord | None) -> Duty | None:
+        """Return the roster entry of the current flight."""
+        if record and (duty := self.roster.of_flight(record.id)):
+            return duty
+        source = record if self._plan_in_use(record) or not self.plan else self.plan
+        origin = record.departure if record else None
+        if not origin and self.plan:
+            origin = self.plan.origin.icao
+        return self.roster.find(
+            origin,
+            self.destination.icao if self.destination else None,
+            source.airline if source else None,
+            source.callsign if source else None,
+            self.settings.virtual_airlines,
+        )
+
+    def _operation(self, record: FlightRecord | None) -> dict[str, Any]:
+        """Return who the current flight is for."""
+        duty, airlines = self._duty(record), self.settings.virtual_airlines
+        airline = record.airline if record else self.plan.airline if self.plan else None
+        code = operation(airline, duty, None, airlines)
+        return {"code": code, "name": operation_name(code, airlines), "rostered": bool(duty)}
 
     def _plan_dict(self) -> dict[str, str | None]:
         return {

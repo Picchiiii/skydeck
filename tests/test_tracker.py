@@ -6,18 +6,12 @@ import io
 import pytest
 from fastapi.testclient import TestClient
 
-from skydeck.app import create_app, mock_plan
-from skydeck.flight.geo import Airports, distance_nm
+from skydeck.app import create_app
+from skydeck.flight.geo import distance_nm
 from skydeck.flight.tracker import FlightTracker
-from skydeck.sim.mock import STEP_S, MockFlight, MockSource, Stage
-from skydeck.sim.telemetry import build_telemetry
+from skydeck.sim.mock import MockSource
 from skydeck.storage import Storage
 from tests.helpers import telemetry
-
-
-@pytest.fixture(scope="module")
-def airports():
-    return Airports()
 
 
 def test_airport_lookup(airports):
@@ -36,21 +30,6 @@ def test_airport_lookup(airports):
 def test_distance():
     # London Heathrow to New York JFK.
     assert distance_nm(51.4706, -0.4619, 40.6394, -73.7793) == pytest.approx(2_991, abs=10)
-
-
-@pytest.fixture(scope="module")
-def flown(airports):
-    """Fly the mock flight once; return storage, messages and tracker."""
-    storage, messages = Storage(":memory:"), []
-    tracker = FlightTracker(airports, storage, lambda k, d: messages.append((k, d)), mock_plan())
-    flight, step = MockFlight(), 0
-    while not (flight.stage is Stage.SHUTDOWN and flight.stage_time > 10):
-        flight.step(STEP_S)
-        step += 1
-        if step % 2 == 0:
-            tracker.update(build_telemetry(flight.raw()), 2 * STEP_S)
-    yield storage, messages, tracker
-    storage.close()
 
 
 def test_a_normal_flight_has_only_the_expected_calls(flown):
@@ -91,6 +70,8 @@ class Recorder:
         self.flights[flight.id] = flight
 
     def save_landing(self, *_): ...
+
+    def save_recording(self, *_): ...
 
 
 def test_loading_another_flight_starts_a_new_entry(airports):

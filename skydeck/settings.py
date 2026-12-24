@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 
 class VSpeeds(BaseModel):
@@ -12,6 +14,10 @@ class VSpeeds(BaseModel):
 
     v1: int | None = Field(None, ge=20, le=250)
     vr: int | None = Field(None, ge=20, le=250)
+
+
+AirlineCode = Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")]
+AirlineName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 
 
 class Settings(BaseModel):
@@ -26,6 +32,9 @@ class Settings(BaseModel):
     checklists: dict[str, str] = {}  # aircraft title to checklist id; "" is automatic
     simbrief_user: str = Field("", max_length=64, pattern=r"^[\w .@-]*$")  # name or pilot ID
     simbrief_auto: bool = True  # import new plans while parked
+    virtual_airlines: dict[AirlineCode, AirlineName] = Field(  # airline code to name
+        {"IGO": "IndiGo Virtual", "AIC": "Air India Virtual"}, max_length=20
+    )
 
     def merged(self, changes: Settings) -> Settings:
         """Return a copy with only the fields set in ``changes`` replaced.

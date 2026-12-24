@@ -13,7 +13,7 @@ from skydeck.flight.tracker import FlightTracker
 from skydeck.settings import Settings
 from skydeck.sim.mock import STEP_S, MockFlight, MockSource, Stage
 from skydeck.sim.telemetry import build_telemetry
-from tests.helpers import telemetry
+from tests.helpers import NoStore, telemetry
 
 LISTS = [
     {"title": "Start", "when": "before_start", "items": [
@@ -29,14 +29,6 @@ LISTS = [
     {"title": "Shutdown", "when": "shutdown", "items": [{"item": "Lights", "action": "Off"}]},
 ]  # fmt: skip
 FILE = {"name": "Test", "match": "test", "lists": LISTS}
-
-
-class NoStore:
-    """Discards everything."""
-
-    def save_flight(self, *_): ...
-
-    def save_landing(self, *_): ...
 
 
 @pytest.fixture(scope="module")
