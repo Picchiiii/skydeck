@@ -1,0 +1,141 @@
+"""Command line entry point: ``python -m skydeck``."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+
+import qrcode
+import uvicorn
+
+from skydeck import __version__
+from skydeck.app import SourceFactory, create_app
+from skydeck.network import is_local_address, lan_addresses, port_is_free
+from skydeck.sim.mock import MOCK_STARTS, MockSource
+from skydeck.sim.simvars import load_profiles, load_simvars
+
+log = logging.getLogger("skydeck")
+
+DEFAULT_PORT = 8420
+
+
+def positive(text: str) -> float:
+    """Parse a number above zero for argparse."""
+    value = float(text)
+    if not 0 < value < float("inf"):
+        raise argparse.ArgumentTypeError("must be greater than 0")
+    return value
+
+
+def private_ip(text: str) -> str:
+    """Parse a private IP address for argparse."""
+    if not is_local_address(text):
+        raise argparse.ArgumentTypeError("must be a private IP address")
+    return text
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse the command line."""
+    parser = argparse.ArgumentParser(
+        prog="skydeck", description="Flight dashboard for MSFS 2020 on your local network."
+    )
+    parser.add_argument("--version", action="version", version=f"SkyDeck {__version__}")
+    parser.add_argument("--host", default="0.0.0.0", help="address to listen on (%(default)s)")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="port (%(default)s)")
+    parser.add_argument(
+        "--lan-ip", type=private_ip, help="address for the QR code, if the wrong one is picked"
+    )
+    parser.add_argument("--no-qr", action="store_true", help="do not print the QR code")
+    parser.add_argument(
+        "--log-level", default="info", choices=["debug", "info", "warning", "error"]
+    )
+    mock = parser.add_argument_group("mock mode")
+    mock.add_argument("--mock", action="store_true", help="simulate a flight; no MSFS needed")
+    mock.add_argument("--mock-speed", type=positive, default=1.0, help="time multiplier (1)")
+    mock.add_argument(
+        "--mock-start", choices=MOCK_STARTS, default="parked", help="where the flight begins"
+    )
+    mock.add_argument(
+        "--mock-drop",
+        type=positive,
+        default=0.0,
+        metavar="SECONDS",
+        help="lose the simulated connection this often, to test reconnecting",
+    )
+    return parser.parse_args(argv)
+
+
+def source_factory(args: argparse.Namespace) -> SourceFactory:
+    """Choose the data source for the given options."""
+    if args.mock:
+        return lambda on_sample, on_status: MockSource(
+            on_sample, on_status, args.mock_speed, args.mock_start, args.mock_drop
+        )
+    # Imported here because it needs Windows.
+    from skydeck.sim.bridge import SimConnectSource
+
+    simvars = load_simvars()
+    profiles = load_profiles(simvars)
+    return lambda on_sample, on_status: SimConnectSource(on_sample, on_status, simvars, profiles)
+
+
+def print_banner(args: argparse.Namespace) -> None:
+    """Print the addresses to open and a QR code for the first one."""
+    addresses = [args.lan_ip] if args.lan_ip else lan_addresses()
+    print(f"\nSkyDeck {__version__}{' (mock flight)' if args.mock else ''}\n")
+    print(f"  On this PC:       http://localhost:{args.port}")
+    if args.host == "127.0.0.1":
+        print("\n  Other devices cannot connect while --host is 127.0.0.1.\n")
+        return
+    if not addresses:
+        print("\n  No local network found. Connect this PC to Wi-Fi or Ethernet.\n")
+        return
+    print(f"  On other devices: http://{addresses[0]}:{args.port}")
+    for address in addresses[1:]:
+        print(f"  If that fails:    http://{address}:{args.port}")
+    if not args.no_qr:
+        print("\n  Scan with your phone (same Wi-Fi):\n")
+        code = qrcode.QRCode(border=2)
+        code.add_data(f"http://{addresses[0]}:{args.port}")
+        code.print_ascii(invert=True)
+    print("  Press Ctrl+C to stop.\n", flush=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run SkyDeck.
+
+    Returns:
+        Process exit code.
+    """
+    args = parse_args(argv)
+    # The QR code needs block characters that older Windows code pages lack.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    logging.basicConfig(
+        level=args.log_level.upper(), format="%(asctime)s %(levelname)-7s %(name)s: %(message)s"
+    )
+    if not args.mock and sys.platform != "win32":
+        print("SkyDeck reads MSFS through SimConnect, which needs Windows. Try --mock.")
+        return 1
+    if not port_is_free(args.host, args.port):
+        print(f"Port {args.port} is in use. Is SkyDeck already running? Try --port 8421.")
+        return 1
+
+    log.info("SkyDeck %s starting", __version__)
+    app = create_app(source_factory(args), mock=args.mock)
+    print_banner(args)
+    uvicorn.run(
+        app,
+        host=args.host,
+        port=args.port,
+        log_config=None,
+        log_level="warning",
+        proxy_headers=False,  # Otherwise a header could fake the client address.
+        timeout_graceful_shutdown=2,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
