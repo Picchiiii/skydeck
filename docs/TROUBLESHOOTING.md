@@ -51,6 +51,16 @@ Map images come from the internet. The aircraft, trail and destination still wor
   removed or already flew. Tap **Import latest plan** to load it anyway.
 - **Takeoff speeds are missing**: turn on runway analysis in SimBrief before generating the flight.
 
+## The wrong checklist appears
+
+Choose another one under **Checklist for this aircraft**; SkyDeck remembers it. If your own file does not appear,
+the Checklist page shows what is wrong with it. Also check that its name ends in `.json` and not in `.json.txt`.
+
+## An item is ticked although it is not done
+
+Some add-ons report a wrong state to SkyDeck. Copy the checklist file and remove `auto` from the item, as described in
+[the configuration guide](CONFIGURATION.md#checklists).
+
 ## The weather is missing
 
 Many small airports publish no METAR or TAF. If all airports fail, check the PC's internet connection: the PC fetches

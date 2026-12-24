@@ -31,7 +31,7 @@ Usage: `.\start.bat [options]`, or `.\.venv\Scripts\python -m skydeck [options]`
 | `--no-qr` | off | Do not print the QR code |
 | `--open` | off | Open the page in the default browser |
 | `--check` | | Check this PC for common problems and exit |
-| `--data-dir` | `%LOCALAPPDATA%\SkyDeck` | Folder for settings and logbook |
+| `--data-dir` | `%LOCALAPPDATA%\SkyDeck` | Folder for settings, logbook and own checklists |
 | `--log-level` | `info` | `debug`, `info`, `warning` or `error` |
 | `--version` | | Print the version and exit |
 | `--mock` | off | Simulate a flight instead of reading MSFS |
@@ -44,6 +44,47 @@ Example, a fast flight that starts at the descent:
 ```powershell
 .\start.bat --mock --mock-start descent --mock-speed 5
 ```
+
+## Checklists
+
+The built-in files are in [`skydeck/data/checklists/`](../skydeck/data/checklists/). To change one or add your own:
+
+1. Create the folder `%LOCALAPPDATA%\SkyDeck\checklists`.
+2. Copy a built-in file into it. With the same file name it replaces the built-in one; with a new name it is added.
+3. Edit it with a text editor, then open the **Checklist** page again. A restart is not needed.
+
+Leave the built-in files as they are, because an update overwrites them. If your file has a mistake, the page says where,
+and the built-in one stays in use.
+
+```json
+{
+  "name": "My A320",
+  "match": "a320|a32nx|fenix",
+  "priority": 20,
+  "lists": [
+    {
+      "title": "Before takeoff",
+      "when": "taxi_out",
+      "items": [
+        {"item": "Flaps", "action": "Takeoff setting", "plan": "Configuration {flaps}", "auto": {"flaps_index": {"min": 1}}},
+        {"item": "Parking brake", "action": "Released", "auto": {"parking_brake": false}},
+        {"item": "Cabin", "action": "Ready"}
+      ]
+    }
+  ]
+}
+```
+
+| Key | Required | Purpose |
+| --- | --- | --- |
+| `name` | yes | Name in the list of checklists |
+| `match` | yes | Regular expression searched in the aircraft title, ignoring case |
+| `priority` | no | The highest priority wins if several files match. Default `0` |
+| `unreliable` | no | Values not to use for automatic ticks, by regular expression for the title, such as `{"fenix": ["parking_brake"]}` |
+| `when` | yes | `before_start`, `taxi_out`, `takeoff`, `climb`, `cruise`, `descent`, `approach`, `taxi_in` or `shutdown` |
+| `item`, `action` | yes | What to check, and the wanted state |
+| `plan` | no | Shown instead of `action` when the plan has the values: `{v1}`, `{vr}`, `{v2}`, `{flaps}`, `{flex_c}`, `{fuel_kg}`, `{cruise_ft}` |
+| `auto` | no | Ticks the item when all conditions are true: `true`, `false` or limits with `min` and `max`. Field names are in [API.md](API.md#telemetry) |
 
 ## Internet services
 

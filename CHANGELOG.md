@@ -5,6 +5,18 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
+### Added
+
+- Checklist page with lists from cockpit preparation to shutdown. The right list opens by itself as the flight moves on.
+- Checklists for Airbus, Boeing 737, larger Boeings, Cessna 172 and fighter jets, and one for any other aircraft.
+- Automatic ticks for what the simulator reports, such as parking brake, gear and flaps.
+- Takeoff speeds, flaps, flex temperature and fuel from the flight plan inside the checklists.
+- With voice on, the next item is read aloud while the page is open.
+- Own checklists as JSON files, and a choice of checklist for each aircraft.
+- Shortcut to the open list in the Flight view.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added

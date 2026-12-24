@@ -13,6 +13,8 @@ flowchart LR
         Hub --> REST[REST /api]
         Hub --> Tracker[FlightTracker<br>phases, alerts, landings]
         Tracker -->|alerts, landings| Hub
+        Tracker -->|phase, plan| Checklists[ChecklistRunner]
+        Checklists -->|ticks| Hub
         Dispatcher[Dispatcher<br>plans, weather] --> Tracker
         Dispatcher -->|alerts| Hub
     end
@@ -32,6 +34,7 @@ flowchart LR
   telemetry and elapsed simulator time, and returns messages through a callback. Tests fly whole flights through it.
 - **`Dispatcher`** fetches SimBrief plans and weather. Requests run on a worker thread through `skydeck/online.py`, the
   only module that uses the internet.
+- **`ChecklistRunner`** keeps the ticks, so all devices show the same. It sends a message only when something changed.
 - **`Storage`** runs all SQLite work on one worker thread. Writes return at once.
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
 - **Frontend** (`skydeck/web/`) is static and has no build step.
@@ -135,6 +138,17 @@ flown, and the direct distance is used.
 A plan counts for a flight only if the flight started at the plan's departure airport. Otherwise its speeds, fuel limits
 and flight number are ignored, so an old plan cannot cause false alarms. After parking at the end of a flight, the plan
 is put aside and its id is remembered, so that automatic import does not load it again.
+
+## Checklists
+
+A stage is a phase of flight that also knows the direction: taxiing before takeoff is `taxi_out`, after landing
+`taxi_in`. When the stage changes, the first unfinished list of the new stage opens. A finished list opens the next one
+of the same stage.
+
+Automatic conditions are tested only in the open list, and an automatic tick goes away when its condition no longer
+holds. Finished lists stay finished, although switches move later. Ticks made by hand always stay. After a go-around
+or touch-and-go, the lists from the climb onwards start again. All ticks are cleared for another aircraft, a newly loaded
+flight or when taxiing again after parking. They are not stored on disk.
 
 ## Landing measurement
 

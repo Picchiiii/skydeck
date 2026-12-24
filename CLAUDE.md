@@ -33,6 +33,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/sim/` | Data sources, SimVar loading, telemetry conversion |
 | `skydeck/flight/` | Phases, alerts, landings, descent and fuel maths, airports, plans, routes, weather; `tracker.py` ties them together |
 | `skydeck/flight/dispatcher.py` | Fetches SimBrief plans and weather, partly by itself |
+| `skydeck/flight/checklists.py` | Checklist files, ticks and the choice of the open list |
 | `skydeck/online.py` | The only module that uses the internet |
 | `skydeck/storage.py` | SQLite logbook and settings, on its own thread |
 | `skydeck/settings.py` | Settings model with defaults |
@@ -40,6 +41,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/api/` | REST and WebSocket endpoints |
 | `skydeck/data/simvars.toml` | Every SimVar name |
 | `skydeck/data/aircraft/` | One profile per aircraft |
+| `skydeck/data/checklists/` | One checklist file per aircraft type |
 | `skydeck/web/` | Frontend: plain HTML, CSS and ES modules, no build step |
 | `tests/` | pytest suite |
 | `docs/` | Documentation; `docs/adr/` holds design decisions |
@@ -75,7 +77,9 @@ must still pass: a false alarm is worse than a missing one.
 
 **An airline name**: add its ICAO code to `AIRLINES` in `skydeck/flight/plan.py`.
 
-**Checklists** do not exist yet (0.4.0).
+**A checklist**: add a `.json` file to `skydeck/data/checklists/` and a title to `test_aircraft_get_their_checklist`. The
+format is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md#checklists). Use `auto` only where the value is reliable: a false
+tick is worse than none.
 
 ## Gotchas
 
@@ -98,6 +102,7 @@ must still pass: a false alarm is worse than a missing one.
 - Never edit an entry of `MIGRATIONS` in `storage.py`; add a new one.
 - `tests/conftest.py` blocks the internet. Pass a fake `fetch` to `Dispatcher` instead.
 - The clipboard API does not exist over plain HTTP; see `copy` in `logbook.js`.
+- A device gets its own checklist changes twice, as the REST answer and over the WebSocket.
 
 ## Do
 

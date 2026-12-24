@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "0.3.0"}
+{"name": "SkyDeck", "version": "0.4.0"}
 ```
 
 ### GET /api/status
@@ -39,6 +39,31 @@ code.
 ```json
 {"icao": "LSGG"}
 ```
+
+### GET /api/checklist
+
+Returns the [checklist](#checklist) object. Changed checklist files are read first.
+
+### PUT /api/checklist/item
+
+Ticks or clears an item and returns the checklist object. Lists and items count from 0. `id` is the checklist the
+request is meant for; status 409 means that another one is in use now, and 404 that there is no such item.
+
+```json
+{"id": "airbus", "list": 0, "item": 2, "done": true}
+```
+
+### PUT /api/checklist/open
+
+Opens a list on all devices and returns the checklist object. Errors are the same as for items.
+
+```json
+{"id": "airbus", "list": 1}
+```
+
+### POST /api/checklist/reset
+
+Clears all ticks and returns the checklist object.
 
 ### GET /api/plan
 
@@ -125,6 +150,7 @@ Returns the path of the current flight as latitude and longitude.
   "reserve_kg": 1500,
   "bank_limit_deg": 35,
   "v_speeds": {"Airbus A320 Neo Asobo": {"v1": 135, "vr": 140}},
+  "checklists": {"DA40-NG Asobo": "c172"},
   "simbrief_user": "",
   "simbrief_auto": true
 }
@@ -175,7 +201,7 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "0.3.0", "mock": false}}
+{"type": "hello", "data": {"version": "0.4.0", "mock": false}}
 ```
 
 ### status
@@ -310,6 +336,27 @@ Sent every second during a flight. Values that are unknown or make no sense in t
 
 `phase` is `parked`, `taxi`, `takeoff`, `climb`, `cruise`, `descent`, `approach`, `landed` or `null`. `plan_id` changes when another plan
 is loaded. `next_fix` is `null` on the ground, without a plan and away from its route.
+
+### checklist
+
+Sent after connecting and on every change. `id`, `name` and `current` are `null` until an aircraft is loaded. `auto`
+marks items that the simulator shows as done. `when` is `before_start`, `taxi_out`, `takeoff`, `climb`, `cruise`,
+`descent`, `approach`, `taxi_in` or `shutdown`.
+
+```json
+{
+  "type": "checklist",
+  "data": {
+    "id": "airbus", "name": "Airbus A318 to A380", "aircraft": "Airbus A320 Neo Asobo", "current": 0,
+    "lists": [{
+      "title": "Cockpit preparation", "when": "before_start", "complete": false,
+      "items": [{"item": "Parking brake", "action": "Set", "done": true, "auto": true}]
+    }],
+    "available": [{"id": "airbus", "name": "Airbus A318 to A380"}],
+    "errors": []
+  }
+}
+```
 
 ### alert
 

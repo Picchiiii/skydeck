@@ -1,6 +1,6 @@
 # User guide
 
-SkyDeck has five views: **Flight**, **Briefing**, **Map**, **Logbook** and **Settings**. The co-pilot strip above them stays visible
+SkyDeck has six views: **Flight**, **Briefing**, **Checklist**, **Map**, **Logbook** and **Settings**. The co-pilot strip above them stays visible
 in every view.
 
 ## Before each flight
@@ -27,6 +27,37 @@ the planned runway. In the forecast, the periods that cover your arrival are hig
 METAR and TAF as published.
 
 This is real-world weather. It matches the simulator only if MSFS uses live weather.
+
+## Checklist
+
+SkyDeck picks the checklist from the aircraft's title and opens the right list as the flight moves on: cockpit
+preparation when parked, landing on the approach, and so on. Tap an item to tick it. When a list is finished, the next
+one opens. All devices show the same ticks.
+
+Items marked **Seen in the simulator** are ticked automatically, for example gear, flaps and parking brake. They clear
+again if you move the switch back before the list is finished. SkyDeck cannot see most other switches, so those are
+yours to tick.
+
+Speeds, flaps, flex temperature and fuel appear if your flight plan has them. With **Voice** on, SkyDeck reads the
+next item aloud while this page is open; alerts always come first.
+
+- Tap a name in the top row to open another list. It stays open until the next part of the flight begins.
+- **Start over** clears all ticks. This also happens by itself when you load a flight or taxi out again after parking.
+- **Checklist for this aircraft** changes the choice, and SkyDeck remembers it.
+
+The lists are shortened for simulation and written from general procedures, not taken from the aircraft makers or your
+airline. To use your airline's own, see [how to write checklists](CONFIGURATION.md#checklists).
+
+| Checklist | Used for |
+| --- | --- |
+| Airbus | A318 to A380, with the FlyByWire A32NX and Fenix A320 |
+| Boeing 737 | All 737s from the -600 on |
+| Boeing 747, 767, 777, 787 | Larger Boeings |
+| Cessna 172 | Skyhawk, classic and G1000 |
+| Fighter jet | F/A-18, F-16, F-35 and others |
+| Any other aircraft | Everything else |
+
+For the Fenix A320, flaps and parking brake are not ticked automatically, because their values are not confirmed.
 
 ## Virtual airlines
 
@@ -167,4 +198,4 @@ Simulated flights have a separate logbook.
 | Fenix A320 | Flight data should work. Autopilot labels, flaps and parking brake can be wrong |
 | Other add-ons | Flight data should work. Autopilot and system states depend on the add-on |
 
-None of this has been confirmed in the simulator yet; 0.3.0 was tested in mock mode.
+None of this has been confirmed in the simulator yet; 0.4.0 was tested in mock mode.
