@@ -6,10 +6,9 @@ import io
 import pytest
 from fastapi.testclient import TestClient
 
-from skydeck.app import create_app
+from skydeck.app import create_app, mock_plan
 from skydeck.flight.geo import Airports, distance_nm
 from skydeck.flight.tracker import FlightTracker
-from skydeck.settings import Settings, VSpeeds
 from skydeck.sim.mock import STEP_S, MockFlight, MockSource, Stage
 from skydeck.sim.telemetry import build_telemetry
 from skydeck.storage import Storage
@@ -43,8 +42,7 @@ def test_distance():
 def flown(airports):
     """Fly the mock flight once; return storage, messages and tracker."""
     storage, messages = Storage(":memory:"), []
-    tracker = FlightTracker(airports, storage, lambda k, d: messages.append((k, d)), "LSGG")
-    tracker.settings = Settings(v_speeds={"Airbus A320 Neo SkyDeck Mock": VSpeeds(v1=130, vr=138)})
+    tracker = FlightTracker(airports, storage, lambda k, d: messages.append((k, d)), mock_plan())
     flight, step = MockFlight(), 0
     while not (flight.stage is Stage.SHUTDOWN and flight.stage_time > 10):
         flight.step(STEP_S)
@@ -76,6 +74,9 @@ def test_flight_is_logged(flown):
     assert flight["max_alt_ft"] == pytest.approx(18_000, abs=20)
     assert landing["flight_id"] == flight["id"]
     assert book["totals"]["airports"] == 2
+    assert (flight["airline"], flight["callsign"]) == ("SDK", "SDK101")
+    [airline] = book["airlines"]
+    assert (airline["airline"], airline["flights"]) == ("SDK", 1)
     [row] = csv.DictReader(io.StringIO(storage.submit(storage.logbook_csv).result()))
     assert (row["arrival"], row["landing_score"]) == ("LSGG", str(landing["score"]))
 
@@ -114,7 +115,8 @@ def test_a_lost_connection_continues_the_same_flight(airports):
 
 
 def test_far_destination_gives_sensible_descent_advice(airports):
-    tracker = FlightTracker(airports, Recorder(), lambda *_: None, "KLYO")
+    tracker = FlightTracker(airports, Recorder(), lambda *_: None)
+    tracker.set_destination(airports.find("KLYO"))
     for _ in range(3):
         tracker.update(telemetry(vertical_speed=-1500.0), 0.1)
     assert tracker.snapshot()["phase"] == "descent"

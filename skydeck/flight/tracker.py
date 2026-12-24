@@ -13,12 +13,14 @@ from skydeck.flight.alerts import Alert, AlertEngine, Situation
 from skydeck.flight.geo import Airport, Airports, distance_nm
 from skydeck.flight.landing import Landing, LandingAnalyzer
 from skydeck.flight.phases import Phase, PhaseDetector
+from skydeck.flight.plan import FlightPlan
 from skydeck.flight.planning import (
     BurnMeter,
     minutes_to_descent,
     path_deviation_ft,
     required_vs_fpm,
 )
+from skydeck.flight.route import Progress, RouteTracker
 from skydeck.settings import Settings, VSpeeds
 from skydeck.sim.telemetry import Telemetry
 
@@ -45,6 +47,8 @@ class FlightRecord:
     fuel_used_kg: float = 0.0
     max_alt_ft: float = 0.0
     complete: bool = False
+    airline: str | None = None
+    callsign: str | None = None
 
 
 class FlightStore(Protocol):
@@ -75,7 +79,7 @@ class FlightTracker:
         airports: Airports,
         store: FlightStore,
         emit: Callable[[str, dict[str, Any]], None],
-        default_destination: str | None = None,
+        default_plan: FlightPlan | None = None,
     ) -> None:
         """Create the tracker.
 
@@ -83,16 +87,21 @@ class FlightTracker:
             airports: Airport database.
             store: Receives flights and landings.
             emit: Sends a message of the given type to all browsers.
-            default_destination: Destination for every new flight; used in mock mode.
+            default_plan: Plan for every new flight; used in mock mode.
         """
         self.settings = Settings()
         self._airports = airports
         self._store = store
         self._emit = emit
-        self._default_destination = airports.find(default_destination or "")
-        self.destination: Airport | None = self._default_destination
+        self._default_plan = default_plan
+        self.destination: Airport | None = None
+        self.plan: FlightPlan | None = None
+        self.finished_plan_id: str | None = None
+        self._route: RouteTracker | None = None
+        self._plan_speeds: VSpeeds | None = None
         self._ground_offset = 0.0
         self._start_fresh()
+        self.set_plan(default_plan)
 
     def _start_fresh(self) -> None:
         self._phases = PhaseDetector()
@@ -155,8 +164,55 @@ class FlightTracker:
             self._store.save_flight(self._trip.record)
 
     def set_destination(self, airport: Airport | None) -> None:
-        """Change the destination."""
+        """Change the destination, for example to divert.
+
+        A plan to another airport stays loaded, but its route is not followed.
+        """
         self.destination = airport
+
+    def set_plan(self, plan: FlightPlan | None) -> None:
+        """Use a plan, or remove the current one."""
+        if plan is None and self.plan:
+            self.finished_plan_id = self.plan.id  # Keeps it from being imported again.
+        self.plan = plan
+        self._route = plan.tracker() if plan else None
+        self._plan_speeds = None
+        self.destination = None
+        if plan:
+            to = plan.destination
+            self.destination = self._airports.find(to.icao) or to.as_airport()
+            if plan.takeoff:
+                self._plan_speeds = VSpeeds(v1=plan.takeoff.v1, vr=plan.takeoff.vr)
+        if self._trip:
+            self._trip.record = self._with_airline(self._trip.record)
+
+    def change_settings(self, changes: Settings) -> None:
+        """Apply changed settings."""
+        self.settings = self.settings.merged(changes)
+        if changes.v_speeds:
+            self._plan_speeds = None  # Speeds typed in later beat those of the plan.
+
+    @property
+    def phase(self) -> Phase | None:
+        """Current phase of flight."""
+        return self._phases.phase
+
+    @property
+    def flight_id(self) -> str | None:
+        """Id of the current logbook entry."""
+        return self._trip.record.id if self._trip else None
+
+    def minutes_to_descent(self) -> float | None:
+        """Return minutes to the top of descent, in cruise."""
+        if self._last is None or self.phase is None:
+            return None
+        return self._navigation(self._last, self.phase)["tod_min"]
+
+    def minutes_to_arrival(self) -> float | None:
+        """Return minutes to the destination, from the plan before departure."""
+        if self._last and self.phase and not self._last.on_ground:
+            return self._navigation(self._last, self.phase)["ete_min"]
+        return self.plan.ete_min if self.plan else None
 
     # --- Flight progress ------------------------------------------------------
 
@@ -166,7 +222,9 @@ class FlightTracker:
                 self._trip.record = replace(self._trip.record, complete=True)
                 self.save_progress()
                 self._trip = None
-                self.destination = self._default_destination
+                if self.plan:
+                    self.finished_plan_id = self.plan.id
+                self.set_plan(self._default_plan)
         elif self._trip is None:
             airport = self._airports.nearest(t.lat, t.lon) if t.on_ground else None
             record = FlightRecord(
@@ -175,7 +233,7 @@ class FlightTracker:
                 aircraft=t.aircraft,
                 departure=airport.icao if airport else None,
             )
-            self._trip = Trip(record, flown=not t.on_ground)
+            self._trip = Trip(self._with_airline(record), flown=not t.on_ground)
             self.track = []
             self._spacing = TRACK_SPACING_NM
         if phase is Phase.TAKEOFF and self._trip:
@@ -184,6 +242,22 @@ class FlightTracker:
             # Saved from here on; a rejected takeoff is not a flight.
             self._trip.flown = True
             self.save_progress()
+
+    def _plan_in_use(self, record: FlightRecord | None) -> bool:
+        """Whether the plan belongs to this flight, and not to an earlier or later one."""
+        if not self.plan or not record:
+            return False
+        if record.departure:
+            return record.departure == self.plan.origin.icao
+        # SkyDeck was started in the air: being near the route has to do.
+        return bool(self._last and self._route.locate(self._last.lat, self._last.lon))
+
+    def _with_airline(self, record: FlightRecord) -> FlightRecord:
+        if not self._plan_in_use(record):
+            return record
+        return replace(
+            record, airline=self.plan.airline or None, callsign=self.plan.callsign or None
+        )
 
     def _advance(self, t: Telemetry, moved: float, dt: float) -> None:
         trip = self._trip
@@ -225,7 +299,18 @@ class FlightTracker:
     # --- Output ---------------------------------------------------------------
 
     def _speeds(self, t: Telemetry) -> VSpeeds:
+        record = self._trip.record if self._trip else None
+        if self._plan_speeds and (record is None or self._plan_in_use(record)):
+            return self._plan_speeds
         return self.settings.v_speeds.get(t.aircraft or "", VSpeeds())
+
+    def _progress(self, t: Telemetry) -> Progress | None:
+        """Return the progress on the planned route, if it is being flown."""
+        if not self._route or not self.destination:
+            return None
+        if self.destination.icao != self.plan.destination.icao:
+            return None
+        return self._route.locate(t.lat, t.lon)
 
     def _navigation(self, t: Telemetry, phase: Phase) -> dict[str, float | None]:
         """Return distance, time, descent and fuel figures; None where unknown."""
@@ -244,7 +329,8 @@ class FlightTracker:
         to = self.destination
         if not to:
             return result
-        distance = distance_nm(t.lat, t.lon, to.lat, to.lon)
+        progress = self._progress(t)
+        distance = progress.remaining_nm if progress else distance_nm(t.lat, t.lon, to.lat, to.lon)
         result["distance_nm"] = distance
         if t.on_ground or speed < 30 or altitude is None:
             return result
@@ -263,6 +349,10 @@ class FlightTracker:
 
     def _situation(self, t: Telemetry, phase: Phase, height: float) -> Situation:
         nav = self._navigation(t, phase)
+        in_use = self._trip and self._plan_in_use(self._trip.record)
+        fuel = self.plan.fuel if in_use else None
+        # After a diversion, the fuel for the alternate may be used.
+        planned = fuel and self.destination and self.destination.icao == self.plan.destination.icao
         return Situation(
             t=t,
             phase=phase,
@@ -271,26 +361,49 @@ class FlightTracker:
             speeds=self._speeds(t),
             tod_min=nav["tod_min"],
             fuel_at_destination_kg=nav["fuel_at_destination_kg"],
+            plan_reserve_kg=fuel.reserve if fuel else None,
+            plan_minimum_kg=fuel.reserve + fuel.alternate if planned else None,
         )
 
     def snapshot(self) -> dict[str, Any]:
         """Return the co-pilot panel content."""
         t, phase = self._last, self._phases.phase
         if t is None or phase is None:
-            return {"phase": None, "destination": self._destination_dict()}
+            return {"phase": None, "destination": self._destination_dict(), **self._plan_dict()}
         nav = self._navigation(t, phase)
         record = self._trip.record if self._trip else None
+        progress = None if t.on_ground else self._progress(t)
         return {
             "phase": phase.value,
             "flight_id": record.id if record else None,
             "departure": record.departure if record else None,
             "destination": self._destination_dict(),
+            **self._plan_dict(),
+            "next_fix": progress.next.ident if progress else None,
+            "next_fix_nm": round(progress.next_nm, 1) if progress else None,
             "air_min": round(record.air_s / 60) if record else 0,
             **{k: None if v is None else round(v, 1) for k, v in nav.items()},
             "v_speeds": self._speeds(t).model_dump(),
-            "advice": "Taxi to parking."
-            if phase is Phase.TAXI and self._trip and self._trip.landed
-            else advise(t, phase, nav, self.destination, self._speeds(t)),
+            "advice": self._advice(t, phase, nav),
+        }
+
+    def _advice(self, t: Telemetry, phase: Phase, nav: dict[str, float | None]) -> str:
+        if phase is Phase.TAXI and self._trip and self._trip.landed:
+            return "Taxi to parking."
+        if self.plan and phase in (Phase.PARKED, Phase.TAXI):
+            origin = self.plan.origin
+            if distance_nm(t.lat, t.lon, origin.lat, origin.lon) > 10:
+                return f"Your plan starts at {origin.icao}, but you are somewhere else."
+            fuel = self.plan.fuel
+            low = fuel and t.fuel_kg is not None and t.fuel_kg < 0.97 * fuel.ramp
+            if low and phase is Phase.PARKED:
+                return f"Load {fuel.ramp:,.0f} kg of fuel. You have {t.fuel_kg:,.0f} kg."
+        return advise(t, phase, nav, self.destination, self._speeds(t))
+
+    def _plan_dict(self) -> dict[str, str | None]:
+        return {
+            "plan_id": self.plan.id if self.plan else None,
+            "callsign": self.plan.callsign or None if self.plan else None,
         }
 
     def _destination_dict(self) -> dict[str, Any] | None:

@@ -19,13 +19,15 @@ from pathlib import Path
 from typing import Any
 
 from skydeck.flight.landing import Landing
+from skydeck.flight.plan import AIRLINES, FlightPlan
 from skydeck.flight.tracker import FlightRecord
 from skydeck.settings import Settings
 
 log = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 1
-SCHEMA = """
+# Each entry upgrades the database by one version. Never change an old entry.
+MIGRATIONS = (
+    """
 CREATE TABLE flights (
     id TEXT PRIMARY KEY, started_at TEXT NOT NULL, aircraft TEXT, departure TEXT, arrival TEXT,
     block_s REAL NOT NULL, air_s REAL NOT NULL, distance_nm REAL NOT NULL,
@@ -38,11 +40,20 @@ CREATE TABLE landings (
     score INTEGER NOT NULL, label TEXT NOT NULL
 );
 CREATE TABLE settings (id INTEGER PRIMARY KEY CHECK (id = 1), value TEXT NOT NULL);
-"""
+""",
+    """
+ALTER TABLE flights ADD COLUMN airline TEXT;
+ALTER TABLE flights ADD COLUMN callsign TEXT;
+CREATE TABLE plan (
+    id INTEGER PRIMARY KEY CHECK (id = 1), current TEXT, finished_id TEXT
+);
+""",
+)
 
 CSV_COLUMNS = (
-    "started_at", "aircraft", "departure", "arrival", "block_min", "air_min", "distance_nm",
-    "fuel_used_kg", "max_alt_ft", "landing_fpm", "landing_score",
+    "started_at", "airline", "callsign", "aircraft", "departure", "arrival",
+    "block_min", "air_min", "distance_nm", "fuel_used_kg",
+    "max_alt_ft", "landing_fpm", "landing_score",
 )  # fmt: skip
 
 
@@ -66,10 +77,10 @@ class Storage:
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version > SCHEMA_VERSION:
+        if version > len(MIGRATIONS):
             raise RuntimeError(f"{path} was created by a newer version of SkyDeck")
-        if version == 0:
-            db.executescript(f"BEGIN; {SCHEMA} PRAGMA user_version = {SCHEMA_VERSION}; COMMIT;")
+        for number, script in enumerate(MIGRATIONS[version:], version + 1):
+            db.executescript(f"BEGIN; {script} PRAGMA user_version = {number}; COMMIT;")
         return db
 
     def close(self) -> None:
@@ -122,6 +133,13 @@ class Storage:
         """Replace the settings."""
         self._write("INSERT OR REPLACE INTO settings VALUES (1, ?)", (settings.model_dump_json(),))
 
+    def save_plan(self, plan: FlightPlan | None, finished_id: str | None) -> None:
+        """Remember the plan, so that it survives a restart."""
+        self._write(
+            "INSERT OR REPLACE INTO plan VALUES (1, ?, ?)",
+            (plan.model_dump_json() if plan else None, finished_id),
+        )
+
     # --- Reading (call through ``submit``) ------------------------------------
 
     def load_settings(self) -> Settings:
@@ -134,6 +152,18 @@ class Storage:
         except ValueError:
             log.exception("Saved settings are not valid; using the defaults")
             return Settings()
+
+    def load_plan(self) -> tuple[FlightPlan | None, str | None]:
+        """Return the current plan and the id of the last finished one."""
+        row = self._db.execute("SELECT current, finished_id FROM plan").fetchone()
+        if row is None:
+            return None, None
+        try:
+            plan = FlightPlan.model_validate_json(row["current"]) if row["current"] else None
+        except ValueError:
+            log.exception("The saved plan is not valid; ignoring it")
+            plan = None
+        return plan, row["finished_id"]
 
     def logbook(self) -> dict[str, Any]:
         """Return totals, flights and landings, newest first."""
@@ -159,7 +189,15 @@ class Storage:
             """SELECT aircraft FROM flights WHERE aircraft IS NOT NULL
                GROUP BY aircraft ORDER BY SUM(air_s) DESC LIMIT 1"""
         ).fetchone()
+        airlines = self._db.execute(
+            """SELECT airline, COUNT(*) AS flights, SUM(air_s) AS air_s,
+                      SUM(distance_nm) AS distance_nm
+               FROM flights WHERE airline IS NOT NULL GROUP BY airline ORDER BY SUM(air_s) DESC"""
+        ).fetchall()
         return {
+            "airlines": [
+                {**dict(a), "name": AIRLINES.get(a["airline"], a["airline"])} for a in airlines
+            ],
             "totals": {
                 **dict(totals),
                 "airports": airports,

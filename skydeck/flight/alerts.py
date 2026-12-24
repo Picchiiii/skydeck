@@ -41,6 +41,8 @@ class Situation:
     speeds: VSpeeds
     tod_min: float | None = None
     fuel_at_destination_kg: float | None = None
+    plan_reserve_kg: float | None = None  # final reserve
+    plan_minimum_kg: float | None = None  # reserve plus fuel to the alternate
 
 
 def above(value: float | None, limit: float) -> bool:
@@ -66,16 +68,18 @@ def _sink_rate(s: Situation) -> bool:
 def _low_fuel(s: Situation) -> bool:
     if s.t.fuel_kg is None:
         return False
-    if s.settings.reserve_kg is not None:
-        return s.t.fuel_kg < s.settings.reserve_kg
+    limits = [v for v in (s.settings.reserve_kg, s.plan_reserve_kg) if v is not None]
+    if limits:
+        return s.t.fuel_kg < max(limits)
     return s.t.fuel_pct is not None and s.t.fuel_pct < 8
 
 
 def _arrival_fuel(s: Situation) -> bool:
+    minimum = max(s.settings.reserve_kg or 0, s.plan_minimum_kg or 0)
     return (
         s.phase is Phase.CRUISE
         and s.fuel_at_destination_kg is not None
-        and s.fuel_at_destination_kg < (s.settings.reserve_kg or 0)
+        and s.fuel_at_destination_kg < minimum
     )
 
 
@@ -146,6 +150,8 @@ CALLOUTS = {
     "heights": "Height callouts, 1,000 to 10 ft",
     "v_speeds": "V1 and rotate",
     "landing": "Landing result",
+    "plan": "New SimBrief plan loaded",
+    "arrival_weather": "Arrival weather before the descent",
 }
 
 ALERT_LABELS = {**CALLOUTS, **{rule.id: rule.label for rule in RULES}}

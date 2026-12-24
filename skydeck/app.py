@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -14,16 +15,19 @@ from starlette.types import Scope
 
 from skydeck import __version__
 from skydeck.api import routes, ws
+from skydeck.flight.dispatcher import Dispatcher
 from skydeck.flight.geo import Airports
+from skydeck.flight.plan import FlightPlan, parse_simbrief
 from skydeck.flight.tracker import FlightTracker
 from skydeck.hub import Hub
 from skydeck.network import LanOnlyMiddleware
+from skydeck.sim.simvars import DATA_DIR
 from skydeck.sim.source import SampleCallback, SimSource, StatusCallback
 from skydeck.storage import Storage
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 
-MOCK_DESTINATION = "LSGG"
+MOCK_PLAN = DATA_DIR / "mock_plan.json"
 
 SourceFactory = Callable[[SampleCallback, StatusCallback], SimSource]
 
@@ -36,6 +40,11 @@ class WebFiles(StaticFiles):
         response = await super().get_response(path, scope)
         response.headers["Cache-Control"] = "no-cache"
         return response
+
+
+def mock_plan() -> FlightPlan:
+    """Return the plan of the simulated flight, stored in SimBrief's format."""
+    return parse_simbrief(json.loads(MOCK_PLAN.read_text(encoding="utf-8")))
 
 
 def create_app(
@@ -52,10 +61,19 @@ def create_app(
     hub = Hub()
     airports = Airports()
     storage = Storage(database)
-    hub.tracker = FlightTracker(
-        airports, storage, hub.broadcast, MOCK_DESTINATION if mock else None
-    )
-    hub.tracker.settings = storage.submit(storage.load_settings).result()
+    hub.tracker = FlightTracker(airports, storage, hub.broadcast, mock_plan() if mock else None)
+    tracker = hub.tracker
+    tracker.settings = storage.submit(storage.load_settings).result()
+    if not mock:
+        plan, tracker.finished_plan_id = storage.submit(storage.load_plan).result()
+        tracker.set_plan(plan)
+
+    def plan_changed() -> None:
+        if not mock:
+            storage.save_plan(tracker.plan, tracker.finished_plan_id)
+        hub.send_copilot()
+
+    dispatcher = Dispatcher(tracker, plan_changed, hub.broadcast)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -66,9 +84,12 @@ def create_app(
             lambda status: loop.call_soon_threadsafe(hub.on_status, status),
         )
         source.start()
+        background = asyncio.create_task(dispatcher.run())
         yield
+        background.cancel()
         await asyncio.to_thread(source.stop)
-        hub.tracker.save_progress()
+        tracker.save_progress()
+        plan_changed()
         await asyncio.to_thread(storage.close)
 
     app = FastAPI(
@@ -84,6 +105,8 @@ def create_app(
     app.state.port = port
     app.state.airports = airports
     app.state.storage = storage
+    app.state.dispatcher = dispatcher
+    app.state.plan_changed = plan_changed
     app.add_middleware(LanOnlyMiddleware)
     app.include_router(routes.router)
     app.include_router(ws.router)

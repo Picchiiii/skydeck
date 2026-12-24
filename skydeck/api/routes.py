@@ -10,12 +10,14 @@ from typing import Any
 import qrcode
 import qrcode.image.svg
 from fastapi import APIRouter, HTTPException, Request, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from skydeck import __version__
 from skydeck.flight.alerts import ALERT_LABELS
+from skydeck.flight.plan import manual_plan
 from skydeck.hub import Hub
 from skydeck.network import lan_addresses
+from skydeck.online import OnlineError
 from skydeck.settings import Settings
 
 router = APIRouter(prefix="/api")
@@ -94,6 +96,63 @@ async def set_destination(request: Request, body: DestinationBody) -> dict[str, 
     return hub.tracker.snapshot()
 
 
+@router.get("/plan")
+async def get_plan(request: Request) -> dict[str, Any] | None:
+    """Return the current flight plan, or null."""
+    plan = _hub(request).tracker.plan
+    return plan.model_dump() if plan else None
+
+
+@router.post("/plan/simbrief")
+async def import_simbrief(request: Request) -> dict[str, Any]:
+    """Import the latest SimBrief plan of the user in the settings."""
+    try:
+        plan = await request.app.state.dispatcher.import_plan()
+    except OnlineError as error:
+        raise HTTPException(502, str(error)) from error
+    return plan.model_dump()
+
+
+class ManualPlanBody(BaseModel):
+    """Request body for a plan entered by hand."""
+
+    origin: str
+    destination: str
+    cruise_ft: int | None = Field(None, ge=0, le=60_000)
+    aircraft: str = Field("", max_length=60)
+
+
+@router.put("/plan")
+async def set_manual_plan(request: Request, body: ManualPlanBody) -> dict[str, Any]:
+    """Create a direct plan between two airports."""
+    ends = []
+    for code in (body.origin, body.destination):
+        airport = request.app.state.airports.find(code)
+        if airport is None:
+            raise HTTPException(404, f"No airport with the code {code.strip().upper()}")
+        ends.append(airport)
+    if ends[0] == ends[1]:
+        raise HTTPException(422, "Departure and destination are the same")
+    plan = manual_plan(*ends, body.cruise_ft, body.aircraft.strip())
+    _hub(request).tracker.set_plan(plan)
+    request.app.state.plan_changed()
+    return plan.model_dump()
+
+
+@router.delete("/plan")
+async def remove_plan(request: Request) -> dict[str, bool]:
+    """Remove the current plan."""
+    _hub(request).tracker.set_plan(None)
+    request.app.state.plan_changed()
+    return {"removed": True}
+
+
+@router.get("/briefing")
+async def briefing(request: Request) -> dict[str, Any]:
+    """Return the plan with decoded weather for its airports."""
+    return await request.app.state.dispatcher.briefing()
+
+
 def _settings_response(settings: Settings) -> dict[str, Any]:
     alerts = [
         {"id": key, "label": label, "on": settings.alerts.get(key, True)}
@@ -115,7 +174,7 @@ async def change_settings(request: Request, changes: Settings) -> dict[str, Any]
     if unknown:
         raise HTTPException(422, f"Unknown alerts: {', '.join(sorted(unknown))}")
     hub = _hub(request)
-    hub.tracker.settings = hub.tracker.settings.merged(changes)
+    hub.tracker.change_settings(changes)
     request.app.state.storage.save_settings(hub.tracker.settings)
     hub.send_copilot()
     return _settings_response(hub.tracker.settings)

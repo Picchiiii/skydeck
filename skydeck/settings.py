@@ -23,6 +23,8 @@ class Settings(BaseModel):
     reserve_kg: float | None = Field(None, ge=0, le=200_000)
     bank_limit_deg: float = Field(35, ge=10, le=90)
     v_speeds: dict[str, VSpeeds] = {}  # by aircraft title
+    simbrief_user: str = Field("", max_length=64, pattern=r"^[\w .@-]*$")  # name or pilot ID
+    simbrief_auto: bool = True  # import new plans while parked
 
     def merged(self, changes: Settings) -> Settings:
         """Return a copy with only the fields set in ``changes`` replaced.

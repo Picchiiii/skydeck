@@ -1,0 +1,190 @@
+{
+ "fetch": {
+  "status": "Success"
+ },
+ "params": {
+  "request_id": "100000001",
+  "time_generated": "1798156800",
+  "units": "kgs"
+ },
+ "general": {
+  "icao_airline": "SDK",
+  "flight_number": "101",
+  "costindex": "20",
+  "initial_altitude": "18000",
+  "route_distance": "125",
+  "passengers": "150",
+  "route": "SDK01 DCT SDK02 DCT SDK03 DCT SDK04 DCT SDK05 DCT SDK06 DCT SDK07"
+ },
+ "origin": {
+  "icao_code": "LSZH",
+  "name": "ZURICH",
+  "pos_lat": "47.458056",
+  "pos_long": "8.548056",
+  "elevation": "1417",
+  "plan_rwy": "28"
+ },
+ "destination": {
+  "icao_code": "LSGG",
+  "name": "GENEVA",
+  "pos_lat": "46.238100",
+  "pos_long": "6.108950",
+  "elevation": "1411",
+  "plan_rwy": "22"
+ },
+ "alternate": {
+  "icao_code": "LFLL",
+  "name": "LYON SAINT-EXUPERY",
+  "pos_lat": "45.725600",
+  "pos_long": "5.081100",
+  "elevation": "821",
+  "plan_rwy": "35L"
+ },
+ "navlog": {
+  "fix": [
+   {
+    "ident": "SDK01",
+    "name": "SDK01",
+    "type": "wpt",
+    "pos_lat": "47.429044",
+    "pos_long": "8.351207",
+    "stage": "CLB",
+    "via_airway": "DCT",
+    "is_sid_star": "0",
+    "altitude_feet": "9000"
+   },
+   {
+    "ident": "SDK02",
+    "name": "SDK02",
+    "type": "wpt",
+    "pos_lat": "47.271108",
+    "pos_long": "8.034257",
+    "stage": "CLB",
+    "via_airway": "DCT",
+    "is_sid_star": "0",
+    "altitude_feet": "9000"
+   },
+   {
+    "ident": "SDK03",
+    "name": "SDK03",
+    "type": "wpt",
+    "pos_lat": "47.083266",
+    "pos_long": "7.690133",
+    "stage": "CRZ",
+    "via_airway": "DCT",
+    "is_sid_star": "0",
+    "altitude_feet": "18000"
+   },
+   {
+    "ident": "SDK04",
+    "name": "SDK04",
+    "type": "wpt",
+    "pos_lat": "46.897732",
+    "pos_long": "7.344527",
+    "stage": "CRZ",
+    "via_airway": "DCT",
+    "is_sid_star": "0",
+    "altitude_feet": "18000"
+   },
+   {
+    "ident": "TOD",
+    "name": "TOD",
+    "type": "ltlg",
+    "pos_lat": "46.836477",
+    "pos_long": "7.228916",
+    "stage": "DSC",
+    "via_airway": "DCT",
+    "is_sid_star": "0",
+    "altitude_feet": "18000"
+   },
+   {
+    "ident": "SDK05",
+    "name": "SDK05",
+    "type": "wpt",
+    "pos_lat": "46.654325",
+    "pos_long": "6.881054",
+    "stage": "DSC",
+    "via_airway": "DCT",
+    "is_sid_star": "0",
+    "altitude_feet": "9000"
+   },
+   {
+    "ident": "SDK06",
+    "name": "SDK06",
+    "type": "wpt",
+    "pos_lat": "46.472736",
+    "pos_long": "6.533734",
+    "stage": "DSC",
+    "via_airway": "DCT",
+    "is_sid_star": "0",
+    "altitude_feet": "9000"
+   },
+   {
+    "ident": "SDK07",
+    "name": "SDK07",
+    "type": "wpt",
+    "pos_lat": "46.370888",
+    "pos_long": "6.342354",
+    "stage": "DSC",
+    "via_airway": "DCT",
+    "is_sid_star": "0",
+    "altitude_feet": "9000"
+   },
+   {
+    "ident": "LSGG",
+    "name": "GENEVA",
+    "type": "apt",
+    "pos_lat": "46.238100",
+    "pos_long": "6.108950",
+    "stage": "DSC",
+    "via_airway": "DCT",
+    "is_sid_star": "0",
+    "altitude_feet": "1411"
+   }
+  ]
+ },
+ "atc": {
+  "callsign": "SDK101"
+ },
+ "aircraft": {
+  "icaocode": "A20N",
+  "name": "A320-251N",
+  "reg": "MOCK"
+ },
+ "fuel": {
+  "plan_ramp": "6200",
+  "enroute_burn": "1250",
+  "alternate_burn": "900",
+  "reserve": "1100",
+  "plan_landing": "4850"
+ },
+ "times": {
+  "est_time_enroute": "1680",
+  "sched_out": "1798192800"
+ },
+ "tlr": {
+  "takeoff": {
+   "conditions": {
+    "planned_runway": "28"
+   },
+   "runway": [
+    {
+     "identifier": "10",
+     "flap_setting": "1",
+     "flex_temperature": "58",
+     "speeds_v1": "128",
+     "speeds_vr": "131",
+     "speeds_v2": "136"
+    },
+    {
+     "identifier": "28",
+     "flap_setting": "1",
+     "flex_temperature": "58",
+     "speeds_v1": "132",
+     "speeds_vr": "138",
+     "speeds_v2": "142"
+    }
+   ]
+  }
+ }
+}
