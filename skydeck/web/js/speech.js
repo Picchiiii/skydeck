@@ -1,0 +1,65 @@
+/** Speaks alerts on this device. The choice is stored per device. */
+
+const button = document.getElementById("voice");
+const supported = "speechSynthesis" in window;
+const KEY = "skydeck-voice";
+
+let wanted = supported && localStorage.getItem(KEY) === "on";
+// Browsers stay silent until the page has been touched once after loading.
+let unlocked = false;
+
+function show() {
+  button.hidden = !supported;
+  button.setAttribute("aria-pressed", String(wanted && unlocked));
+  button.textContent = !wanted ? "Voice off" : unlocked ? "Voice on" : "Tap for voice";
+}
+
+function utter(text) {
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "en-US";
+  utterance.rate = 1.1;
+  speechSynthesis.speak(utterance);
+}
+
+/** @param {{level: string, say: string}} alert */
+export function speak(alert) {
+  if (!wanted || !unlocked) return;
+  if (["callout", "warning"].includes(alert.level)) {
+    // "50" is worthless once the aircraft is at 20, so urgent words interrupt.
+    if (speechSynthesis.speaking) speechSynthesis.cancel();
+  } else if (speechSynthesis.pending) {
+    return;
+  }
+  utter(alert.say);
+}
+
+/** Speak a sample, turning voice on if needed. */
+export function testVoice() {
+  if (!supported) return;
+  wanted = unlocked = true;
+  localStorage.setItem(KEY, "on");
+  show();
+  speechSynthesis.cancel();
+  utter("SkyDeck voice is ready");
+}
+
+button.addEventListener("click", (event) => {
+  event.stopPropagation();
+  if (wanted && unlocked) {
+    wanted = false;
+    localStorage.setItem(KEY, "off");
+    speechSynthesis.cancel();
+    show();
+  } else {
+    testVoice();
+  }
+});
+
+document.addEventListener("click", () => {
+  if (!wanted || unlocked) return;
+  unlocked = true;
+  utter(" ");
+  show();
+});
+
+show();

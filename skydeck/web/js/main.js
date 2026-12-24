@@ -1,7 +1,11 @@
-/** Entry point: connects the WebSocket to the dashboard. */
+/** Entry point: connects the WebSocket and the tabs to the views. */
 
 import { Connection } from "./connection.js";
+import { showAlert, showLanding, updateCopilot } from "./copilot.js";
 import { render } from "./dashboard.js";
+import { openLogbook } from "./logbook.js";
+import { openMap, reloadTrail, updatePosition, updateRoute } from "./map.js";
+import { openSettings, updateAircraft } from "./settings.js";
 
 const NOTICES = {
   offline: ["Can’t reach SkyDeck", "Check that SkyDeck is running on your PC and that this device is on the same Wi-Fi. Trying again…"],
@@ -21,17 +25,49 @@ function showState(state) {
   document.getElementById("notice-title").textContent = title;
   document.getElementById("notice-text").textContent = text;
   document.getElementById("link").textContent = LINKS[state] + (mock && state !== "offline" ? " (mock flight)" : "");
-  if (state === "offline" || state === "waiting") render({});
+  if (state === "offline" || state === "waiting") {
+    render({});
+    updateCopilot({});
+  }
 }
 
 const handlers = {
   hello(data) {
     mock = data.mock;
     document.getElementById("version").textContent = data.version;
+    reloadTrail();
   },
   status: (data) => showState(data.status),
-  telemetry: render,
+  telemetry(data) {
+    render(data);
+    updatePosition(data);
+    updateAircraft(data);
+  },
+  copilot(data) {
+    updateCopilot(data);
+    updateRoute(data);
+  },
+  alert: showAlert,
+  landing(data) {
+    showLanding(data);
+    if (document.body.dataset.view === "logbook") openLogbook();
+  },
 };
+
+const OPENED = { flight() {}, map: openMap, logbook: openLogbook, settings: openSettings };
+const tabs = [...document.querySelectorAll("[data-open]")];
+
+function openView(name) {
+  document.body.dataset.view = name;
+  for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== `view-${name}`;
+  for (const tab of tabs) {
+    if (tab.dataset.open === name) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  }
+  OPENED[name]();
+}
+
+for (const tab of tabs) tab.addEventListener("click", () => openView(tab.dataset.open));
 
 new Connection(
   // Unknown types are ignored so an older open page survives an update.

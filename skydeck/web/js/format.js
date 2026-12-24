@@ -66,3 +66,32 @@ export const TONES = {
   parking_brake: (t) => (t.parking_brake ? "caution" : ""),
   sim_rate: (t) => (known(t.sim_rate) && t.sim_rate !== 1 ? "caution" : ""),
 };
+
+/** Minutes as "1 h 05" or "12 min". */
+export function duration(minutes) {
+  const whole = Math.round(minutes);
+  return whole < 60 ? `${whole} min` : `${Math.floor(whole / 60)} h ${pad(whole % 60)}`;
+}
+
+/** Whole numbers with thousands separators. */
+export const number = (value) => orEmpty(value, integer);
+
+function descentPath(c) {
+  if (!known(c.path_deviation_ft) || c.phase !== "descent") return EMPTY;
+  const feet = Math.round(Math.abs(c.path_deviation_ft) / 100) * 100;
+  if (feet < 200) return "On path";
+  if (c.path_deviation_ft < -4000) return "Too early";
+  return `${integer(feet)} ft ${c.path_deviation_ft > 0 ? "high" : "low"}`;
+}
+
+/** Formatters by data-trip name, for the co-pilot message. */
+export const TRIP = {
+  route: (c) => (c.departure || c.destination ? `${c.departure ?? "…"} to ${c.destination?.icao ?? "…"}` : EMPTY),
+  distance: (c) => orEmpty(c.distance_nm, (v) => `${v < 10 ? v.toFixed(1) : integer(v)} NM`),
+  ete: (c) => orEmpty(c.ete_min, duration),
+  tod: (c) => orEmpty(c.tod_min, (v) => (v >= 0.5 ? duration(v) : "Now")),
+  path: descentPath,
+  burn: (c) => orEmpty(c.burn_kgh, (v) => `${integer(v)} kg/h`),
+  arrival_fuel: (c) => orEmpty(c.fuel_at_destination_kg, (v) => `${integer(Math.max(0, v))} kg`),
+  endurance: (c) => orEmpty(c.endurance_min, duration),
+};
