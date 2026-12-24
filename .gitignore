@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+site/
+*.log
+# User data created at run time
+*.sqlite3
+*.sqlite3-*
+/userdata/

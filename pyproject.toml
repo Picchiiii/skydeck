@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skydeck"
+description = "LAN companion dashboard for Microsoft Flight Simulator 2020"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "skydeck/web/fonts/LICENSE-B612.txt"]
+dynamic = ["version"]
+dependencies = [
+    "fastapi>=0.125",
+    "uvicorn>=0.38",
+    "websockets>=15",
+    "qrcode>=8",
+    # Pinned: bridge.py relies on this package's low-level DLL bindings.
+    "SimConnect==0.4.26; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9", "ruff>=0.17", "httpx2"]
+
+[project.scripts]
+skydeck = "skydeck.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "skydeck.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["skydeck*"]
+
+[tool.setuptools.package-data]
+skydeck = ["data/**/*", "web/**/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "D", "ANN", "SIM", "RUF"]
+ignore = [
+    "D105", # magic methods explain themselves
+    "D107", # __init__ is documented on the class where needed
+    "ANN401", # ctypes objects have no useful static type
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D102", "D103", "ANN"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
