@@ -1,6 +1,6 @@
 /** The settings page. */
 
-import { api, el } from "./api.js";
+import { api, el, icon } from "./api.js";
 import { testVoice } from "./speech.js";
 
 const speeds = document.getElementById("speeds");
@@ -53,6 +53,7 @@ export async function openSettings() {
     limits.bank_limit_deg.value = settings.bank_limit_deg;
     document.getElementById("alert-toggles").replaceChildren(...settings.alerts.map(toggle));
     drawConnection(connection);
+    drawAirlines(settings.virtual_airlines);
   } catch (error) {
     say(error.message);
   }
@@ -80,6 +81,34 @@ function drawConnection({ urls, qr_svg: code }) {
   target.innerHTML = code; // Drawn by SkyDeck itself, not by outside input.
   target.append(el("div", {}, text, ...others));
 }
+
+const airlineForm = document.getElementById("airline-form");
+let airlines = {};
+
+function drawAirlines(now) {
+  airlines = now;
+  document.getElementById("airline-list").replaceChildren(...Object.entries(now).map(([code, name]) => {
+    const button = el("button", { type: "button", class: "round", "aria-label": `Remove ${name}`, title: "Remove" }, icon("remove"));
+    button.addEventListener("click", () => {
+      const { [code]: _removed, ...rest } = airlines;
+      saveAirlines(rest, `${name} removed`);
+    });
+    return el("li", {}, el("span", { class: "main" }, el("b", { text: name }), el("small", { text: code })), button);
+  }));
+}
+
+async function saveAirlines(next, done) {
+  if (!(await save({ virtual_airlines: next }, done))) return false;
+  drawAirlines(next);
+  return true;
+}
+
+airlineForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const name = airlineForm.elements.name.value.trim();
+  const code = airlineForm.elements.code.value.toUpperCase();
+  if (await saveAirlines({ ...airlines, [code]: name }, `${name} added`)) airlineForm.reset();
+});
 
 const pinForm = document.getElementById("pin-form");
 const pinNote = document.getElementById("pin-note");

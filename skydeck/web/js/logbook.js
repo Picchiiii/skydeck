@@ -2,12 +2,14 @@
 
 import { api, el, icon } from "./api.js";
 import { duration, number } from "./format.js";
+import { showFlight } from "./replay.js";
 
 const chart = document.getElementById("landing-chart");
 const SVG = "http://www.w3.org/2000/svg";
 const MAX_BARS = 40;
 
-const day = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+/** A date such as "25 Dec 2026". */
+export const day = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
 function svg(tag, attributes, text) {
   const element = document.createElementNS(SVG, tag);
@@ -17,13 +19,18 @@ function svg(tag, attributes, text) {
 }
 
 /** Fill a list with rows: a title and a note on the left, a value and a note on the right. */
-function rows(target, entries, empty) {
+export function rows(target, entries, empty) {
   if (!entries.length) return target.replaceChildren(el("li", { class: "empty", text: empty }));
-  target.replaceChildren(...entries.map(({ title, note, value, valueNote, action }) =>
-    el("li", {},
-      el("p", {}, el("b", { text: title }), el("span", { text: note })),
-      el("p", { class: "num" }, el("b", { text: value }), el("span", { text: valueNote })),
-      ...(action ? [action] : []))));
+  target.replaceChildren(...entries.map(({ title, note, value = "", valueNote = "", open }) => {
+    const parts = [
+      el("span", { class: "main" }, el("b", { text: title }), el("small", { text: note })),
+      el("span", { class: "num" }, el("b", { text: value }), el("small", { text: valueNote })),
+    ];
+    if (!open) return el("li", {}, ...parts);
+    const button = el("button", { type: "button" }, ...parts, icon("next"));
+    button.addEventListener("click", open);
+    return el("li", {}, button);
+  }));
 }
 
 function drawChart(landings) {
@@ -69,75 +76,80 @@ function drawChart(landings) {
   chart.replaceChildren(plot, tip);
 }
 
-/** Copy text. The clipboard API needs HTTPS, so the older way for the local network comes first. */
-async function copy(text) {
-  const area = el("textarea", { class: "sr", readonly: "" });
-  area.value = text;
-  document.body.append(area);
-  area.select();
-  const copied = document.execCommand("copy");
-  area.remove();
-  if (copied) return true;
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** A flight as text, for the report form of a virtual airline. */
-function report(flight, landing) {
-  const start = new Date(flight.started_at);
-  const rows = [
-    ["Flight", flight.callsign],
-    ["Date", start.toISOString().slice(0, 10)],
-    ["Off blocks", `${start.toISOString().slice(11, 16)} UTC`],
-    ["From", flight.departure],
-    ["To", flight.arrival],
-    ["Aircraft", flight.aircraft],
-    ["Block time", duration(flight.block_s / 60)],
-    ["Air time", duration(flight.air_s / 60)],
-    ["Distance", `${number(flight.distance_nm)} NM`],
-    ["Fuel used", `${number(flight.fuel_used_kg)} kg`],
-    ["Landing rate", landing && `-${landing.fpm} ft/min`],
-  ];
-  return rows.filter(([, value]) => value).map(([name, value]) => `${name}: ${value}`).join("\n");
-}
-
-function copyButton(flight, landings) {
-  const button = el("button", { type: "button", class: "round", "aria-label": "Copy report", title: "Copy report" }, icon("copy"));
-  button.addEventListener("click", async () => {
-    // The newest landing comes first, and it is the one that ended the flight.
-    const done = await copy(report(flight, landings.find((l) => l.flight_id === flight.id)));
-    document.getElementById("copy-message").textContent = done ? "Report copied" : "This browser does not allow copying.";
-  });
-  return button;
-}
-
-/** Load and draw the logbook. */
-export async function openLogbook() {
-  let data;
-  try {
-    data = await api("logbook");
-  } catch (error) {
-    chart.replaceChildren(el("p", { class: "empty", text: error.message }));
-    return;
-  }
-  const { totals, airlines, flights, landings } = data;
-  const summary = {
-    Flights: number(totals.flights),
-    "Air time": duration(totals.air_s / 60),
-    Distance: `${number(totals.distance_nm)} NM`,
-    "Airports visited": number(totals.airports),
-    "Favourite aircraft": totals.favourite_aircraft ?? "None yet",
+/** Sum up flights the way the logbook shows them. */
+function summarise(flights, landings) {
+  const airports = new Set([...flights.map((f) => f.departure), ...landings.map((l) => l.airport)].filter(Boolean));
+  const sum = (name) => flights.reduce((total, f) => total + f[name], 0);
+  const favourite = mostCommon(flights, (f) => f.aircraft, (f) => f.air_s);
+  return {
+    Flights: number(flights.length),
+    "Air time": duration(sum("air_s") / 60),
+    Distance: `${number(sum("distance_nm"))} NM`,
+    "Airports visited": number(airports.size),
+    "Favourite aircraft": favourite ?? "None yet",
   };
-  document.getElementById("totals").replaceChildren(
-    ...Object.entries(summary).map(([name, value]) => el("div", {}, el("dt", { text: name }), el("dd", { text: value }))),
-  );
+}
+
+function mostCommon(entries, key, weight = () => 1) {
+  const totals = new Map();
+  for (const entry of entries) {
+    if (key(entry)) totals.set(key(entry), (totals.get(key(entry)) ?? 0) + weight(entry));
+  }
+  return [...totals].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+const best = (entries, value) => entries.reduce((top, entry) => (value(entry) > value(top) ? entry : top));
+const routeOf = (f) => `${f.departure ?? "–"} to ${f.arrival ?? "–"}`;
+
+function records(flights, landings) {
+  if (!flights.length) return {};
+  const longest = best(flights, (f) => f.air_s);
+  const softest = landings.length && best(landings, (l) => -l.fpm);
+  const average = landings.reduce((total, l) => total + l.fpm, 0) / landings.length;
+  return {
+    "Longest flight": `${duration(longest.air_s / 60)}, ${routeOf(longest)}`,
+    ...(softest && {
+      "Softest landing": `${number(softest.fpm)} ft/min${softest.airport ? `, ${softest.airport}` : ""}`,
+      "Average landing": `${number(average)} ft/min`,
+    }),
+    "Highest altitude": `${number(Math.max(...flights.map((f) => f.max_alt_ft)))} ft`,
+    "Most flown route": mostCommon(flights.filter((f) => f.departure && f.arrival), routeOf) ?? "None yet",
+  };
+}
+
+const facts = (values) => Object.entries(values).map(([name, value]) =>
+  el("div", {}, el("dt", { text: name }), el("dd", { text: value })));
+
+let book;
+let shown = null; // name of the virtual airline shown; null for all
+
+function drawFilter() {
+  const names = [...new Set(book.flights.map((f) => f.operation_name))].sort();
+  if (!names.includes(shown)) shown = null;
+  const filter = document.getElementById("operations");
+  filter.hidden = names.length < 2;
+  filter.replaceChildren(...[null, ...names].map((name) => {
+    const button = el("button", { type: "button", "aria-pressed": String(name === shown), text: name ?? "All" });
+    button.addEventListener("click", () => {
+      shown = name;
+      drawFilter();
+      drawBook();
+    });
+    return button;
+  }));
+}
+
+function drawBook() {
+  const flights = book.flights.filter((f) => shown === null || f.operation_name === shown);
+  const ids = new Set(flights.map((f) => f.id));
+  const landings = book.landings.filter((l) => ids.has(l.flight_id));
+  document.getElementById("totals").replaceChildren(...facts(summarise(flights, landings)));
+  document.getElementById("records").replaceChildren(...facts(records(flights, landings)));
+  document.getElementById("records-section").hidden = !flights.length;
   drawChart(landings);
-  document.getElementById("airlines-section").hidden = !airlines.length;
-  rows(document.getElementById("airlines"), airlines.map((a) => ({
+  // Airlines come from the flight plan, so they add nothing within one virtual airline.
+  document.getElementById("airlines-section").hidden = !book.airlines.length || shown !== null;
+  rows(document.getElementById("airlines"), book.airlines.map((a) => ({
     title: a.name,
     note: a.flights === 1 ? "1 flight" : `${number(a.flights)} flights`,
     value: duration(a.air_s / 60),
@@ -151,10 +163,22 @@ export async function openLogbook() {
       ...(l.bounces ? [l.bounces === 1 ? "1 bounce" : `${l.bounces} bounces`] : [])].join(", "),
   })), "No landings yet.");
   rows(document.getElementById("flights"), flights.map((f) => ({
-    title: `${f.departure ?? "–"} to ${f.arrival ?? "–"}`,
-    note: [f.callsign, day(f.started_at), f.aircraft].filter(Boolean).join(", "),
+    title: routeOf(f),
+    note: [f.operation_name, f.callsign, day(f.started_at)].filter(Boolean).join(", "),
     value: duration(f.air_s / 60),
-    valueNote: `${number(f.distance_nm)} NM, ${number(f.fuel_used_kg)} kg`,
-    action: copyButton(f, landings),
+    valueNote: `${number(f.distance_nm)} NM`,
+    open: () => showFlight(f.id),
   })), "Flights are logged automatically once you take off.");
+}
+
+/** Load and draw the logbook. */
+export async function openLogbook() {
+  try {
+    book = await api("logbook");
+  } catch (error) {
+    chart.replaceChildren(el("p", { class: "empty", text: error.message }));
+    return;
+  }
+  drawFilter();
+  drawBook();
 }

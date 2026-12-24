@@ -87,6 +87,8 @@ function descentPath(c) {
 /** Formatters by data-trip name, for the co-pilot message. */
 export const TRIP = {
   route: (c) => (c.departure || c.destination ? `${c.departure ?? "…"} to ${c.destination?.icao ?? "…"}` : EMPTY),
+  operation: (c) => (c.operation && (c.departure || c.destination)
+    ? `${c.operation.name}${c.operation.rostered ? ", on your roster" : ""}` : ""),
   from: (c) => c.departure ?? EMPTY,
   to: (c) => c.destination?.icao ?? EMPTY,
   distance: (c) => orEmpty(c.distance_nm, (v) => `${v < 10 ? v.toFixed(1) : integer(v)} NM`),

@@ -8,6 +8,7 @@ const LABEL_ZOOM = 8; // closer than this, waypoint names fit
 const TRAIL_STEP = 0.0015; // degrees, about 0.1 NM
 
 const followButton = document.getElementById("follow");
+const routesButton = document.getElementById("routes");
 const form = document.getElementById("destination-form");
 const input = document.getElementById("destination-input");
 const results = document.getElementById("destination-results");
@@ -18,6 +19,7 @@ let trail;
 let course;
 let target;
 let route;
+let flown;
 let plan = null;
 let planId = null;
 let position = null;
@@ -27,24 +29,41 @@ let flightId;
 let points = [];
 let follow = true;
 
-function create() {
-  map = L.map("map", { zoomControl: false, worldCopyJump: true }).setView([47, 8], 9);
-  L.control.zoom({ position: "topleft" }).addTo(map);
+/** Create a map with the background tiles. */
+export function baseMap(id, options) {
+  const created = L.map(id, { zoomControl: false, ...options }).setView([47, 8], 9);
+  L.control.zoom({ position: "topleft" }).addTo(created);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 18,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(map);
+  }).addTo(created);
+  return created;
+}
+
+/** The aircraft; turn it with `turnPlane`. */
+export function planeMarker() {
+  return L.marker([0, 0], {
+    icon: L.divIcon({ html: `<div class="plane">${PLANE}</div>`, iconSize: [40, 40], className: "" }),
+    interactive: false,
+    zIndexOffset: 1000,
+  });
+}
+
+/** Point a marker that is on a map in a direction. */
+export function turnPlane(marker, degrees) {
+  marker.getElement().firstElementChild.style.transform = `rotate(${degrees}deg)`;
+}
+
+function create() {
+  map = baseMap("map", { worldCopyJump: true });
   route = L.layerGroup().addTo(map);
   map.on("zoomend", showNames);
   trail = L.polyline(points, { color: "#ffb938", weight: 3 }).addTo(map);
   course = L.polyline([], { color: "#5fd0ff", weight: 2, dashArray: "6 8" }).addTo(map);
   target = L.circleMarker([0, 0], { radius: 7, color: "#5fd0ff", fillColor: "#0b1728", fillOpacity: 1, weight: 3 });
   target.bindTooltip("", { permanent: true, direction: "right", offset: [8, 0] });
-  plane = L.marker([0, 0], {
-    icon: L.divIcon({ html: `<div class="plane">${PLANE}</div>`, iconSize: [40, 40], className: "" }),
-    interactive: false,
-    zIndexOffset: 1000,
-  });
+  plane = planeMarker();
+  flown = L.layerGroup().addTo(map);
   map.on("dragstart", () => setFollow(false));
 }
 
@@ -101,7 +120,7 @@ function draw() {
   if (!position) return;
   trail.setLatLngs([...points, position]);
   plane.setLatLng(position).addTo(map);
-  plane.getElement().firstElementChild.style.transform = `rotate(${heading}deg)`;
+  turnPlane(plane, heading);
   if (follow) map.panTo(position, { animate: false });
 }
 
@@ -198,3 +217,33 @@ form.addEventListener("submit", (event) => {
 // The clear button inside a search field.
 input.addEventListener("search", () => input.value || choose(null));
 followButton.addEventListener("click", () => setFollow(!follow));
+
+/** Show or hide every route in the logbook. */
+async function toggleRoutes() {
+  const on = routesButton.getAttribute("aria-pressed") !== "true";
+  flown.clearLayers();
+  routesButton.setAttribute("aria-pressed", String(on));
+  if (!on) return;
+  let routes;
+  try {
+    routes = await api("routes");
+  } catch {
+    routes = [];
+  }
+  if (!routes.length) {
+    routesButton.setAttribute("aria-pressed", "false");
+    routesButton.querySelector("span").textContent = "No routes yet";
+    setTimeout(() => (routesButton.querySelector("span").textContent = "My routes"), 3000);
+    return;
+  }
+  const lines = L.featureGroup(routes.map(({ departure, arrival, flights, path: [from, to] }) => {
+    // The shorter way around the world.
+    const end = [to[0], to[1] + 360 * Math.round((from[1] - to[1]) / 360)];
+    return L.polyline([from, end], { color: "#f3f8fd", weight: Math.min(6, 1.5 + flights), opacity: 0.75 })
+      .bindTooltip(`${departure} to ${arrival}, ${flights === 1 ? "1 flight" : `${flights} flights`}`, { sticky: true });
+  }));
+  flown.addLayer(lines);
+  setFollow(false);
+  map.fitBounds(lines.getBounds(), { padding: [50, 80], maxZoom: 9 });
+}
+routesButton.addEventListener("click", toggleRoutes);

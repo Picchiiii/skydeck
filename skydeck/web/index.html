@@ -30,12 +30,19 @@
     <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 12c0-.8-1-1.4-2.2-1.4H14L9.5 3H7.700l2 7.600H5.5L3.7 8.300H2.300L3.3 12l-1 3.700h1.4l1.8-2.300h4.200l-2 7.600h1.800L14 13.4h4.800C20 13.4 21 12.8 21 12z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-roster" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4M8.5 14.5l2 2 4-4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" stroke-width="4"/></symbol>
+    <symbol id="i-remove" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-routes" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="7" r="2"/><path d="M6 16C8 9 13 6 17 6.6"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   </svg>
   <header>
     <div class="copilot" id="copilot">
       <p class="advice" aria-live="polite"><b id="phase">Co-pilot</b> <span id="advice"></span></p>
       <button type="button" id="voice" aria-pressed="false">Voice off</button>
+      <button type="button" class="round" data-open="settings" aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
     </div>
   </header>
 
@@ -91,6 +98,7 @@
       <div class="systems">
         <section class="panel trip">
           <h2 class="sr">Trip</h2>
+          <p class="operation" data-trip="operation"></p>
           <p class="legs"><b data-trip="from">–</b><span class="leg-line unknown" aria-hidden="true"><i></i><svg class="icon" aria-hidden="true"><use href="#i-plane"/></svg></span><b data-trip="to">–</b></p>
           <dl class="figures">
             <div><dt>Time to go</dt><dd data-trip="ete">–</dd></div>
@@ -211,6 +219,56 @@
       </div>
     </div>
 
+    <div class="view view-page" id="view-roster" hidden>
+      <h1>Roster</h1>
+      <p id="roster-message" class="toast" role="status"></p>
+      <section class="panel next-duty" id="next-duty" hidden></section>
+      <div class="columns">
+        <section class="panel">
+          <h2>To fly</h2>
+          <ul class="duties" id="duties"></ul>
+          <details id="flown" hidden>
+            <summary id="flown-title"></summary>
+            <ul class="duties" id="flown-duties"></ul>
+            <button type="button" id="clear-flown">Remove flown flights</button>
+          </details>
+        </section>
+        <div class="stack">
+          <section class="panel">
+            <h2>Make a roster</h2>
+            <form id="maker" class="fields">
+              <label class="grow">For <select name="virtual_airline"></select></label>
+              <label>Base <input name="base" required maxlength="4" size="6" autocomplete="off" autocapitalize="characters" placeholder="VIDP"></label>
+              <label>First day <input name="start" type="date" required></label>
+              <label>Days <input name="days" type="number" inputmode="numeric" min="1" max="31" value="5" required></label>
+              <label>Flights a day <input name="flights_per_day" type="number" inputmode="numeric" min="1" max="6" value="2" required></label>
+              <label>Longest flight
+                <select name="max_minutes">
+                  <option value="90">1 h 30</option><option value="120">2 h</option><option value="180" selected>3 h</option>
+                  <option value="300">5 h</option><option value="600">10 h</option><option value="1000">16 h</option>
+                </select></label>
+              <label>Aircraft <input name="aircraft" maxlength="60" autocomplete="off" placeholder="A20N"></label>
+              <label class="check">Include international flights <input name="international" type="checkbox"></label>
+              <button class="primary">Make roster</button>
+            </form>
+            <p class="note">Flights connect to each other and end at your base. IndiGo and Air India use typical destinations, not their real schedule.</p>
+          </section>
+          <section class="panel">
+            <h2>Add one flight</h2>
+            <form id="duty-form" class="fields">
+              <label class="grow">For <select name="virtual_airline"></select></label>
+              <label>Date <input name="date" type="date" required></label>
+              <label>From <input name="origin" required maxlength="4" size="6" autocomplete="off" autocapitalize="characters" placeholder="VIDP"></label>
+              <label>To <input name="destination" required maxlength="4" size="6" autocomplete="off" autocapitalize="characters" placeholder="VABB"></label>
+              <label>Callsign <input name="callsign" maxlength="10" size="9" pattern="[A-Za-z0-9]*" autocomplete="off" autocapitalize="characters" placeholder="IGO2045"></label>
+              <label>Aircraft <input name="aircraft" maxlength="60" autocomplete="off" placeholder="A20N"></label>
+              <button>Add flight</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+
     <div class="view view-page" id="view-briefing" hidden>
       <h1 class="sr">Briefing</h1>
       <div id="plan-head"></div>
@@ -255,7 +313,7 @@
     </div>
 
     <div class="view view-map" id="view-map" hidden>
-      <div id="map"></div>
+      <div id="map" class="map"></div>
       <div class="map-panel">
         <form id="destination-form" role="search">
           <label for="destination-input" class="sr">Destination airport</label>
@@ -265,16 +323,22 @@
         </form>
         <p class="map-trip"><b data-trip="route">–</b> <span data-trip="distance"></span> <span data-trip="ete"></span></p>
       </div>
+      <button type="button" id="routes" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-routes"/></svg><span>My routes</span></button>
       <button type="button" id="follow" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg><span>Following</span></button>
     </div>
 
     <div class="view view-page" id="view-logbook" hidden>
       <h1>Logbook</h1>
+      <div class="segmented" id="operations" role="group" aria-label="Show flights for" hidden></div>
       <dl class="totals" id="totals"></dl>
       <div class="columns">
         <section class="panel wide">
           <h2>Touchdown rate by landing, ft/min</h2>
           <div id="landing-chart"></div>
+        </section>
+        <section class="panel wide" id="records-section" hidden>
+          <h2>Records</h2>
+          <dl class="figures" id="records"></dl>
         </section>
         <section class="panel wide" id="airlines-section" hidden>
           <h2>Airlines</h2>
@@ -283,12 +347,60 @@
         <section class="panel">
           <h2>Flights</h2>
           <ul class="rows" id="flights"></ul>
-          <p id="copy-message" role="status"></p>
           <p><a href="/api/logbook.csv" download>Download as CSV</a></p>
         </section>
         <section class="panel">
           <h2>Landings</h2>
           <ul class="rows" id="landings"></ul>
+        </section>
+      </div>
+    </div>
+
+    <div class="view view-page" id="view-replay" hidden>
+      <div class="page-head">
+        <button type="button" class="round" data-open="logbook" aria-label="Back to the logbook" title="Back to the logbook"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <div><h1 id="flight-title"></h1><p class="note" id="flight-note"></p></div>
+      </div>
+      <p id="flight-message" class="toast" role="status"></p>
+      <section id="replay" class="replay" aria-label="Replay" hidden>
+        <div id="replay-map" class="map"></div>
+        <div id="replay-display"></div>
+        <div class="player">
+          <button type="button" class="round primary" id="play" aria-label="Play"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <div class="profile">
+            <svg id="profile" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <span class="note" id="profile-top"></span>
+            <input type="range" id="scrub" min="0" step="0.1" value="0" aria-label="Position in the flight">
+          </div>
+          <p class="num"><b id="replay-time"></b><span id="replay-total"></span></p>
+          <div class="segmented" id="replay-rates" role="group" aria-label="Speed">
+            <button type="button" data-rate="1">1×</button>
+            <button type="button" data-rate="10">10×</button>
+            <button type="button" data-rate="60">60×</button>
+          </div>
+          <div class="jumps" id="jumps" role="group" aria-label="Go to"></div>
+        </div>
+      </section>
+      <div class="columns flow">
+        <section class="panel">
+          <h2>Flight</h2>
+          <dl class="figures" id="flight-facts"></dl>
+        </section>
+        <section class="panel" id="approach" hidden>
+          <h2>Final approach</h2>
+          <p class="verdict"><b id="approach-verdict"></b></p>
+          <ul class="rows" id="approach-checks"></ul>
+          <p class="note">Common airline limits from 1,000 or 500 ft down to 50 ft. Fighters and small aircraft often fly steeper or faster.</p>
+        </section>
+        <section class="panel">
+          <h2>Share and sort</h2>
+          <div class="fields">
+            <label class="grow">Flown for <select id="flown-for"></select></label>
+            <button type="button" id="copy-report">Copy report</button>
+            <a class="button" id="kml" download>Google Earth (KML)</a>
+            <a class="button" id="gpx" download>GPX track</a>
+          </div>
+          <p class="note" id="no-recording" hidden>This flight was logged without a recording, so there is no replay or export.</p>
         </section>
       </div>
     </div>
@@ -314,6 +426,16 @@
           <h2>SimBrief</h2>
           <label class="check">Import new plans while parked <input type="checkbox" id="simbrief-auto"></label>
           <p class="note">Enter your username on the Briefing page.</p>
+        </section>
+        <section class="panel">
+          <h2>Virtual airlines</h2>
+          <ul class="rows" id="airline-list"></ul>
+          <form id="airline-form" class="fields">
+            <label>Airline code <input name="code" required minlength="3" maxlength="3" size="5" pattern="[A-Za-z]{3}" autocomplete="off" autocapitalize="characters" placeholder="IGO"></label>
+            <label class="grow">Name <input name="name" required maxlength="40" autocomplete="off" placeholder="IndiGo Virtual"></label>
+            <button>Add</button>
+          </form>
+          <p class="note">Flights with this airline code in the plan count for the virtual airline, unless the roster or the logbook says otherwise.</p>
         </section>
         <section class="panel">
           <h2>Takeoff speeds</h2>
@@ -345,11 +467,11 @@
 
   <nav aria-label="Views">
     <button type="button" data-open="flight" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-flight"/></svg><span>Flight</span></button>
+    <button type="button" data-open="roster"><svg class="icon" aria-hidden="true"><use href="#i-roster"/></svg><span>Roster</span></button>
     <button type="button" data-open="briefing"><svg class="icon" aria-hidden="true"><use href="#i-briefing"/></svg><span>Briefing</span></button>
     <button type="button" data-open="checklist"><svg class="icon" aria-hidden="true"><use href="#i-checklist"/></svg><span>Checklist</span></button>
     <button type="button" data-open="map"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg><span>Map</span></button>
     <button type="button" data-open="logbook"><svg class="icon" aria-hidden="true"><use href="#i-logbook"/></svg><span>Logbook</span></button>
-    <button type="button" data-open="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
   </nav>
 
   <aside class="landing-card" id="landing-card" role="dialog" aria-label="Landing result" hidden>

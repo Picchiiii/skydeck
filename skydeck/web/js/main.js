@@ -8,6 +8,8 @@ import { showAlert, showLanding, updateCopilot } from "./copilot.js";
 import { render } from "./dashboard.js";
 import { openLogbook } from "./logbook.js";
 import { openMap, reloadTrail, updatePosition, updateRoute } from "./map.js";
+import { closeReplay, openReplay } from "./replay.js";
+import { openRoster, updateRoster } from "./roster.js";
 import { openSettings, updateAircraft } from "./settings.js";
 
 const NOTICES = {
@@ -21,6 +23,12 @@ const NOTICES = {
 const LINKS = { offline: "Not connected", waiting: "Waiting for MSFS", loading: "MSFS connected", menu: "MSFS connected", paused: "Paused", live: "Live" };
 
 let mock = false;
+let live = {}; // newest telemetry, also while a replay uses the flight display
+
+function show(telemetry) {
+  live = telemetry;
+  if (document.body.dataset.view !== "replay") render(live);
+}
 
 function showState(state) {
   const [title, text] = NOTICES[state];
@@ -30,7 +38,7 @@ function showState(state) {
   document.getElementById("notice-text").textContent = text;
   document.getElementById("link").textContent = LINKS[state] + (mock && state !== "offline" ? " (mock flight)" : "");
   if (state === "offline" || state === "waiting") {
-    render({});
+    show({});
     updateCopilot({});
   }
 }
@@ -43,7 +51,7 @@ const handlers = {
   },
   status: (data) => showState(data.status),
   telemetry(data) {
-    render(data);
+    show(data);
     updatePosition(data);
     updateAircraft(data);
     updateControls(data);
@@ -52,6 +60,7 @@ const handlers = {
     updateCopilot(data);
     updateRoute(data);
     updateBriefing(data);
+    updateRoster(data);
   },
   checklist: updateChecklist,
   alert: showAlert,
@@ -61,9 +70,9 @@ const handlers = {
   },
 };
 
-const OPENED = { flight() {}, controls: openControls, briefing: openBriefing, checklist: openChecklist, map: openMap, logbook: openLogbook, settings: openSettings };
-// Controls are reached from the Flight view, so that tab stays marked.
-const PARENT = { controls: "flight" };
+const OPENED = { flight() {}, controls: openControls, briefing: openBriefing, checklist: openChecklist, map: openMap, logbook: openLogbook, replay: openReplay, roster: openRoster, settings: openSettings };
+// These are reached from another view, so its tab stays marked.
+const PARENT = { controls: "flight", replay: "logbook" };
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const tabs = [...document.querySelectorAll("[data-open]")];
 
@@ -75,16 +84,23 @@ function openView(name) {
 }
 
 function switchView(name) {
+  const before = document.body.dataset.view;
   document.body.dataset.view = name;
   for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== `view-${name}`;
   for (const tab of tabs) {
     if (tab.dataset.open === (PARENT[name] ?? name)) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
   }
+  if (before === "replay") {
+    closeReplay();
+    render(live);
+  }
   OPENED[name]();
 }
 
 for (const tab of tabs) tab.addEventListener("click", () => openView(tab.dataset.open));
+
+document.addEventListener("open-view", (event) => openView(event.detail));
 
 new Connection(
   // Unknown types are ignored so an older open page survives an update.

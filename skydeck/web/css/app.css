@@ -93,7 +93,7 @@ input[type="checkbox"] { appearance: none; flex: none; cursor: pointer; transiti
 input[type="checkbox"]::before { content: ""; display: block; transition: transform 180ms, opacity 150ms; }
 
 /* A switch, as a checkbox and as a button that reports the aircraft's state. */
-.check input, #alert-toggles input, .switch::after { width: 3.2rem; height: 1.9rem; min-height: 0; padding: .2rem; border: 0; border-radius: 1rem; background: var(--line); }
+.check input, #alert-toggles input, .switch::after { flex: none; width: 3.2rem; height: 1.9rem; min-height: 0; padding: .2rem; border: 0; border-radius: 1rem; background: var(--line); }
 .check input::before, #alert-toggles input::before { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ink); }
 .check input:checked, #alert-toggles input:checked { background: var(--engaged); }
 .check input:checked::before, #alert-toggles input:checked::before { transform: translateX(1.3rem); background: var(--base); }
@@ -126,6 +126,8 @@ header { padding: max(.6rem, env(safe-area-inset-top)) var(--side-end) .6rem var
 .copilot[data-level="caution"] { background: var(--caution); color: #2b1b00; }
 .copilot[data-level="warning"] { background: var(--warning); color: #330300; }
 #voice { flex: none; min-height: 2.75rem; padding: 0 .9rem; font-size: .88rem; color: var(--ink); }
+.copilot .round { color: var(--ink); }
+.copilot [aria-current] { background: var(--ink); color: var(--base); }
 #voice[aria-pressed="true"] { color: var(--engaged); }
 
 nav { display: grid; grid-template-columns: repeat(6, 1fr); padding: .35rem var(--side-end) max(.35rem, env(safe-area-inset-bottom)) var(--side); }
@@ -311,7 +313,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2
 .grow { flex: 1 1 14rem; }
 .toast { position: sticky; top: 0; z-index: 3; }
 .toast:not(:empty) { padding: .9rem 1.2rem; border-radius: 18px; background: var(--ink); color: var(--base); font-weight: 600; }
-.toast:empty, #briefing-message:empty, #copy-message:empty, #checklist-message:empty { display: none; }
+.toast:empty, #briefing-message:empty, #checklist-message:empty { display: none; }
 
 .panel dl:not(.figures) div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .55rem 0; }
 .panel dl:not(.figures) div + div { border-top: 1px solid var(--line); }
@@ -360,10 +362,10 @@ details { margin-top: .3rem; }
 #checklist-items { display: grid; gap: .45rem; padding: 0; list-style: none; }
 #checklist-items label { display: flex; align-items: center; gap: 1rem; min-height: 3.7rem; padding: .6rem 1.1rem; border-radius: 18px; background: var(--panel); cursor: pointer; transition: background-color 180ms; }
 #checklist-items .next label { background: var(--raised); box-shadow: inset 0 0 0 2px var(--ink); }
-#checklist-items input { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; min-height: 0; padding: 0; border: 2px solid var(--dim); border-radius: 50%; background: none; }
-#checklist-items input::before { width: .5rem; height: .85rem; margin-top: -.15rem; border: solid var(--base); border-width: 0 3px 3px 0; transform: rotate(45deg) scale(.3); opacity: 0; }
-#checklist-items input:checked { border-color: var(--engaged); background: var(--engaged); }
-#checklist-items input:checked::before { transform: rotate(45deg); opacity: 1; }
+#checklist-items input, .duties input { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; min-height: 0; padding: 0; border: 2px solid var(--dim); border-radius: 50%; background: none; }
+#checklist-items input::before, .duties input::before { width: .5rem; height: .85rem; margin-top: -.15rem; border: solid var(--base); border-width: 0 3px 3px 0; transform: rotate(45deg) scale(.3); opacity: 0; }
+#checklist-items input:checked, .duties input:checked { border-color: var(--engaged); background: var(--engaged); }
+#checklist-items input:checked::before, .duties input:checked::before { transform: rotate(45deg); opacity: 1; }
 #checklist-items label > span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
 #checklist-items small { flex-basis: 100%; color: var(--dim); }
 #checklist-items :checked + span { color: var(--dim); }
@@ -378,6 +380,9 @@ details { margin-top: .3rem; }
 .segmented button { min-height: 3.4rem; padding: 0 .3rem; background: none; color: var(--dim); }
 .segmented button[aria-pressed="true"] { background: var(--engaged); color: #04250f; }
 button[data-waiting], .segmented button[data-waiting] { background: var(--caution); color: #2b1b00; }
+/* Choosing what to see is not an aircraft state, so it is not green. */
+#operations button[aria-pressed="true"], #replay-rates button[aria-pressed="true"] { background: var(--ink); color: var(--base); }
+#operations { background: var(--panel); }
 .stepper { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .75rem; margin-top: .75rem; text-align: center; }
 .stepper button { min-height: 3.6rem; padding: 0 .4rem; }
 .stepper b { display: block; font-size: 1.3rem; }
@@ -395,16 +400,17 @@ button[data-waiting], .segmented button[data-waiting] { background: var(--cautio
 /* --- Map ------------------------------------------------------------------ */
 
 .view-map { position: relative; }
-#map { height: 100%; background: var(--base); font: inherit; }
+#map { height: 100%; }
+.map { background: var(--base); font: inherit; }
 /* OpenStreetMap has no dark style, so its light tiles are inverted. */
 .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.8) contrast(.88) saturate(.75); }
-#map .leaflet-control-attribution { padding: .1rem .5rem; border-radius: 10px 0 0; background: var(--glass); color: var(--dim); }
-#map .leaflet-bar { border: 0; border-radius: 16px; overflow: hidden; }
-#map .leaflet-bar a { width: 2.75rem; height: 2.75rem; border: 0; background: var(--panel); color: var(--ink); line-height: 2.75rem; }
-#map .leaflet-tooltip { border: 0; border-radius: 10px; background: var(--panel); color: var(--ink); font-weight: 650; box-shadow: none; }
-#map .leaflet-tooltip::before { display: none; }
-#map .waypoint { padding: 0 .4rem; background: var(--glass); font-size: .75rem; }
-#map.far .waypoint { display: none; }
+.map .leaflet-control-attribution { padding: .1rem .5rem; border-radius: 10px 0 0; background: var(--glass); color: var(--dim); }
+.map .leaflet-bar { border: 0; border-radius: 16px; overflow: hidden; }
+.map .leaflet-bar a { width: 2.75rem; height: 2.75rem; border: 0; background: var(--panel); color: var(--ink); line-height: 2.75rem; }
+.map .leaflet-tooltip { border: 0; border-radius: 10px; background: var(--panel); color: var(--ink); font-weight: 650; box-shadow: none; }
+.map .leaflet-tooltip::before { display: none; }
+.map .waypoint { padding: 0 .4rem; background: var(--glass); font-size: .75rem; }
+.map.far .waypoint { display: none; }
 .plane { transition: transform 200ms linear; }
 .plane svg { display: block; width: 100%; height: 100%; }
 .map-panel { position: absolute; z-index: 1000; top: .75rem; left: var(--side); width: min(22rem, calc(100% - 5.5rem)); }
@@ -415,9 +421,11 @@ button[data-waiting], .segmented button[data-waiting] { background: var(--cautio
 .map-panel li b { margin-right: .5rem; }
 .map-panel li.empty { padding: .9rem 1.2rem; }
 .map-trip { display: inline-flex; gap: .8rem; margin-top: .5rem; padding: .45rem 1.1rem; border-radius: 1.2rem; background: var(--glass); backdrop-filter: blur(10px); font-size: .95rem; }
-#map .leaflet-top.leaflet-left { left: auto; right: 0; }
-#follow { position: absolute; z-index: 1000; right: var(--side-end); bottom: 2.2rem; display: flex; align-items: center; gap: .6rem; min-height: 3.2rem; border-radius: 1.6rem; background: var(--panel); }
-#follow[aria-pressed="true"] { color: var(--engaged); }
+.map .leaflet-top.leaflet-left { left: auto; right: 0; }
+#follow, #routes { position: absolute; z-index: 1000; bottom: 2.2rem; display: flex; align-items: center; gap: .6rem; min-height: 3.2rem; border-radius: 1.6rem; background: var(--panel); }
+#follow { right: var(--side-end); }
+#routes { left: var(--side); }
+#routes[aria-pressed="true"], #follow[aria-pressed="true"] { color: var(--engaged); }
 
 /* --- Logbook -------------------------------------------------------------- */
 
@@ -427,13 +435,16 @@ button[data-waiting], .segmented button[data-waiting] { background: var(--cautio
 .totals dd { font-size: 1.7rem; font-weight: 700; font-stretch: 95%; line-height: 1.15; }
 .totals div:last-child { grid-column: span 2; }
 .totals div:last-child dd { font-size: 1.2rem; line-height: 1.5; }
-.rows { padding: 0; list-style: none; }
-.rows li { display: flex; align-items: center; gap: .8rem; padding: .75rem 0; }
-.rows li + li { border-top: 1px solid var(--line); }
-.rows p { flex: 1 1 0; min-width: 0; }
-.rows b, .rows span { display: block; }
-.rows span { color: var(--dim); font-size: .86rem; }
-.rows .num { flex: 0 1 auto; text-align: right; }
+.rows, .duties { padding: 0; list-style: none; }
+.rows li, .rows button:not(.round) { display: flex; align-items: center; gap: .8rem; width: 100%; padding: .75rem 0; }
+.rows li + li, .duties li + li { border-top: 1px solid var(--line); }
+.rows li:has(> button:not(.round)) { padding: 0; }
+.rows button:not(.round) { border-radius: 0; background: none; font-weight: inherit; text-align: left; }
+.rows button .icon { width: 1.1rem; height: 1.1rem; color: var(--dim); }
+.rows .main { flex: 1 1 0; min-width: 0; }
+.rows b, .rows small { display: block; }
+small { color: var(--dim); font-size: .86rem; font-weight: 400; }
+.num { text-align: right; }
 .rows + p { margin-top: .75rem; }
 
 #landing-chart { position: relative; }
@@ -446,8 +457,60 @@ button[data-waiting], .segmented button[data-waiting] { background: var(--cautio
 #landing-chart text { fill: var(--dim); font-size: 12px; }
 .tip { position: absolute; top: 0; z-index: 1; padding: .4rem .8rem; border-radius: 12px; background: var(--ink); color: var(--base); font-size: .85rem; font-weight: 600; pointer-events: none; white-space: nowrap; translate: -50% 0; }
 
+/* --- Roster --------------------------------------------------------------- */
+
+.stack { display: grid; gap: var(--gap); }
+.next-duty .legs > b { font-size: clamp(2.1rem, 9vw, 3.4rem); font-weight: 800; }
+.next-duty .fields { margin-top: 1.1rem; }
+.next-duty > .note { margin-top: .8rem; }
+.next-duty .flight-no { margin-bottom: .2rem; }
+.button, .next-duty a { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.15rem; border-radius: 14px; background: var(--raised); color: var(--ink); font-weight: 600; text-decoration: none; }
+.next-duty a { background: var(--ink); color: var(--base); }
+.duties li { display: flex; align-items: center; gap: .9rem; padding: .7rem 0; }
+.duties .day { padding: 1rem 0 .2rem; border: 0; color: var(--dim); font-size: .92rem; }
+.duties .day:first-child { padding-top: 0; }
+.duties .day + li { border: 0; }
+.duties label { flex: 1; min-width: 0; display: flex; align-items: center; gap: .9rem; cursor: pointer; }
+.duties label > span { min-width: 0; }
+.duties b, .duties small { display: block; }
+.duties .round { background: none; color: var(--dim); }
+#maker input[type="number"] { width: 6.5rem; }
+#maker .check { display: flex; flex-basis: 100%; min-height: 2.75rem; color: var(--ink); font-size: 1rem; }
+#roster-message { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+#roster-message button { min-height: 2.5rem; background: var(--base); color: var(--ink); }
+.operation { margin-bottom: .5rem; color: var(--dim); font-size: .92rem; }
+.operation:empty { display: none; }
+
+/* --- Replay --------------------------------------------------------------- */
+
+.page-head { display: flex; align-items: center; gap: 1rem; }
+.replay { display: grid; gap: var(--gap); }
+#replay-map { height: 9.5rem; border-radius: 22px; }
+#replay-display { height: 16rem; }
+#replay-display .pfd { height: 100%; margin: 0; border-radius: 22px; }
+#replay-display .notice { display: none; }
+.player { position: sticky; bottom: 0; z-index: 1001; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem .9rem; padding: .9rem; border-radius: 22px; background: var(--raised); }
+.player .segmented { grid-column: 1 / -1; }
+.player .segmented button { min-height: 2.6rem; }
+.player .num b, .player .num span { display: block; }
+.player .num span { color: var(--dim); font-size: .85rem; }
+.jumps { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: .4rem; }
+.jumps button { min-height: 2.6rem; padding: 0 .3rem; background: var(--panel); font-size: .88rem; }
+.profile { position: relative; height: 4rem; }
+.profile svg { display: block; width: 100%; height: 100%; }
+.profile path { fill: #3f94d1; }
+#profile-top { position: absolute; top: 0; left: .1rem; font-size: .78rem; pointer-events: none; }
+#scrub { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: none; appearance: none; cursor: pointer; touch-action: pan-y; }
+/* A thumb this narrow stays exactly on the profile's time scale. */
+#scrub::-webkit-slider-thumb { appearance: none; width: 3px; height: 4rem; border-radius: 2px; background: var(--caution); }
+#scrub::-moz-range-thumb { width: 3px; height: 4rem; border: 0; border-radius: 2px; background: var(--caution); }
+#approach .verdict b { font-size: 1.5rem; }
+
 /* --- Settings ------------------------------------------------------------- */
 
+#airline-list { margin-bottom: .8rem; }
+#airline-list li { padding: .4rem 0; }
+#airline-form + .note { margin-top: .8rem; }
 #speeds input, #limits input { width: 7.5rem; }
 #alert-toggles { margin: .5rem 0 1rem; }
 #alert-toggles label, .check { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.2rem; }
@@ -483,6 +546,11 @@ button[data-waiting], .segmented button[data-waiting] { background: var(--cautio
 /* --- Landscape and larger screens: navigation moves to the side ------------ */
 
 @media (min-width: 40rem) and (orientation: landscape) {
+  .replay { grid-template-columns: 1fr 1fr; }
+  .player { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .player .segmented { grid-column: auto; }
+  .player .segmented button { padding: 0 .9rem; }
+  #replay-map { height: 100%; }
   body { grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); }
   header { grid-area: 1 / 2; padding-left: .25rem; }
   main { grid-area: 2 / 2; }
@@ -496,6 +564,9 @@ button[data-waiting], .segmented button[data-waiting] { background: var(--cautio
   .view-map { overflow: hidden; border-radius: 22px 0 0; }
   .landing-card { bottom: 1rem; }
 }
+@media (max-height: 44rem) {
+  .player { position: static; }
+}
 @media (orientation: landscape) and (max-height: 30rem) {
   header { padding-block: .4rem; }
   .copilot { min-height: 2.9rem; padding-block: .2rem; border-radius: 16px; }
@@ -504,6 +575,7 @@ button[data-waiting], .segmented button[data-waiting] { background: var(--cautio
   nav button { min-height: 0; flex: 1; font-size: .7rem; gap: 0; }
   nav .icon { width: 1.3rem; height: 1.3rem; padding-block: .1rem; }
   .bank { display: none; }
+  #replay-display { height: 12rem; }
   .shortcuts { gap: .5rem; }
   .shortcuts button { gap: .5rem; padding: 0 .7rem; font-size: .9rem; font-stretch: 85%; }
   .systems .figures { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
@@ -514,6 +586,7 @@ button[data-waiting], .segmented button[data-waiting] { background: var(--cautio
   .landing-card { max-height: calc(100dvh - 2rem); }
 }
 @media (min-width: 64rem) and (min-height: 40rem) {
+  #replay-display { height: 27rem; }
   :root { --gap: 1rem; }
   header { padding: 1rem 1rem 1rem .5rem; }
   .copilot { min-height: 4rem; padding-left: 1.4rem; }
