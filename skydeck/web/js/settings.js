@@ -6,6 +6,7 @@ import { testVoice } from "./speech.js";
 const speeds = document.getElementById("speeds");
 const limits = document.getElementById("limits");
 const message = document.getElementById("settings-message");
+const auto = document.getElementById("simbrief-auto");
 let aircraft = null;
 let messageTimer;
 
@@ -46,6 +47,7 @@ export async function openSettings() {
     document.getElementById("speeds-aircraft").textContent = aircraft
       ? `For ${aircraft}. The co-pilot calls them on the takeoff roll.`
       : "Load an aircraft in MSFS to set its speeds.";
+    auto.checked = settings.simbrief_auto;
     limits.reserve_kg.value = settings.reserve_kg ?? "";
     limits.bank_limit_deg.value = settings.bank_limit_deg;
     document.getElementById("alert-toggles").replaceChildren(...settings.alerts.map(toggle));
@@ -78,6 +80,10 @@ function drawConnection({ urls, qr_svg: code }) {
   target.append(el("div", {}, text, ...others));
 }
 
+auto.addEventListener("change", async () => {
+  const saved = await save({ simbrief_auto: auto.checked }, `Automatic import: ${auto.checked ? "on" : "off"}`);
+  if (!saved) auto.checked = !auto.checked;
+});
 speeds.addEventListener("submit", (event) => {
   event.preventDefault();
   save({ v_speeds: { [aircraft]: { v1: valueOf(speeds.v1), vr: valueOf(speeds.vr) } } }, "Speeds saved");

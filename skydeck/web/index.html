@@ -92,6 +92,7 @@
           <dl>
             <div><dt>Route</dt><dd data-trip="route">–</dd></div>
             <div><dt>Distance</dt><dd data-trip="distance">–</dd></div>
+            <div><dt>Next waypoint</dt><dd data-trip="next">–</dd></div>
             <div><dt>Time to go</dt><dd data-trip="ete">–</dd></div>
             <div><dt>Descent in</dt><dd data-trip="tod">–</dd></div>
             <div><dt>Descent path</dt><dd data-trip="path">–</dd></div>
@@ -127,6 +128,31 @@
       </div>
     </div>
 
+    <div class="view view-page" id="view-briefing" hidden>
+      <h1>Briefing</h1>
+      <div id="plan-head"></div>
+      <form id="simbrief-form" class="fields">
+        <label>SimBrief username or pilot ID
+          <input name="user" required maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+        <button>Import latest plan</button>
+        <button type="button" id="remove-plan" hidden>Remove plan</button>
+      </form>
+      <p id="briefing-message" role="status"></p>
+      <details class="manual">
+        <summary>Enter a plan by hand</summary>
+        <form id="manual-form" class="fields">
+          <label>From <input name="origin" required maxlength="4" size="6" autocomplete="off" autocapitalize="characters" placeholder="VIDP"></label>
+          <label>To <input name="destination" required maxlength="4" size="6" autocomplete="off" autocapitalize="characters" placeholder="VABB"></label>
+          <label>Cruise altitude, ft <input name="cruise" type="number" inputmode="numeric" min="0" max="60000" step="100"></label>
+          <label>Aircraft <input name="aircraft" maxlength="60" autocomplete="off"></label>
+          <button>Save plan</button>
+        </form>
+      </details>
+      <div id="plan-facts"></div>
+      <div id="weather"></div>
+      <p class="note">Weather from aviationweather.gov. For flight simulation only.</p>
+    </div>
+
     <div class="view view-map" id="view-map" hidden>
       <div id="map"></div>
       <div class="map-panel">
@@ -148,6 +174,10 @@
         <h2>Touchdown rate by landing, ft/min</h2>
         <div id="landing-chart"></div>
       </section>
+      <section id="airlines-section" hidden>
+        <h2>Airlines</h2>
+        <div class="table" id="airlines"></div>
+      </section>
       <section>
         <h2>Landings</h2>
         <div class="table" id="landings"></div>
@@ -155,6 +185,7 @@
       <section>
         <h2>Flights</h2>
         <div class="table" id="flights"></div>
+        <p id="copy-message" role="status"></p>
         <p><a href="/api/logbook.csv" download>Download as CSV</a></p>
       </section>
     </div>
@@ -164,6 +195,11 @@
       <section>
         <h2>Connect another device</h2>
         <div id="connect"></div>
+      </section>
+      <section>
+        <h2>SimBrief</h2>
+        <label class="check">Import new plans while parked <input type="checkbox" id="simbrief-auto"></label>
+        <p class="note">Enter your username on the Briefing page.</p>
       </section>
       <section>
         <h2>Takeoff speeds</h2>
@@ -194,6 +230,7 @@
 
   <nav aria-label="Views">
     <button type="button" data-open="flight" aria-current="page">Flight</button>
+    <button type="button" data-open="briefing">Briefing</button>
     <button type="button" data-open="map">Map</button>
     <button type="button" data-open="logbook">Logbook</button>
     <button type="button" data-open="settings">Settings</button>

@@ -1,5 +1,6 @@
 /** Entry point: connects the WebSocket and the tabs to the views. */
 
+import { openBriefing, updateBriefing } from "./briefing.js";
 import { Connection } from "./connection.js";
 import { showAlert, showLanding, updateCopilot } from "./copilot.js";
 import { render } from "./dashboard.js";
@@ -46,6 +47,7 @@ const handlers = {
   copilot(data) {
     updateCopilot(data);
     updateRoute(data);
+    updateBriefing(data);
   },
   alert: showAlert,
   landing(data) {
@@ -54,7 +56,7 @@ const handlers = {
   },
 };
 
-const OPENED = { flight() {}, map: openMap, logbook: openLogbook, settings: openSettings };
+const OPENED = { flight() {}, briefing: openBriefing, map: openMap, logbook: openLogbook, settings: openSettings };
 const tabs = [...document.querySelectorAll("[data-open]")];
 
 function openView(name) {

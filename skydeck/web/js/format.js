@@ -88,6 +88,7 @@ function descentPath(c) {
 export const TRIP = {
   route: (c) => (c.departure || c.destination ? `${c.departure ?? "…"} to ${c.destination?.icao ?? "…"}` : EMPTY),
   distance: (c) => orEmpty(c.distance_nm, (v) => `${v < 10 ? v.toFixed(1) : integer(v)} NM`),
+  next: (c) => (c.next_fix ? `${c.next_fix}, ${c.next_fix_nm < 10 ? c.next_fix_nm.toFixed(1) : integer(c.next_fix_nm)} NM` : EMPTY),
   ete: (c) => orEmpty(c.ete_min, duration),
   tod: (c) => orEmpty(c.tod_min, (v) => (v >= 0.5 ? duration(v) : "Now")),
   path: descentPath,

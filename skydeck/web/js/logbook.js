@@ -18,7 +18,7 @@ function svg(tag, attributes, text) {
 
 function table(target, columns, rows, empty) {
   if (!rows.length) return target.replaceChildren(el("p", { class: "empty", text: empty }));
-  const cell = (tag, column, text) => el(tag, { text, ...(column.num ? { class: "num" } : {}) });
+  const cell = (tag, column, value) => el(tag, column.num ? { class: "num" } : {}, value ?? "");
   target.replaceChildren(
     el("table", {},
       el("thead", {}, el("tr", {}, ...columns.map((c) => cell("th", c, c.name)))),
@@ -69,6 +69,52 @@ function drawChart(landings) {
   chart.replaceChildren(plot, tip);
 }
 
+/** Copy text. The clipboard API needs HTTPS, so the older way for the local network comes first. */
+async function copy(text) {
+  const area = el("textarea", { class: "sr", readonly: "" });
+  area.value = text;
+  document.body.append(area);
+  area.select();
+  const copied = document.execCommand("copy");
+  area.remove();
+  if (copied) return true;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** A flight as text, for the report form of a virtual airline. */
+function report(flight, landing) {
+  const start = new Date(flight.started_at);
+  const rows = [
+    ["Flight", flight.callsign],
+    ["Date", start.toISOString().slice(0, 10)],
+    ["Off blocks", `${start.toISOString().slice(11, 16)} UTC`],
+    ["From", flight.departure],
+    ["To", flight.arrival],
+    ["Aircraft", flight.aircraft],
+    ["Block time", duration(flight.block_s / 60)],
+    ["Air time", duration(flight.air_s / 60)],
+    ["Distance", `${number(flight.distance_nm)} NM`],
+    ["Fuel used", `${number(flight.fuel_used_kg)} kg`],
+    ["Landing rate", landing && `-${landing.fpm} ft/min`],
+  ];
+  return rows.filter(([, value]) => value).map(([name, value]) => `${name}: ${value}`).join("\n");
+}
+
+function copyButton(flight, landings) {
+  const button = el("button", { type: "button", text: "Copy report" });
+  button.addEventListener("click", async () => {
+    // The newest landing comes first, and it is the one that ended the flight.
+    const done = await copy(report(flight, landings.find((l) => l.flight_id === flight.id)));
+    document.getElementById("copy-message").textContent = done ? "Report copied" : "This browser does not allow copying.";
+  });
+  return button;
+}
+
 /** Load and draw the logbook. */
 export async function openLogbook() {
   let data;
@@ -78,7 +124,7 @@ export async function openLogbook() {
     chart.replaceChildren(el("p", { class: "empty", text: error.message }));
     return;
   }
-  const { totals, flights, landings } = data;
+  const { totals, airlines, flights, landings } = data;
   const summary = {
     Flights: number(totals.flights),
     "Air time": duration(totals.air_s / 60),
@@ -90,6 +136,13 @@ export async function openLogbook() {
     ...Object.entries(summary).map(([name, value]) => el("div", {}, el("dt", { text: name }), el("dd", { text: value }))),
   );
   drawChart(landings);
+  document.getElementById("airlines-section").hidden = !airlines.length;
+  table(document.getElementById("airlines"), [
+    { name: "Airline", value: (a) => a.name },
+    { name: "Flights", num: true, value: (a) => number(a.flights) },
+    { name: "Air time", num: true, value: (a) => duration(a.air_s / 60) },
+    { name: "NM", num: true, value: (a) => number(a.distance_nm) },
+  ], airlines, "");
   table(document.getElementById("landings"), [
     { name: "Date", value: (l) => day(l.at) },
     { name: "Airport", value: (l) => l.airport ?? "–" },
@@ -101,6 +154,7 @@ export async function openLogbook() {
   ], landings, "No landings yet.");
   table(document.getElementById("flights"), [
     { name: "Date", value: (f) => day(f.started_at) },
+    { name: "Flight", value: (f) => f.callsign ?? "–" },
     { name: "From", value: (f) => f.departure ?? "–" },
     { name: "To", value: (f) => f.arrival ?? "–" },
     { name: "Air time", num: true, value: (f) => duration(f.air_s / 60) },
@@ -108,5 +162,6 @@ export async function openLogbook() {
     { name: "NM", num: true, value: (f) => number(f.distance_nm) },
     { name: "Fuel, kg", num: true, value: (f) => number(f.fuel_used_kg) },
     { name: "Aircraft", value: (f) => f.aircraft ?? "–" },
+    { name: "Report", value: (f) => copyButton(f, landings) },
   ], flights, "Flights are logged automatically once you take off.");
 }
