@@ -12,12 +12,13 @@ Most settings are on the **Settings** page. Command line options and data files 
 | Bank angle | `35` | Limit for the bank alert in degrees, 10 to 90 |
 | Alerts | all on | Each alert can be switched off, for all devices |
 | Import new plans while parked | on | Checks SimBrief every 2 minutes while you are parked |
+| Virtual airlines | IndiGo Virtual, Air India Virtual | Airline codes and names. Flights with that code in the plan count for it |
 | Voice | off | Stored on each device |
 
 The SimBrief username or pilot ID is on the **Briefing** page. The username is the one shown in the SimBrief account
 settings; no password is needed.
 
-Settings, flight plan and logbook are in `%LOCALAPPDATA%\SkyDeck\skydeck.sqlite3`. To back them up, stop SkyDeck and copy that file.
+Settings, flight plan, roster, logbook and recordings are in `%LOCALAPPDATA%\SkyDeck\skydeck.sqlite3`. To back them up, stop SkyDeck and copy that file.
 Mock mode uses `skydeck-mock.sqlite3`.
 
 ## Command line options
@@ -96,6 +97,9 @@ SkyDeck contacts these services and no others:
 | [SimBrief](https://www.simbrief.com/) | On import, and while parked if automatic import is on | Your SimBrief username or pilot ID |
 | [aviationweather.gov](https://aviationweather.gov/) | On the Briefing page, and once before the descent | Airport codes |
 | [OpenStreetMap](https://www.openstreetmap.org/) | When a browser shows the map | The visible map area |
+
+The **Plan in SimBrief** button on the Roster page opens SimBrief in your browser, with the airports, airline, flight number and
+aircraft type in the address. SkyDeck itself does not contact it then.
 
 Without a SimBrief username, SkyDeck never contacts SimBrief.
 

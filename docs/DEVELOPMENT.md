@@ -43,6 +43,7 @@ Mock mode cannot prove that MSFS behaves as expected. With MSFS running, check t
 - [ ] Changing aircraft logs the right profile
 - [ ] Height callouts match the aircraft's own, and 10 ft is called just before touchdown
 - [ ] The landing rate is plausible for a default aircraft and for each add-on
+- [ ] A replay matches the flight, and its approach check is plausible
 - [ ] Parking, then loading another flight, gives two logbook entries
 
 ## Debugging

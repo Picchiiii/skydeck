@@ -1,6 +1,6 @@
 # User guide
 
-SkyDeck has six views: **Flight**, **Briefing**, **Checklist**, **Map**, **Logbook** and **Settings**. The co-pilot strip above them stays visible
+SkyDeck has six views: **Flight**, **Roster**, **Briefing**, **Checklist**, **Map** and **Logbook**. **Settings** are behind the button at the top right. The co-pilot strip above them stays visible
 in every view.
 
 ## Before each flight
@@ -86,14 +86,32 @@ airline. To use your airline's own, see [how to write checklists](CONFIGURATION.
 
 For the Fenix A320, flaps and parking brake are not ticked automatically, because their values are not confirmed.
 
+## Roster
+
+The **Roster** page lists the flights you want to fly, for a virtual airline or for yourself.
+
+- **Make a roster** creates connected flights that start and end at your base. For IndiGo and Air India it picks from their typical
+  destinations. It is not their real schedule. For others it picks large airports in range. **Undo** removes the new flights again.
+- **Add one flight** is for a flight you already know, for example one you booked in vAMSYS.
+- **Plan in SimBrief** opens SimBrief with the next flight filled in. After you generate the plan there, SkyDeck imports it while you are
+  parked. **Use as flight plan** sets a direct plan without SimBrief.
+
+A landing ticks off the flight with the same departure and destination, if it is planned within 7 days of today. You can also tick
+flights yourself. Flight times are rough airliner estimates.
+
 ## Virtual airlines
 
-The logbook takes the airline and flight number from the plan, for example IndiGo (IGO) or Air India (AIC), and adds up
-flights, hours and miles for each airline. The copy button beside a flight copies its times, fuel and landing rate as
-text, ready to paste into a manual report.
+SkyDeck shows for every flight who it counts for: IndiGo Virtual, Air India Virtual or personal. It decides in this order:
 
-SkyDeck does not send anything to your airline. Keep using the airline's own tracking software if it requires one; both
-can run at the same time.
+1. Your choice under **Flown for**, on the page of the flight in the logbook
+2. The roster entry that the flight ticked off
+3. The airline code in the flight plan, for example IGO or AIC
+
+The Flight view shows it above the route, and the buttons at the top of the logbook filter by it. Add other virtual airlines
+under **Settings**.
+
+SkyDeck does not know your bookings and does not send anything to your airline. Keep using its own tracking software, such as
+the one of vAMSYS; both can run at the same time.
 
 ## Co-pilot
 
@@ -205,9 +223,28 @@ Each bounce costs 8 points. Load above 1.5 g and bank above 5° cost points too.
 ## Logbook
 
 Flights are saved from the initial climb until you park with the parking brake set or the engine off. If MSFS crashes,
-the flight up to that point is kept. A pause does not count as flying time. The copy button beside a flight copies its report as text, and
-**Download as CSV** exports all flights.
-Simulated flights have a separate logbook.
+the flight up to that point is kept. A pause does not count as flying time. **Download as CSV** exports all flights.
+Simulated flights have a separate logbook. On the Map page, **My routes** draws every route you have flown.
+
+Tap a flight to open it:
+
+- **Replay** shows the flight on the map and the flight display. Drag along the altitude profile, or jump to takeoff, cruise, approach
+  or touchdown. The co-pilot keeps watching your live flight meanwhile.
+- **Final approach** checks the last 1,000 ft, see below.
+- **Copy report** copies times, fuel and landing rate as text.
+- **Google Earth (KML)** and **GPX track** download the flight.
+
+Flights from before version 0.7.0 have no recording. A long-haul flight takes about 0.2 MB.
+
+| Approach check | Limit |
+| --- | --- |
+| Gear and flaps | Gear down, flaps not up |
+| Sink rate | 1,000 ft/min |
+| Bank angle | 15° |
+| Speed | 20 kt above the speed at 50 ft |
+
+"Stable from 1,000 ft" means that every limit was kept from there down to 50 ft. These are common airline rules, simplified.
+Some airports need steeper or curved approaches, and fighters fly differently.
 
 ## Messages
 
@@ -228,4 +265,4 @@ Simulated flights have a separate logbook.
 | Fenix A320 | Flight data should work. Autopilot labels, flaps and parking brake can be wrong |
 | Other add-ons | Flight data should work. Autopilot and system states depend on the add-on |
 
-None of this has been confirmed in the simulator yet; 0.6.0 was tested in mock mode.
+None of this has been confirmed in the simulator yet; 0.7.0 was tested in mock mode.

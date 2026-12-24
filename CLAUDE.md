@@ -35,6 +35,8 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/sim/` | Data sources, SimVar loading, telemetry conversion |
 | `skydeck/flight/` | Phases, alerts, landings, descent and fuel maths, airports, plans, routes, weather; `tracker.py` ties them together |
 | `skydeck/flight/dispatcher.py` | Fetches SimBrief plans and weather, partly by itself |
+| `skydeck/flight/recording.py` | Samples of a flight; `approach.py` and `export.py` read them |
+| `skydeck/flight/roster.py` | Roster, roster maker, and who a flight counts for |
 | `skydeck/flight/checklists.py` | Checklist files, ticks and the choice of the open list |
 | `skydeck/online.py` | The only module that uses the internet |
 | `skydeck/storage.py` | SQLite logbook and settings, on its own thread |
@@ -43,6 +45,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/api/` | REST and WebSocket endpoints |
 | `skydeck/data/simvars.toml` | Every SimVar name |
 | `skydeck/data/events.toml` | Every event sent to the simulator |
+| `skydeck/data/networks.toml` | Destinations of airlines for the roster maker |
 | `skydeck/data/aircraft/` | One profile per aircraft |
 | `skydeck/data/checklists/` | One checklist file per aircraft type |
 | `skydeck/web/` | Frontend: plain HTML, CSS and ES modules, no build step |
@@ -88,6 +91,9 @@ must still pass: a false alarm is worse than a missing one.
 format is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md#checklists). Use `auto` only where the value is reliable: a false
 tick is worse than none.
 
+**A recorded value**: add the telemetry field and its decimals to `FIELDS` in `skydeck/flight/recording.py`. Older recordings
+lack it, so the replay must cope without.
+
 ## Gotchas
 
 - `PLANE PITCH DEGREES` is negative nose up and `PLANE BANK DEGREES` is negative to the right.
@@ -109,6 +115,8 @@ tick is worse than none.
 - Never edit an entry of `MIGRATIONS` in `storage.py`; add a new one.
 - `tests/conftest.py` blocks the internet. Pass a fake `fetch` to `Dispatcher` instead.
 - The clipboard API does not exist over plain HTTP; see `copy` in `logbook.js`.
+- The replay borrows the flight display from the Flight view (`replay.js`). Live telemetry is not drawn meanwhile.
+- An empty `Roster` is falsy; compare with `None`.
 - A device gets its own checklist changes twice, as the REST answer and over the WebSocket.
 - SimConnect accepts an event even if the aircraft ignores it. Only the telemetry shows whether it worked.
 - Add-on events for push buttons toggle, so send them only if the state is not yet the wanted one.

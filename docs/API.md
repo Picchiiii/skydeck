@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "0.6.0"}
+{"name": "SkyDeck", "version": "0.7.0"}
 ```
 
 ### GET /api/status
@@ -205,13 +205,14 @@ Returns the path of the current flight as latitude and longitude.
   "v_speeds": {"Airbus A320 Neo Asobo": {"v1": 135, "vr": 140}},
   "checklists": {"DA40-NG Asobo": "c172"},
   "simbrief_user": "",
-  "simbrief_auto": true
+  "simbrief_auto": true,
+  "virtual_airlines": {"IGO": "IndiGo Virtual", "AIC": "Air India Virtual"}
 }
 ```
 
 ### PATCH /api/settings
 
-Changes only what the request contains and returns all settings. Invalid values give status 422. Here `alerts` is an
+Changes only what the request contains and returns all settings. `virtual_airlines` is replaced as a whole. Invalid values give status 422. Here `alerts` is an
 object:
 
 ```json
@@ -227,14 +228,101 @@ Returns all flights, the last 200 landings, newest first, and totals per airline
 {
   "totals": {"flights": 1, "air_s": 1647.0, "distance_nm": 127.8, "airports": 2, "favourite_aircraft": "Airbus A320 Neo Asobo"},
   "airlines": [{"airline": "IGO", "name": "IndiGo", "flights": 1, "air_s": 1647.0, "distance_nm": 127.8}],
-  "flights": [{"id": "f27e…", "airline": "IGO", "callsign": "IGO2045", "departure": "LSZH", "arrival": "LSGG", "landing_fpm": 160, "landing_score": 81, "landing_label": "Smooth"}],
+  "flights": [{"id": "f27e…", "operation": "IGO", "operation_name": "IndiGo Virtual", "rostered": true, "recorded": true, "airline": "IGO", "callsign": "IGO2045", "departure": "LSZH", "arrival": "LSGG", "landing_fpm": 160, "landing_score": 81, "landing_label": "Smooth"}],
   "landings": [{"id": 1, "flight_id": "f27e…", "airport": "LSGG", "fpm": 160, "score": 81, "label": "Smooth"}]
 }
 ```
 
+`operation` says who the flight counts for: the code of a virtual airline, or `""` for a personal flight. `virtual_airline`
+holds the choice made in the logbook, or `null` if SkyDeck decided.
+
 ### GET /api/logbook.csv
 
 Downloads all flights as CSV.
+
+### GET /api/flights/{id}
+
+Returns one flight with a judgement of its last approach. `approach` is `null` without a recording or a landing. `ok_from_ft`
+and `stable_from_ft` are 1000, 500 or `null`.
+
+```json
+{
+  "id": "f27e…", "departure": "VIDP", "arrival": "VABB", "operation_name": "IndiGo Virtual", "recorded": true,
+  "approach": {
+    "stable_from_ft": 500,
+    "checks": [{"label": "Sink rate", "ok_from_ft": 500, "detail": "Up to 820 ft/min"}]
+  }
+}
+```
+
+### PATCH /api/flights/{id}
+
+Chooses who a flight counts for: a code from the settings, `""` for personal, or `null` to let SkyDeck decide. Returns
+the flight.
+
+```json
+{"operation": "AIC"}
+```
+
+### GET /api/flights/{id}/recording
+
+Returns the samples as one list per value. `t` is seconds in the simulator since the flight began, `height_ft` the height
+of the wheels above the ground. All other names are those of [telemetry](#telemetry).
+
+```json
+{"t": [0.1, 1.1], "height_ft": [0, 0], "lat": [28.5562, 28.5563], "lon": [77.1, 77.1001], "ias_kt": [8.0, 11.5]}
+```
+
+### GET /api/flights/{id}/kml and /api/flights/{id}/gpx
+
+Download the flight for Google Earth or as a GPX 1.1 track. Status 404 means that the flight has no recording.
+
+### GET /api/routes
+
+Returns the routes in the logbook with the positions of both airports.
+
+```json
+[{"departure": "VIDP", "arrival": "VABB", "flights": 3, "path": [[28.55563, 77.09519], [19.0887, 72.8679]]}]
+```
+
+### GET /api/roster
+
+Returns all roster entries by date. `minutes` is an estimate. `flight_id` links to the logbook once the flight is flown.
+
+```json
+{
+  "virtual_airlines": {"IGO": "IndiGo Virtual"},
+  "duties": [{
+    "id": "9b1c…", "date": "2026-12-26", "virtual_airline": "IGO", "virtual_airline_name": "IndiGo Virtual", "callsign": "IGO2045",
+    "origin": "VIDP", "origin_city": "New Delhi", "destination": "VABB", "destination_city": "Mumbai",
+    "aircraft": "A20N", "distance_nm": 614, "minutes": 110, "done": false, "flight_id": null
+  }]
+}
+```
+
+### POST /api/roster
+
+Adds one flight and returns it like above. `virtual_airline`, `callsign` and `aircraft` may be left out.
+
+```json
+{"date": "2026-12-26", "virtual_airline": "IGO", "callsign": "IGO2045", "origin": "VIDP", "destination": "VABB", "aircraft": "A20N"}
+```
+
+### POST /api/roster/make
+
+Makes up to 100 connected flights from and back to a base, adds them and returns them.
+
+```json
+{"virtual_airline": "IGO", "base": "VIDP", "start": "2026-12-26", "days": 5, "flights_per_day": 2, "max_minutes": 180, "international": false, "aircraft": "A20N"}
+```
+
+### PATCH /api/roster/{id}
+
+Marks a flight as flown or not with `{"done": true}`, and returns the whole roster.
+
+### POST /api/roster/remove
+
+Removes the entries in `{"ids": ["9b1c…"]}`, and returns the whole roster.
 
 ### GET /api/connect
 
@@ -254,7 +342,7 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "0.6.0", "mock": false}}
+{"type": "hello", "data": {"version": "0.7.0", "mock": false}}
 ```
 
 ### status
@@ -375,6 +463,7 @@ Sent every second during a flight. Values that are unknown or make no sense in t
     "destination": {"icao": "LSGG", "name": "Geneva International Airport", "city": "Geneva", "lat": 46.2381, "lon": 6.10895, "elevation_ft": 1411.0, "size": "L"},
     "plan_id": "100000001",
     "callsign": "SDK101",
+    "operation": {"code": "", "name": "Personal", "rostered": false},
     "next_fix": "SDK06",
     "next_fix_nm": 12.4,
     "air_min": 16,

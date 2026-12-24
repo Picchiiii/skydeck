@@ -37,6 +37,10 @@ flowchart LR
 - **`Dispatcher`** fetches SimBrief plans and weather. Requests run on a worker thread through `skydeck/online.py`, the
   only module that uses the internet.
 - **`ChecklistRunner`** keeps the ticks, so all devices show the same. It sends a message only when something changed.
+- **`Roster`** keeps the flights to fly in memory and saves every change. The tracker asks it who the current flight is for
+  and ticks off the matching entry after a landing.
+- **`Recording`** collects samples during a flight: every 0.5 s below 500 ft, every second below 3,000 ft and on the ground, and
+  every 5 s otherwise. It is saved every 5 minutes, after landing and at the end.
 - **`Controls`** checks commands and passes them to the source. **`Access`** decides who may send them.
 - **`Storage`** runs all SQLite work on one worker thread. Writes return at once.
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
@@ -187,12 +191,13 @@ within 1.5 seconds of each contact is kept. The result is final after 4 seconds 
 
 ## Database
 
-`PRAGMA user_version` holds the schema version, now 3. `MIGRATIONS` in `storage.py` upgrades older files; SkyDeck refuses to
+`PRAGMA user_version` holds the schema version, now 4. `MIGRATIONS` in `storage.py` upgrades older files; SkyDeck refuses to
 open a newer one.
 
 ```mermaid
 erDiagram
     flights ||--o{ landings : has
+    flights ||--o| recordings : has
     flights {
         text id PK
         text started_at "UTC"
@@ -207,6 +212,16 @@ erDiagram
         real fuel_used_kg
         real max_alt_ft
         int complete "parked after landing"
+        text virtual_airline "chosen in the logbook; empty is personal, since version 4"
+    }
+    recordings {
+        text flight_id PK "since version 4"
+        int samples
+        blob data "gzip of JSON, one list per value"
+    }
+    roster {
+        text id PK "since version 4"
+        text value "JSON"
     }
     landings {
         int id PK

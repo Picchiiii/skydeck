@@ -5,6 +5,26 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
+### Added
+
+- Every flight is recorded. Replay it on the map and the flight display at 1, 10 or 60 times the speed.
+- Export of recorded flights to Google Earth (KML) and GPX.
+- Approach check: gear, flaps, sink rate, bank and speed on the final approach, from 1,000 and 500 ft.
+- Roster page with a roster maker for connected flights from your base. Landings tick flights off by themselves.
+- Every flight shows whether it was for IndiGo Virtual, Air India Virtual or personal. The logbook can be filtered by it, and
+  the virtual airlines can be changed in Settings.
+- Buttons to open a roster flight in SimBrief or use it as the flight plan.
+- Records in the logbook, and a map of all routes flown.
+
+### Changed
+
+- Tap a flight in the logbook to open it. **Copy report** moved there.
+- Settings are behind the button at the top right.
+- The flight is saved every 5 minutes, so a crash of the PC loses little.
+- The database moves to version 4 by itself. Older versions of SkyDeck cannot open it afterwards.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added

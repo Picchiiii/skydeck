@@ -1,6 +1,6 @@
 # SkyDeck
 
-![version](https://img.shields.io/badge/version-0.6.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-0.7.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 A co-pilot and live dashboard for Microsoft Flight Simulator 2020. SkyDeck runs on your gaming PC and shows
 your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing devices need only a browser.
@@ -20,15 +20,18 @@ Available now:
 - SimBrief import, automatic when you generate a new plan, or a plan entered by hand
 - Weather briefing in plain language for departure, destination and alternate, also read aloud before the descent
 - Live map with your route, trail and destination
-- Landing analyzer with score, and an automatic logbook with totals per airline, reports for
-  virtual airlines and CSV export
+- Landing analyzer with score, and an automatic logbook with records, a filter per virtual airline
+  and CSV export
+- Every flight is recorded: replay it on the map and the flight display, or export it to Google Earth (KML) and GPX
+- Approach check that shows whether the final approach was stable
+- Roster with a roster maker, for virtual airlines and personal flights. Landings tick flights off by themselves
 - Live flight display: airspeed, altitude, vertical speed, heading, attitude, Mach, autopilot modes
 - Fuel, wind with headwind and crosswind, gear, flaps, parking brake, G-force, temperature, sim clocks
 - Reconnects by itself when MSFS starts, stops or crashes
 - Mock mode: a complete simulated flight, no MSFS needed
 - Reachable only from your local network
 
-Planned: flight recording and replay. See the [roadmap](ROADMAP.md).
+Planned: choice of units and HTTPS. See the [roadmap](ROADMAP.md).
 
 ## Quick start
 
