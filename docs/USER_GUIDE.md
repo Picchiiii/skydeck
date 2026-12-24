@@ -28,6 +28,33 @@ METAR and TAF as published.
 
 This is real-world weather. It matches the simulator only if MSFS uses live weather.
 
+## Controls
+
+Use your phone to move the gear, flaps, lights, parking brake and autopilot, and to pause the simulator.
+
+1. On the PC, open `http://localhost:8420`, then **Settings**, and set a PIN under **Remote controls**. Do not use one
+   that protects something important.
+2. On the phone, tap **Controls** in the Flight view and enter the PIN. It stays unlocked for 12 hours, or until you tap
+   **Lock controls** or restart SkyDeck.
+
+Green buttons show what the aircraft reports as on. Gear, parking brake and switching the autopilot off need a second
+tap. For heading, altitude and speed, choose a value with **−** and **+** or type it, then tap **Set**.
+
+SkyDeck refuses some commands: gear up on the ground, the parking brake while moving, and everything but **Continue**
+while the simulator is paused.
+
+"Sent, but the aircraft did not confirm it" means that SkyDeck sent the command but did not see the change. Look at the
+cockpit: many add-ons ignore standard commands or do not report their state.
+
+| Aircraft | What to expect |
+| --- | --- |
+| Default aircraft | Uses the standard commands |
+| FlyByWire A32NX | Uses its own autopilot commands: **Heading** pulls the heading knob, **Navigation** pushes it. **Approach** acts like the APPR button, so a second tap can switch it off |
+| Fenix A320 | Many commands may do nothing, because its own are not known |
+| Fighter jets | Uses the standard commands |
+
+No aircraft has been tested in the simulator yet. Try each control on the ground first.
+
 ## Checklist
 
 SkyDeck picks the checklist from the aircraft's title and opens the right list as the flight moves on: cockpit
@@ -143,7 +170,7 @@ simulator did not provide the value.
 | Value | Meaning |
 | --- | --- |
 | Route | Departure, detected automatically, and your destination |
-| Next waypoint | Next point of the planned route, and the distance to it |
+| Next | Next point of the planned route, and the distance to it |
 | Distance, Time to go | Distance along the planned route, or direct without one, and time at the current ground speed |
 | Descent in | Time to the top of descent, in cruise |
 | Descent path | Height above or below a 3:1 descent to the destination |
@@ -198,4 +225,4 @@ Simulated flights have a separate logbook.
 | Fenix A320 | Flight data should work. Autopilot labels, flaps and parking brake can be wrong |
 | Other add-ons | Flight data should work. Autopilot and system states depend on the add-on |
 
-None of this has been confirmed in the simulator yet; 0.4.0 was tested in mock mode.
+None of this has been confirmed in the simulator yet; 0.5.0 was tested in mock mode.

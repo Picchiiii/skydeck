@@ -1,6 +1,7 @@
 # SimVars and events
 
-The names live in [`simvars.toml`](../skydeck/data/simvars.toml). A test checks that this page lists all of them.
+The names live in [`simvars.toml`](../skydeck/data/simvars.toml) and [`events.toml`](../skydeck/data/events.toml). A test
+checks that this page lists all of them.
 
 ## Variables
 
@@ -41,6 +42,11 @@ The names live in [`simvars.toml`](../skydeck/data/simvars.toml). A test checks 
 | `ap_heading_target` | `AUTOPILOT HEADING LOCK DIR` | degrees | Selected heading |
 | `ap_altitude_target` | `AUTOPILOT ALTITUDE LOCK VAR` | feet | Selected altitude |
 | `ap_speed_target` | `AUTOPILOT AIRSPEED HOLD VAR` | knots | Selected speed |
+| `light_landing` | `LIGHT LANDING` | bool | Landing lights |
+| `light_taxi` | `LIGHT TAXI` | bool | Taxi lights |
+| `light_strobe` | `LIGHT STROBE` | bool | Strobe lights |
+| `light_beacon` | `LIGHT BEACON` | bool | Beacon |
+| `light_nav` | `LIGHT NAV` | bool | Navigation lights |
 | `fuel_weight` | `FUEL TOTAL QUANTITY WEIGHT` | pounds | Fuel remaining (converted to kg) |
 | `fuel_quantity` | `FUEL TOTAL QUANTITY` | gallons | Fuel percentage |
 | `fuel_capacity` | `FUEL TOTAL CAPACITY` | gallons | Fuel percentage |
@@ -78,4 +84,50 @@ described under [aircraft profiles](CONFIGURATION.md#aircraft-profiles).
 
 ## Control events
 
-None yet. Remote controls arrive in 0.5.0.
+SkyDeck sends these when someone uses the [remote controls](USER_GUIDE.md#controls). The names come from the
+[MSFS SDK](https://docs.flightsimulator.com/html/Programming_Tools/Event_IDs/Event_IDs.htm).
+
+| Command | Event | Effect |
+| --- | --- | --- |
+| `gear_up` | `GEAR_UP` | Gear lever up |
+| `gear_down` | `GEAR_DOWN` | Gear lever down |
+| `flaps_more` | `FLAPS_INCR` | Flaps one step out |
+| `flaps_less` | `FLAPS_DECR` | Flaps one step in |
+| `parking_brake_on` | `PARKING_BRAKE_SET` with 1 | Parking brake set |
+| `parking_brake_off` | `PARKING_BRAKE_SET` with 0 | Parking brake released |
+| `light_landing_on` | `LANDING_LIGHTS_ON` | Landing lights on |
+| `light_landing_off` | `LANDING_LIGHTS_OFF` | Landing lights off |
+| `light_taxi_on` | `TAXI_LIGHTS_ON` | Taxi lights on |
+| `light_taxi_off` | `TAXI_LIGHTS_OFF` | Taxi lights off |
+| `light_strobe_on` | `STROBES_ON` | Strobe lights on |
+| `light_strobe_off` | `STROBES_OFF` | Strobe lights off |
+| `light_beacon_on` | `BEACON_LIGHTS_ON` | Beacon on |
+| `light_beacon_off` | `BEACON_LIGHTS_OFF` | Beacon off |
+| `light_nav_on` | `NAV_LIGHTS_ON` | Navigation lights on |
+| `light_nav_off` | `NAV_LIGHTS_OFF` | Navigation lights off |
+| `ap_on` | `AUTOPILOT_ON` | Autopilot on |
+| `ap_off` | `AUTOPILOT_OFF` | Autopilot off |
+| `ap_heading_mode` | `AP_HDG_HOLD_ON` | Follow the selected heading |
+| `ap_nav_mode` | `AP_NAV1_HOLD_ON` | Follow the navigation route |
+| `ap_approach_mode` | `AP_APR_HOLD_ON` | Approach mode |
+| `ap_heading` | `HEADING_BUG_SET` | Selected heading, degrees |
+| `ap_altitude` | `AP_ALT_VAR_SET_ENGLISH` | Selected altitude, feet |
+| `ap_speed` | `AP_SPD_VAR_SET` | Selected speed, knots |
+| `pause` | `PAUSE_ON` | Pause the simulator |
+| `resume` | `PAUSE_OFF` | Continue the simulator |
+
+The FlyByWire A32NX has its own events for the autopilot, from
+[its documentation](https://github.com/flybywiresim/aircraft/blob/master/fbw-a32nx/docs/a320-events.md):
+
+| Command | Event |
+| --- | --- |
+| `ap_on` | `A32NX.FCU_AP_1_PUSH` |
+| `ap_off` | `A32NX.FCU_AP_DISCONNECT_PUSH` |
+| `ap_heading_mode` | `A32NX.FCU_HDG_PULL` |
+| `ap_nav_mode` | `A32NX.FCU_HDG_PUSH` |
+| `ap_approach_mode` | `A32NX.FCU_APPR_PUSH` |
+| `ap_heading` | `A32NX.FCU_HDG_SET` |
+| `ap_altitude` | `A32NX.FCU_ALT_SET` |
+| `ap_speed` | `A32NX.FCU_SPD_SET` |
+
+No events are known for the Fenix A320, so it gets the standard ones, which it may ignore.

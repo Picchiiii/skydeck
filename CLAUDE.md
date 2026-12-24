@@ -28,6 +28,8 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | --- | --- |
 | `skydeck/__main__.py` | Command line, start-up banner |
 | `skydeck/app.py` | Creates the FastAPI app and connects its parts |
+| `skydeck/access.py` | PIN, sessions and lockout for the controls |
+| `skydeck/controls.py` | Rules for commands, and confirmation from telemetry |
 | `skydeck/hub.py` | Latest state, distribution to clients |
 | `skydeck/network.py` | LAN address detection, LAN-only middleware |
 | `skydeck/sim/` | Data sources, SimVar loading, telemetry conversion |
@@ -40,6 +42,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/doctor.py` | `--check` and the firewall warning |
 | `skydeck/api/` | REST and WebSocket endpoints |
 | `skydeck/data/simvars.toml` | Every SimVar name |
+| `skydeck/data/events.toml` | Every event sent to the simulator |
 | `skydeck/data/aircraft/` | One profile per aircraft |
 | `skydeck/data/checklists/` | One checklist file per aircraft type |
 | `skydeck/web/` | Frontend: plain HTML, CSS and ES modules, no build step |
@@ -65,6 +68,9 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 3. Add a value to `MockFlight.raw()`, in raw SimConnect units and signs.
 4. To show it, add a formatter to `FIELDS` in `format.js` and an element with `data-field` in `index.html`.
 5. Add it to `docs/SIMVARS.md` and `docs/API.md`. Tests fail if you miss step 2, 3 or 5.
+
+**A control**: add the event to `skydeck/data/events.toml`, a `Control` with its rules to `CONTROLS` in `skydeck/controls.py`,
+its effect to `MockFlight.apply`, a button to `index.html` and a line to `docs/SIMVARS.md`.
 
 **An aircraft profile**: add a `.toml` file to `skydeck/data/aircraft/`. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md#aircraft-profiles).
 
@@ -103,6 +109,8 @@ tick is worse than none.
 - `tests/conftest.py` blocks the internet. Pass a fake `fetch` to `Dispatcher` instead.
 - The clipboard API does not exist over plain HTTP; see `copy` in `logbook.js`.
 - A device gets its own checklist changes twice, as the REST answer and over the WebSocket.
+- SimConnect accepts an event even if the aircraft ignores it. Only the telemetry shows whether it worked.
+- Add-on events for push buttons toggle, so send them only if the state is not yet the wanted one.
 
 ## Do
 
@@ -112,9 +120,11 @@ tick is worse than none.
 
 ## Don't
 
-- Don't hard-code SimVar names outside `simvars.toml` and the aircraft profiles.
+- Don't hard-code SimVar or event names outside `simvars.toml`, `events.toml` and the aircraft profiles.
 - Don't load anything from the internet in the frontend, except map tiles.
 - Don't contact another internet service without listing it in `docs/CONFIGURATION.md`, and never send personal data
   other than the SimBrief username.
-- Don't weaken `LanOnlyMiddleware`. From 0.5.0 it also protects the simulator controls.
+- Don't weaken `LanOnlyMiddleware`. It also protects the simulator controls.
+- Don't send anything to the simulator except through `Controls.run`, behind the PIN check in `api/controls.py`.
+- Don't log PINs or tokens, or return the PIN hash from any endpoint.
 - Don't block the event loop or poll faster than `RatePolicy` allows.

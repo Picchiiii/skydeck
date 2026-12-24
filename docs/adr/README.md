@@ -11,3 +11,4 @@
 | [0007](0007-plain-frontend.md) | Frontend without framework or build step |
 | [0008](0008-copilot-on-the-server.md) | Co-pilot logic on the PC, speech in the browser |
 | [0009](0009-standard-library-http.md) | SimBrief and weather through the PC, with the standard library |
+| [0010](0010-pin-for-controls.md) | A PIN set on the PC protects the controls |

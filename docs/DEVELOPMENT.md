@@ -38,6 +38,7 @@ Mock mode cannot prove that MSFS behaves as expected. With MSFS running, check t
 - [ ] SkyDeck connects when started before MSFS, and when started during a flight
 - [ ] The log has no "MSFS rejected" lines
 - [ ] Values match the cockpit, above all the signs of pitch and bank
+- [ ] Every button on the Controls page moves the right control, and "did not confirm" appears only where the user guide says so
 - [ ] Pausing, returning to the menu and closing MSFS show the right message
 - [ ] Changing aircraft logs the right profile
 - [ ] Height callouts match the aircraft's own, and 10 ft is called just before touchdown

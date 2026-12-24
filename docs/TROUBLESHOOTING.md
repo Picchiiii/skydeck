@@ -51,6 +51,20 @@ Map images come from the internet. The aircraft, trail and destination still wor
   removed or already flew. Tap **Import latest plan** to load it anyway.
 - **Takeoff speeds are missing**: turn on runway analysis in SimBrief before generating the flight.
 
+## I cannot set a PIN
+
+SkyDeck accepts a new PIN only from the PC it runs on, at `http://localhost:8420`. The address with numbers does not
+work for this, not even on the PC.
+
+## I forgot the PIN
+
+Set a new one on the PC. The old one is not needed. After too many wrong PINs, this also ends the wait.
+
+## A control does nothing
+
+Read the message at the top of the Controls page. "Did not confirm" usually means that the add-on ignores the standard
+command. If the window shows "MSFS does not know the event", the aircraft profile has a wrong event name.
+
 ## The wrong checklist appears
 
 Choose another one under **Checklist for this aircraft**; SkyDeck remembers it. If your own file does not appear,

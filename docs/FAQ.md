@@ -12,6 +12,10 @@ yet.
 No. SkyDeck rejects addresses outside your local network. Do not forward its port on your router. Anyone on the
 same Wi-Fi can open the dashboard.
 
+**Can others on my Wi-Fi control my simulator?**
+Not without your PIN, and until you set one, nobody can. On a Wi-Fi you share with strangers, do not set a PIN: without
+HTTPS, it can be read by someone who records the traffic.
+
 **Does it work without internet?**
 Yes, except for map images, weather and SimBrief import. See
 [which services SkyDeck contacts](CONFIGURATION.md#internet-services).

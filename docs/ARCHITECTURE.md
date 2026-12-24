@@ -4,6 +4,8 @@
 
 ```mermaid
 flowchart LR
+    REST -->|PIN, rules| Controls[Controls]
+    Controls -->|commands| Bridge
     MSFS[MSFS 2020] <-->|SimConnect| Bridge[SimConnectSource<br>own thread]
     Mock[MockSource<br>own thread]
     Bridge -->|raw values| Hub
@@ -35,6 +37,7 @@ flowchart LR
 - **`Dispatcher`** fetches SimBrief plans and weather. Requests run on a worker thread through `skydeck/online.py`, the
   only module that uses the internet.
 - **`ChecklistRunner`** keeps the ticks, so all devices show the same. It sends a message only when something changed.
+- **`Controls`** checks commands and passes them to the source. **`Access`** decides who may send them.
 - **`Storage`** runs all SQLite work on one worker thread. Writes return at once.
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
 - **Frontend** (`skydeck/web/`) is static and has no build step.
@@ -150,6 +153,32 @@ holds. Finished lists stay finished, although switches move later. Ticks made by
 or touch-and-go, the lists from the climb onwards start again. All ticks are cleared for another aircraft, a newly loaded
 flight or when taxiing again after parking. They are not stored on disk.
 
+## Remote controls
+
+```mermaid
+sequenceDiagram
+    Browser->>SkyDeck: PIN
+    SkyDeck->>Browser: session cookie
+    Browser->>SkyDeck: gear_down
+    Note over SkyDeck: session valid? possible now?
+    SkyDeck->>MSFS: GEAR_DOWN
+    MSFS->>SkyDeck: telemetry with gear lever down
+    SkyDeck->>Browser: done
+```
+
+- Commands go through a queue to the source thread, which owns the SimConnect connection. They leave with the next
+  message or poll, at most 200 ms later. A command older than 2 seconds is dropped, so that none runs late after a lost
+  connection.
+- SimConnect does not say whether an aircraft reacted. SkyDeck therefore watches the telemetry for 3 seconds and
+  reports `unconfirmed` if the state does not change. Add-ons with their own logic often behave this way.
+- Push-button events of add-ons toggle. SkyDeck sends a command only if the aircraft is not yet in the wanted state.
+
+Protection works in layers. [`LanOnlyMiddleware`](adr/0005-lan-only.md) blocks strangers and other websites. The PIN
+can be set only from the PC. It is stored as a salted scrypt hash and never leaves the server. After 5 wrong PINs, all
+devices wait 30 seconds, doubling up to 15 minutes. Sessions are random tokens in an `HttpOnly`, `SameSite=Strict`
+cookie, last 12 hours and end when SkyDeck restarts. Over HTTP, someone who can record the Wi-Fi traffic can read the
+PIN; see [the decision record](adr/0010-pin-for-controls.md).
+
 ## Landing measurement
 
 The sink rate comes from `PLANE TOUCHDOWN NORMAL VELOCITY` if the variable changed at touchdown. Otherwise the last
@@ -158,7 +187,7 @@ within 1.5 seconds of each contact is kept. The result is final after 4 seconds 
 
 ## Database
 
-`PRAGMA user_version` holds the schema version, now 2. `MIGRATIONS` in `storage.py` upgrades older files; SkyDeck refuses to
+`PRAGMA user_version` holds the schema version, now 3. `MIGRATIONS` in `storage.py` upgrades older files; SkyDeck refuses to
 open a newer one.
 
 ```mermaid
@@ -200,6 +229,10 @@ erDiagram
         int id PK "always 1"
         text current "JSON"
         text finished_id "last flown plan"
+    }
+    access {
+        int id PK "always 1"
+        text pin_hash "salted scrypt"
     }
     settings {
         int id PK "always 1"

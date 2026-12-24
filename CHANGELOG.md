@@ -5,6 +5,29 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
+### Added
+
+- Controls page: gear, flaps, lights, parking brake, autopilot with heading, altitude and speed, and pause.
+- PIN for the controls, set on the PC itself. Without one, the controls stay off.
+- SkyDeck tells you if the aircraft did not confirm a command, and refuses dangerous ones such as gear up on the ground.
+- Own autopilot commands for the FlyByWire A32NX. Aircraft profiles can replace events.
+- Landing, taxi, strobe, beacon and navigation lights in the telemetry.
+
+### Security
+
+- PINs are stored as salted hashes, and wrong ones lead to a growing wait.
+
+### Fixed
+
+- The next waypoint no longer runs into the next column on narrow phones.
+- Closing a page could end its connection with an internal error.
+
+### Changed
+
+- The database moves to version 3 by itself. Older versions of SkyDeck cannot open it afterwards.
+
 ## [0.4.0] - 2026-12-25
 
 ### Added

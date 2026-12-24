@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "0.4.0"}
+{"name": "SkyDeck", "version": "0.5.0"}
 ```
 
 ### GET /api/status
@@ -39,6 +39,59 @@ code.
 ```json
 {"icao": "LSGG"}
 ```
+
+### GET /api/controls
+
+Returns whether this browser may control the simulator. `can_set_pin` is true only on the PC itself. `wait_s` is the time
+until the next PIN is accepted after too many wrong ones.
+
+```json
+{"pin_set": true, "unlocked": false, "can_set_pin": false, "wait_s": 0}
+```
+
+### POST /api/controls/unlock
+
+Checks the PIN and sets a session cookie that is valid for 12 hours. Returns the same object as `GET /api/controls`.
+Status 403 means a wrong PIN, 429 too many wrong ones; `Retry-After` then holds the seconds to wait.
+
+```json
+{"pin": "2468"}
+```
+
+### POST /api/controls/lock
+
+Ends the session of this browser.
+
+### PUT /api/controls/pin
+
+Sets the PIN, 4 to 12 digits, or removes it with `null`. All sessions end. Requests that do not come from the PC itself
+get status 403.
+
+```json
+{"pin": "2468"}
+```
+
+### POST /api/controls
+
+Runs a [command](SIMVARS.md#control-events). `value` is needed for `ap_heading`, `ap_altitude` and `ap_speed`, and not
+allowed otherwise. The answer comes when the aircraft shows the effect, after 3 seconds at most.
+
+```json
+{"command": "ap_altitude", "value": 12000}
+```
+
+```json
+{"result": "done"}
+```
+
+| Result | Meaning |
+| --- | --- |
+| `done` | The aircraft shows the new state |
+| `already` | Nothing was sent, because the aircraft was in that state |
+| `unconfirmed` | Sent, but the aircraft did not show the new state |
+
+Status 401 means that the PIN is needed, 404 that the command does not exist, and 409 that it is not possible now;
+`detail` says why.
 
 ### GET /api/checklist
 
@@ -201,7 +254,7 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "0.4.0", "mock": false}}
+{"type": "hello", "data": {"version": "0.5.0", "mock": false}}
 ```
 
 ### status
@@ -264,6 +317,11 @@ provide it.
     "ap_heading_target_deg": 228.0,
     "ap_altitude_target_ft": 4000.0,
     "ap_speed_target_kt": 160.0,
+    "light_landing": true,
+    "light_taxi": false,
+    "light_strobe": true,
+    "light_beacon": true,
+    "light_nav": true,
     "fuel_kg": 5046.9,
     "fuel_pct": 26.5,
     "wind_dir_deg": 253.0,

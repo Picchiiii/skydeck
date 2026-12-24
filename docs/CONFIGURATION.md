@@ -6,6 +6,7 @@ Most settings are on the **Settings** page. Command line options and data files 
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
+| PIN | none | 4 to 12 digits for the [remote controls](USER_GUIDE.md#controls). Can be set only in a browser on the PC itself |
 | V1, Rotate | empty | Takeoff speeds in knots, 20 to 250, stored for each aircraft |
 | Reserve fuel | empty | In kg. Used for the low fuel and arrival fuel alerts |
 | Bank angle | `35` | Limit for the bank alert in degrees, 10 to 90 |
@@ -121,6 +122,7 @@ Some add-ons keep their state in private variables whose names start with `L:`. 
 | `match` | yes | | Regular expression searched in the aircraft title, ignoring case |
 | `priority` | no | `0` | The highest priority wins if several profiles match |
 | `[overrides]` | no | none | Replacement `var`, and optionally `unit`, by key from `simvars.toml` |
+| `[events]` | no | none | Replacement event names by command from `events.toml` |
 
 ```toml
 name = "FlyByWire A32NX"
@@ -129,6 +131,9 @@ priority = 10
 
 [overrides]
 ap_master = { var = "L:A32NX_AUTOPILOT_ACTIVE", unit = "number" }
+
+[events]
+ap_heading = "A32NX.FCU_HDG_SET"
 ```
 
 Use only names confirmed by the add-on's documentation or in the simulator's developer mode. A wrong `L:` name
