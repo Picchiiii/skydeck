@@ -141,6 +141,26 @@ def test_plan_of_another_flight_is_not_used(airports):
     assert tracker._situation(t, tracker.phase, 0).plan_reserve_kg is None
 
 
+def test_joining_in_the_air_shows_the_progress_on_the_planned_route(airports):
+    tracker = make_tracker(airports, mock_plan())
+    for _ in range(3):
+        tracker.update(telemetry(latitude=46.95, longitude=7.45), 0.1)
+    snapshot = tracker.snapshot()
+    assert snapshot["departure"] == "LSZH"
+    assert 0.3 < snapshot["route_done"] < 0.7
+    assert tracker._trip.record.departure is None  # The logbook keeps only what it saw.
+    # Off the plan, nobody knows how much of the trip is done.
+    tracker.set_destination(airports.find("LFLL"))
+    snapshot = tracker.snapshot()
+    assert (snapshot["departure"], snapshot["route_done"]) == (None, None)
+
+
+def test_route_is_not_started_before_takeoff(airports):
+    tracker = make_tracker(airports, mock_plan())
+    tracker.update(telemetry(latitude=47.458, longitude=8.548, on_ground=1.0), 0.1)
+    assert tracker.snapshot()["route_done"] == 0
+
+
 def test_diverting_allows_the_alternate_fuel(airports):
     tracker = make_tracker(airports, mock_plan())
     position = {"latitude": 46.95, "longitude": 7.45}

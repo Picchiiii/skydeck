@@ -390,12 +390,13 @@ class FlightTracker:
         return {
             "phase": phase.value,
             "flight_id": record.id if record else None,
-            "departure": record.departure if record else None,
+            "departure": self._departure(record, progress),
             "destination": self._destination_dict(),
             **self._plan_dict(),
             "next_fix": progress.next.ident if progress else None,
             "next_fix_nm": round(progress.next_nm, 1) if progress else None,
             "air_min": round(record.air_s / 60) if record else 0,
+            "route_done": self._route_done(t, record, progress, nav["ete_min"]),
             **{k: None if v is None else round(v, 1) for k, v in nav.items()},
             "v_speeds": self._speeds(t).model_dump(),
             "advice": self._advice(t, phase, nav),
@@ -413,6 +414,32 @@ class FlightTracker:
             if low and phase is Phase.PARKED:
                 return f"Load {fuel.ramp:,.0f} kg of fuel. You have {t.fuel_kg:,.0f} kg."
         return advise(t, phase, nav, self.destination, self._speeds(t))
+
+    def _departure(self, record: FlightRecord | None, progress: Progress | None) -> str | None:
+        """Return where the flight began, from the plan if SkyDeck joined it in the air."""
+        if record and record.departure:
+            return record.departure
+        return self.plan.origin.icao if self.plan and progress else None
+
+    def _route_done(
+        self,
+        t: Telemetry,
+        record: FlightRecord | None,
+        progress: Progress | None,
+        ete_min: float | None,
+    ) -> float | None:
+        """Return the finished share of the trip from 0 to 1, or None if unknown."""
+        if not self.destination:
+            return None
+        if t.on_ground:
+            return 1.0 if record and record.air_s else 0.0
+        if progress and self._route and self._route.total_nm:
+            return round(max(0.0, 1 - progress.remaining_nm / self._route.total_nm), 3)
+        if record and record.departure and ete_min is not None:
+            # By time, because the way flown so far was rarely a straight line.
+            flown = record.air_s / 60
+            return round(flown / (flown + ete_min), 3) if flown + ete_min else 0.0
+        return None
 
     def _plan_dict(self) -> dict[str, str | None]:
         return {
