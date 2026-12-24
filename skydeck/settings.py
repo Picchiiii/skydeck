@@ -1,0 +1,37 @@
+"""User settings, stored in the database and edited from the web page."""
+
+from __future__ import annotations
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class VSpeeds(BaseModel):
+    """Takeoff speeds for one aircraft, in knots IAS."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    v1: int | None = Field(None, ge=20, le=250)
+    vr: int | None = Field(None, ge=20, le=250)
+
+
+class Settings(BaseModel):
+    """All settings with their defaults."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    alerts: dict[str, bool] = {}  # alert id to on/off; missing ids are on
+    reserve_kg: float | None = Field(None, ge=0, le=200_000)
+    bank_limit_deg: float = Field(35, ge=10, le=90)
+    v_speeds: dict[str, VSpeeds] = {}  # by aircraft title
+
+    def merged(self, changes: Settings) -> Settings:
+        """Return a copy with only the fields set in ``changes`` replaced.
+
+        Entries of ``alerts`` and ``v_speeds`` are merged one by one, so two
+        devices can change different ones without undoing each other.
+        """
+        update = {name: getattr(changes, name) for name in changes.model_fields_set}
+        for name in ("alerts", "v_speeds"):
+            if name in update:
+                update[name] = {**getattr(self, name), **update[name]}
+        return self.model_copy(update=update)

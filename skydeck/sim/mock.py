@@ -29,7 +29,7 @@ CRUISE_FT = 18_000.0
 FUEL_CAPACITY_GAL = 6_267.0
 FUEL_KG_PER_GAL = 3.04
 MAGNETIC_VARIATION = 3.0
-GLIDE_FT_PER_NM = 318.0  # 3 degrees
+GLIDE_FT_PER_NM = 1000 / 3  # the 3:1 rule
 ROTATE_KT = 140.0
 
 DEP_ELEVATION_FT = 1_416.0
@@ -136,6 +136,8 @@ class MockFlight:
         self._heading = _bearing(DEP_STAND, DEP_TAXIWAY)
         self._g = 1.0
         self._touchdown_g = 0.0
+        self._touchdown_fps = 0.0
+        self.rate = 1.0
         self._fuel_kg = 6_200.0
         self._gear = 1.0
 
@@ -281,6 +283,7 @@ class MockFlight:
 
         if self.descending and self._agl() <= 0:
             self._touchdown_g = abs(self._vs) / 700
+            self._touchdown_fps = abs(self._vs) / 60
             self._vs = 0.0
             self._enter(Stage.ROLLOUT)
 
@@ -359,6 +362,9 @@ class MockFlight:
             "pitch": -self._pitch,
             "bank": -self._bank,
             "g_force": self._g + self._touchdown_g + 0.005 * math.sin(self.elapsed * 3),
+            "touchdown_velocity": self._touchdown_fps,
+            "stall_warning": 0.0,
+            "overspeed_warning": 0.0,
             "gear_retractable": 1.0,
             "gear_handle": float(self._gear_down()),
             "gear_extended": self._gear,
@@ -381,7 +387,7 @@ class MockFlight:
             "wind_direction": wind_dir % 360,
             "wind_speed": wind_kt,
             "oat": oat,
-            "sim_rate": 1.0,
+            "sim_rate": self.rate,
             "time_utc": clock % 86_400,
             "time_local": (clock + 7_200) % 86_400,
         }
@@ -436,6 +442,8 @@ class MockSource(SimSource):
 
     def _run(self) -> None:
         flight = flight_at(self._start_at)
+        # Shown as the sim rate, so that elapsed simulator time comes out right.
+        flight.rate = self._speed
         rates = RatePolicy()
         behind = 0.0
         next_drop = time.monotonic() + self._drop_every_s
@@ -457,4 +465,5 @@ class MockSource(SimSource):
             if flight.stage is Stage.SHUTDOWN and flight.stage_time > RESTART_S:
                 log.info("Mock: starting a new flight")
                 flight = MockFlight()
+                flight.rate = self._speed
             self._stop.wait(interval)

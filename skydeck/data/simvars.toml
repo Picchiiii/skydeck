@@ -91,6 +91,21 @@ var = "G FORCE"
 unit = "gforce"
 use = "Load factor"
 
+[touchdown_velocity]
+var = "PLANE TOUCHDOWN NORMAL VELOCITY"
+unit = "feet per second"
+use = "Sink rate of the last touchdown"
+
+[stall_warning]
+var = "STALL WARNING"
+unit = "bool"
+use = "Stall alert"
+
+[overspeed_warning]
+var = "OVERSPEED WARNING"
+unit = "bool"
+use = "Overspeed alert"
+
 # --- Configuration ----------------------------------------------------------
 [gear_retractable]
 var = "IS GEAR RETRACTABLE"

@@ -40,6 +40,9 @@ class Telemetry:
     pitch_deg: float | None
     bank_deg: float | None
     g_force: float | None
+    touchdown_fpm: float | None
+    stall_warning: bool | None
+    overspeed_warning: bool | None
     gear_retractable: bool | None
     gear_down: bool | None
     gear_pct: float | None
@@ -142,6 +145,10 @@ def build_telemetry(raw: RawValues) -> Telemetry:
         pitch_deg=num("pitch", 1, -1.0),
         bank_deg=num("bank", 1, -1.0),
         g_force=num("g_force", 2),
+        # Reported per second; the sign differs between sources, the size does not.
+        touchdown_fpm=None if (rate := num("touchdown_velocity", 0, 60.0)) is None else abs(rate),
+        stall_warning=flag("stall_warning"),
+        overspeed_warning=flag("overspeed_warning"),
         gear_retractable=flag("gear_retractable"),
         gear_down=flag("gear_handle"),
         gear_pct=num("gear_extended", 0, 100.0),

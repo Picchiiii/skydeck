@@ -8,15 +8,20 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from collections import deque
 from typing import Any
 
+from skydeck.flight.tracker import FlightTracker
 from skydeck.sim.source import SimStatus
 from skydeck.sim.telemetry import RawValues, Telemetry, build_telemetry
 
 log = logging.getLogger(__name__)
 
 Message = dict[str, Any]
+
+COPILOT_INTERVAL_S = 1.0
+MAX_GAP_S = 1.0
 
 
 class Client:
@@ -61,7 +66,10 @@ class Hub:
     def __init__(self) -> None:
         self.status = SimStatus.WAITING
         self.telemetry: Telemetry | None = None
+        self.tracker: FlightTracker | None = None
         self._clients: set[Client] = set()
+        self._last_sample = 0.0
+        self._last_copilot = 0.0
 
     @property
     def client_count(self) -> int:
@@ -74,6 +82,8 @@ class Hub:
         client.push(self._status_message())
         if self.telemetry:
             client.push(self._telemetry_message(self.telemetry))
+        if self.tracker:
+            client.push({"type": "copilot", "data": self.tracker.snapshot()})
         self._clients.add(client)
         return client
 
@@ -89,15 +99,41 @@ class Hub:
             self.telemetry = None
             for client in self._clients:
                 client.drop_telemetry()
-        self._broadcast(self._status_message())
+        if status in (SimStatus.WAITING, SimStatus.MENU) and self.tracker:
+            self.tracker.save_progress()
+        self.broadcast("status", {"status": status.value})
 
     def on_sample(self, raw: RawValues) -> None:
         """Handle a raw sample from the source."""
         self.telemetry = build_telemetry(raw)
         if self._clients:
-            self._broadcast(self._telemetry_message(self.telemetry))
+            self._send(self._telemetry_message(self.telemetry))
+        now = time.monotonic()
+        # Long gaps are menus or lost connections, not flying time.
+        gap = min(now - self._last_sample, MAX_GAP_S)
+        self._last_sample = now
+        # Outside a flight the sim reports placeholder positions.
+        if self.tracker is None or self.status is not SimStatus.LIVE:
+            return
+        try:
+            self.tracker.update(self.telemetry, gap * (self.telemetry.sim_rate or 1.0))
+        except Exception:
+            # A fault in the co-pilot must not take the instruments down with it.
+            log.exception("Flight tracking failed for one sample")
+        if now - self._last_copilot >= COPILOT_INTERVAL_S:
+            self._last_copilot = now
+            self.send_copilot()
 
-    def _broadcast(self, message: Message) -> None:
+    def send_copilot(self) -> None:
+        """Send the co-pilot panel to every browser."""
+        if self.tracker and self._clients:
+            self.broadcast("copilot", self.tracker.snapshot())
+
+    def broadcast(self, kind: str, data: dict[str, Any]) -> None:
+        """Send a message to every browser."""
+        self._send({"type": kind, "data": data})
+
+    def _send(self, message: Message) -> None:
         for client in self._clients:
             client.push(message)
 
