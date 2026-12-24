@@ -29,7 +29,9 @@ def test_every_simvar_is_used(simvars):
     [
         ("Airbus A320 Neo FlyByWire A32NX", "fbw_a32nx"),
         ("FenixA320 CFM", "fenix_a320"),
-        ("Cessna Skyhawk G1000 Asobo", None),
+        ("Cessna Skyhawk G1000 Asobo", "cessna_172"),
+        ("Cessna 152 Asobo", "cessna_152"),
+        ("A-4E Skyhawk", None),
         ("Airbus A320 Neo Asobo", None),
     ],
 )
@@ -48,6 +50,9 @@ def test_overrides_replace_only_their_own_variables(simvars):
 def test_bad_config_is_reported(tmp_path, simvars):
     (tmp_path / "x.toml").write_text('name="X"\nmatch="x"\n[overrides]\nnope={var="L:A"}')
     with pytest.raises(ValueError, match="nope"):
+        load_profiles(simvars, tmp_path)
+    (tmp_path / "x.toml").write_text('name="X"\nmatch="x"\n[v_speeds]\nvr=900')
+    with pytest.raises(ValueError, match="250"):
         load_profiles(simvars, tmp_path)
     (tmp_path / "vars.toml").write_text('[ias]\nvar="A"')
     with pytest.raises(ValueError, match="unit"):

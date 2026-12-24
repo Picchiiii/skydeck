@@ -1,7 +1,7 @@
 /** The logbook: totals, landing chart and lists. */
 
 import { api, el, icon } from "./api.js";
-import { duration, number } from "./format.js";
+import { distance, duration, number } from "./format.js";
 import { showFlight } from "./replay.js";
 
 const chart = document.getElementById("landing-chart");
@@ -84,7 +84,7 @@ function summarise(flights, landings) {
   return {
     Flights: number(flights.length),
     "Air time": duration(sum("air_s") / 60),
-    Distance: `${number(sum("distance_nm"))} NM`,
+    Distance: distance(sum("distance_nm")),
     "Airports visited": number(airports.size),
     "Favourite aircraft": favourite ?? "None yet",
   };
@@ -153,7 +153,7 @@ function drawBook() {
     title: a.name,
     note: a.flights === 1 ? "1 flight" : `${number(a.flights)} flights`,
     value: duration(a.air_s / 60),
-    valueNote: `${number(a.distance_nm)} NM`,
+    valueNote: distance(a.distance_nm),
   })), "");
   rows(document.getElementById("landings"), landings.map((l) => ({
     title: l.label,
@@ -166,7 +166,7 @@ function drawBook() {
     title: routeOf(f),
     note: [f.operation_name, f.callsign, day(f.started_at)].filter(Boolean).join(", "),
     value: duration(f.air_s / 60),
-    valueNote: `${number(f.distance_nm)} NM`,
+    valueNote: distance(f.distance_nm),
     open: () => showFlight(f.id),
   })), "Flights are logged automatically once you take off.");
 }

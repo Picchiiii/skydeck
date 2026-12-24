@@ -28,7 +28,7 @@ function draw(state) {
   panel.hidden = !state.pin_set || !state.unlocked;
   document.getElementById("controls-setup-where").textContent = state.can_set_pin
     ? "Open Settings and look for Remote controls."
-    : `Open http://localhost:${location.port} on the PC, then Settings, Remote controls.`;
+    : `Open ${state.pc_url} on the PC, then Settings, Remote controls.`;
 }
 
 /** Load whether this device is unlocked. */

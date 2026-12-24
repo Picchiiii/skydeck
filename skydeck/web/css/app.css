@@ -510,7 +510,11 @@ small { color: var(--dim); font-size: .86rem; font-weight: 400; }
 
 #airline-list { margin-bottom: .8rem; }
 #airline-list li { padding: .4rem 0; }
-#airline-form + .note { margin-top: .8rem; }
+#airline-form + .note, #units + .note { margin-top: .8rem; }
+#https-steps { margin: .8rem 0 0; padding-left: 1.3rem; display: grid; gap: .9rem; }
+#https-steps p { color: var(--dim); font-size: .92rem; }
+#https-steps a:not(.button) { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+#device .primary { margin: .4rem 0; }
 #speeds input, #limits input { width: 7.5rem; }
 #alert-toggles { margin: .5rem 0 1rem; }
 #alert-toggles label, .check { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.2rem; }

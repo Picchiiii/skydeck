@@ -3,7 +3,7 @@
 /* global L */
 import { api, el, icon } from "./api.js";
 import { render } from "./dashboard.js";
-import { duration, number } from "./format.js";
+import { distance, duration, number, weight } from "./format.js";
 import { day, rows } from "./logbook.js";
 import { baseMap, planeMarker, turnPlane } from "./map.js";
 
@@ -194,8 +194,8 @@ function drawFlight(airlines) {
     "Flown for": `${flight.operation_name}${flight.rostered ? ", on the roster" : ""}`,
     "Air time": duration(flight.air_s / 60),
     "Block time": duration(flight.block_s / 60),
-    Distance: `${number(flight.distance_nm)} NM`,
-    "Fuel used": `${number(flight.fuel_used_kg)} kg`,
+    Distance: distance(flight.distance_nm),
+    "Fuel used": weight(flight.fuel_used_kg),
     "Highest altitude": `${number(flight.max_alt_ft)} ft`,
     ...(flight.landing_fpm !== null && {
       Landing: `${flight.landing_label}, ${number(flight.landing_fpm)} ft/min`,
@@ -287,8 +287,8 @@ function report() {
     ["Aircraft", flight.aircraft],
     ["Block time", duration(flight.block_s / 60)],
     ["Air time", duration(flight.air_s / 60)],
-    ["Distance", `${number(flight.distance_nm)} NM`],
-    ["Fuel used", `${number(flight.fuel_used_kg)} kg`],
+    ["Distance", distance(flight.distance_nm)],
+    ["Fuel used", weight(flight.fuel_used_kg)],
     ["Landing rate", flight.landing_fpm !== null && `-${flight.landing_fpm} ft/min`],
   ];
   return lines.filter(([, value]) => value).map(([name, value]) => `${name}: ${value}`).join("\n");

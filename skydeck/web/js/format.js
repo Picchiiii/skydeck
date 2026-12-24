@@ -1,5 +1,7 @@
 /** Turns telemetry values into display text. Missing values become a dash. */
 
+import { toUnit, unitName } from "./units.js";
+
 export const EMPTY = "–";
 
 const known = (value) => value !== null && value !== undefined;
@@ -45,7 +47,7 @@ export const FIELDS = {
     orEmpty(t.bank_deg, (v) => `${Math.abs(v).toFixed(0)}°${Math.abs(v) < 0.5 ? "" : v < 0 ? "L" : "R"}`),
   ap_speed_target_kt: (t) => orEmpty(t.ap_speed_target_kt, integer),
   ap_altitude_target_ft: (t) => orEmpty(t.ap_altitude_target_ft, integer),
-  fuel_kg: (t) => orEmpty(t.fuel_kg, integer),
+  fuel_kg: (t) => orEmpty(t.fuel_kg, (v) => integer(toUnit("weight", v))),
   fuel_pct: (t) => orEmpty(t.fuel_pct, (v) => `${Math.round(v)}%`),
   wind: (t) =>
     known(t.wind_dir_deg) && known(t.wind_kt) ? `${compass(t.wind_dir_deg)}° ${Math.round(t.wind_kt)} kt` : EMPTY,
@@ -54,7 +56,7 @@ export const FIELDS = {
   flaps: (t) => (known(t.flaps_index) ? (t.flaps_index ? `${t.flaps_index} of ${t.flaps_max ?? "?"}` : "Up") : EMPTY),
   parking_brake: (t) => orEmpty(t.parking_brake, (v) => (v ? "Set" : "Released")),
   g_force: (t) => orEmpty(t.g_force, (v) => minus(v.toFixed(2))),
-  oat_c: (t) => orEmpty(t.oat_c, (v) => `${integer(v)} °C`),
+  oat_c: (t) => orEmpty(t.oat_c, (v) => `${integer(toUnit("temperature", v))} ${unitName("temperature")}`),
   sim_rate: (t) => orEmpty(t.sim_rate, (v) => `${v}×`),
   time_utc_s: (t) => orEmpty(t.time_utc_s, clock),
   time_local_s: (t) => orEmpty(t.time_local_s, clock),
@@ -76,6 +78,18 @@ export function duration(minutes) {
 /** Whole numbers with thousands separators. */
 export const number = (value) => orEmpty(value, integer);
 
+/** A weight in kg, in the chosen unit. */
+export const weight = (kg) => orEmpty(kg, (v) => `${integer(toUnit("weight", v))} ${unitName("weight")}`);
+
+/** A distance in NM, in the chosen unit. */
+export const distance = (nm) => orEmpty(nm, (v) => `${integer(toUnit("distance", v))} ${unitName("distance")}`);
+
+/** A distance with a decimal when it is short. */
+function shortDistance(nm) {
+  const value = toUnit("distance", nm);
+  return `${value < 10 ? value.toFixed(1) : integer(value)} ${unitName("distance")}`;
+}
+
 function descentPath(c) {
   if (!known(c.path_deviation_ft) || c.phase !== "descent") return EMPTY;
   const feet = Math.round(Math.abs(c.path_deviation_ft) / 100) * 100;
@@ -91,12 +105,12 @@ export const TRIP = {
     ? `${c.operation.name}${c.operation.rostered ? ", on your roster" : ""}` : ""),
   from: (c) => c.departure ?? EMPTY,
   to: (c) => c.destination?.icao ?? EMPTY,
-  distance: (c) => orEmpty(c.distance_nm, (v) => `${v < 10 ? v.toFixed(1) : integer(v)} NM`),
-  next: (c) => (c.next_fix ? `${c.next_fix} ${c.next_fix_nm < 10 ? c.next_fix_nm.toFixed(1) : integer(c.next_fix_nm)} NM` : EMPTY),
+  distance: (c) => orEmpty(c.distance_nm, shortDistance),
+  next: (c) => (c.next_fix ? `${c.next_fix} ${shortDistance(c.next_fix_nm)}` : EMPTY),
   ete: (c) => orEmpty(c.ete_min, duration),
   tod: (c) => orEmpty(c.tod_min, (v) => (v >= 0.5 ? duration(v) : "Now")),
   path: descentPath,
-  burn: (c) => orEmpty(c.burn_kgh, (v) => `${integer(v)} kg/h`),
-  arrival_fuel: (c) => orEmpty(c.fuel_at_destination_kg, (v) => `${integer(Math.max(0, v))} kg`),
+  burn: (c) => orEmpty(c.burn_kgh, (v) => `${weight(v)}/h`),
+  arrival_fuel: (c) => orEmpty(c.fuel_at_destination_kg, (v) => weight(Math.max(0, v))),
   endurance: (c) => orEmpty(c.endurance_min, duration),
 };

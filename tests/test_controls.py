@@ -203,7 +203,13 @@ def test_api(tmp_path):
         assert refused.status_code == 403 and "localhost" in refused.json()["detail"]
         assert pc.put("/api/controls/pin", json={"pin": "12a4"}).status_code == 422
         state = pc.put("/api/controls/pin", json={"pin": "2468"}).json()
-        assert state == {"pin_set": True, "unlocked": False, "can_set_pin": True, "wait_s": 0}
+        assert state == {
+            "pin_set": True,
+            "unlocked": False,
+            "can_set_pin": True,
+            "wait_s": 0,
+            "pc_url": "http://localhost:8420",
+        }
 
         assert phone.command("gear_down").status_code == 401
         assert phone.post("/api/controls/unlock", json={"pin": "1111"}).status_code == 403

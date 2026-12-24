@@ -1,7 +1,7 @@
 /** The briefing page: flight plan, SimBrief import and airport weather. */
 
 import { api, el, icon } from "./api.js";
-import { duration, number } from "./format.js";
+import { distance, duration, number, weight as kg } from "./format.js";
 
 const REFRESH_MS = 5 * 60 * 1000;
 
@@ -35,7 +35,6 @@ function list(rows) {
 }
 
 const airport = (a) => `${a.icao}${a.runway ? `, runway ${a.runway}` : ""}`;
-const kg = (value) => `${number(value)} kg`;
 
 function drawPlan(plan) {
   remove.hidden = !plan;
@@ -58,7 +57,7 @@ function drawPlan(plan) {
     ["Flight", list([
       ["Departure (UTC)", plan.departs_at && utc(plan.departs_at)],
       ["Flight time", plan.ete_min && duration(plan.ete_min)],
-      ["Distance", `${number(plan.distance_nm)} NM`],
+      ["Distance", distance(plan.distance_nm)],
       ["Cruise", plan.cruise_ft && `${number(plan.cruise_ft)} ft`],
       ["From", airport(plan.origin)],
       ["To", airport(plan.destination)],
@@ -79,6 +78,7 @@ function drawPlan(plan) {
       ["Rotate", speeds.vr && `${speeds.vr} kt`],
       ["V2", speeds.v2 && `${speeds.v2} kt`],
       ["Flaps", speeds.flaps],
+      // Always in °C, because the aircraft computer takes it that way.
       ["Flex temperature", speeds.flex_c && `${speeds.flex_c} °C`],
     ])],
     plan.route && ["Route", el("p", { class: "route-text", text: plan.route })],

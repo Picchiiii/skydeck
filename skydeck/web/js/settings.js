@@ -1,14 +1,18 @@
 /** The settings page. */
 
 import { api, el, icon } from "./api.js";
+import { drawDevice } from "./device.js";
 import { testVoice } from "./speech.js";
+import { toKg, toUnit } from "./units.js";
 
 const speeds = document.getElementById("speeds");
 const limits = document.getElementById("limits");
+const units = document.getElementById("units");
 const message = document.getElementById("settings-message");
 const auto = document.getElementById("simbrief-auto");
 let aircraft = null;
 let messageTimer;
+let reserveShown = "";
 
 function say(text) {
   message.textContent = text;
@@ -36,6 +40,20 @@ export function updateAircraft(t) {
   if (document.body.dataset.view === "settings") openSettings();
 }
 
+const SOURCES = {
+  plan: "from your flight plan",
+  settings: "set here",
+  profile: "typical for this aircraft. Enter your own to replace it",
+};
+
+/** @param {object} data Co-pilot message, which knows the speeds in use. */
+export function updateSpeeds({ v_speeds: now, v_speeds_source: source }) {
+  const parts = [now?.v1 && `V1 ${now.v1} kt`, now?.vr && `rotate ${now.vr} kt`].filter(Boolean);
+  const text = parts.length ? `In use: ${parts.join(", ")}, ${SOURCES[source]}.` : "";
+  const target = document.getElementById("speeds-now");
+  if (target.textContent !== text) target.textContent = text;
+}
+
 /** Load and draw the settings. */
 export async function openSettings() {
   try {
@@ -49,10 +67,13 @@ export async function openSettings() {
       ? `For ${aircraft}. The co-pilot calls them on the takeoff roll.`
       : "Load an aircraft in MSFS to set its speeds.";
     auto.checked = settings.simbrief_auto;
-    limits.reserve_kg.value = settings.reserve_kg ?? "";
+    reserveShown = settings.reserve_kg === null ? "" : String(Math.round(toUnit("weight", settings.reserve_kg)));
+    limits.reserve.value = reserveShown;
+    for (const [kind, unit] of Object.entries(settings.units)) units.elements[kind].value = unit;
     limits.bank_limit_deg.value = settings.bank_limit_deg;
     document.getElementById("alert-toggles").replaceChildren(...settings.alerts.map(toggle));
     drawConnection(connection);
+    drawDevice(connection);
     drawAirlines(settings.virtual_airlines);
   } catch (error) {
     say(error.message);
@@ -145,8 +166,17 @@ speeds.addEventListener("submit", (event) => {
   event.preventDefault();
   save({ v_speeds: { [aircraft]: { v1: valueOf(speeds.v1), vr: valueOf(speeds.vr) } } }, "Speeds saved");
 });
+units.addEventListener("change", async ({ target }) => {
+  if (!(await save({ units: { [target.name]: target.value } }, "Units saved for all devices"))) openSettings();
+});
 limits.addEventListener("submit", (event) => {
   event.preventDefault();
-  save({ reserve_kg: valueOf(limits.reserve_kg), bank_limit_deg: valueOf(limits.bank_limit_deg) }, "Limits saved");
+  const changes = { bank_limit_deg: valueOf(limits.bank_limit_deg) };
+  // Only when edited, so converting back and forth never shifts the stored value.
+  if (limits.reserve.value !== reserveShown) {
+    const reserve = valueOf(limits.reserve);
+    changes.reserve_kg = reserve === null ? null : toKg(reserve);
+  }
+  save(changes, "Limits saved");
 });
 document.getElementById("test-voice").addEventListener("click", testVoice);

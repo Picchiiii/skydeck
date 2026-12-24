@@ -118,7 +118,7 @@
         <section class="panel gauge">
           <h2>Fuel</h2>
           <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle id="fuel-ring" cx="50" cy="50" r="44" pathLength="100"/></svg>
-          <p><b class="value" data-field="fuel_kg">–</b> kg<br><b data-field="fuel_pct">–</b> of capacity</p>
+          <p><b class="value" data-field="fuel_kg">–</b> <span data-unit="weight">kg</span><br><b data-field="fuel_pct">–</b> of capacity</p>
           <p class="more">Burn <b data-trip="burn">–</b><br>Lasts <b data-trip="endurance">–</b></p>
         </section>
 
@@ -412,6 +412,34 @@
           <h2>Connect another device</h2>
           <div id="connect"></div>
         </section>
+        <section class="panel" id="device">
+          <h2>This device</h2>
+          <label class="check">Keep the screen on during a flight <input type="checkbox" id="keep-awake"></label>
+          <button type="button" class="primary" id="install" hidden>Install SkyDeck</button>
+          <p class="note" id="device-note"></p>
+          <ol id="https-steps" hidden>
+            <li><a class="button" href="/api/certificate">Download the certificate</a></li>
+            <li>Trust it on this device.
+              <details><summary>iPhone and iPad</summary>
+                <p>Use Safari for the download. Then open the Settings app, tap Profile Downloaded and install it. After that, go to General, About, Certificate Trust Settings and turn on SkyDeck.</p></details>
+              <details><summary>Android</summary>
+                <p>Open the Settings app and search for “CA certificate”. Choose Install anyway and pick skydeck.crt from your downloads. Android may then say that your network could be monitored. That is its standard text for every certificate you add yourself.</p></details>
+              <details><summary>Windows</summary>
+                <p>Open skydeck.crt, choose Install Certificate, Current User, and place it in Trusted Root Certification Authorities.</p></details>
+            </li>
+            <li>Open <a id="https-link" href="/"></a> and add it to your home screen.</li>
+          </ol>
+        </section>
+        <section class="panel">
+          <h2>Units</h2>
+          <form id="units" class="fields">
+            <label>Weight <select name="weight"><option value="kg">Kilograms</option><option value="lb">Pounds</option></select></label>
+            <label>Distance <select name="distance"><option value="nm">Nautical miles</option><option value="km">Kilometers</option></select></label>
+            <label>Temperature <select name="temperature"><option value="c">Celsius</option><option value="f">Fahrenheit</option></select></label>
+            <label>Air pressure <select name="pressure"><option value="hpa">hPa (QNH)</option><option value="inhg">inHg (altimeter)</option></select></label>
+          </form>
+          <p class="note">These apply to all devices. Altitudes stay in feet and speeds in knots, like the instruments. Flex temperatures stay in °C.</p>
+        </section>
         <section class="panel">
           <h2>Remote controls</h2>
           <form id="pin-form" class="fields" hidden>
@@ -441,6 +469,7 @@
           <h2>Takeoff speeds</h2>
           <form id="speeds" class="fields">
             <p class="note" id="speeds-aircraft"></p>
+            <p class="note" id="speeds-now"></p>
             <label>V1, kt <input name="v1" type="number" inputmode="numeric" min="20" max="250"></label>
             <label>Rotate, kt <input name="vr" type="number" inputmode="numeric" min="20" max="250"></label>
             <button>Save speeds</button>
@@ -449,7 +478,7 @@
         <section class="panel">
           <h2>Limits</h2>
           <form id="limits" class="fields">
-            <label>Reserve fuel, kg <input name="reserve_kg" type="number" inputmode="numeric" min="0" max="200000"></label>
+            <label><span>Reserve fuel, <span data-unit="weight">kg</span></span> <input name="reserve" type="number" inputmode="numeric" min="0" max="440000"></label>
             <label>Bank angle, ° <input name="bank_limit_deg" type="number" inputmode="numeric" min="10" max="90" required></label>
             <button>Save limits</button>
           </form>

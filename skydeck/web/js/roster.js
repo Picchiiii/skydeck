@@ -1,7 +1,7 @@
 /** The roster page: what to fly next, the list, and the roster maker. */
 
 import { api, el, icon } from "./api.js";
-import { duration, number } from "./format.js";
+import { distance, duration, number } from "./format.js";
 
 const FORM_KEY = "skydeck-roster-maker";
 const ICAO_TYPE = /^[A-Z][A-Z0-9]{2,3}$/;
@@ -78,7 +78,7 @@ function drawNext(duty) {
       el("span", { class: "leg-line", "aria-hidden": "true" }, icon("plane")),
       el("b", { text: duty.destination })),
     el("p", { class: "leg-names" }, el("span", { text: duty.origin_city }), el("span", { text: duty.destination_city })),
-    el("p", { class: "note", text: `${about(duty)}, ${number(duty.distance_nm)} NM` }),
+    el("p", { class: "note", text: `${about(duty)}, ${distance(duty.distance_nm)}` }),
     el("div", { class: "fields" },
       el("a", { href: simbriefLink(duty), target: "_blank", rel: "noopener noreferrer", text: "Plan in SimBrief" }), plan),
   );

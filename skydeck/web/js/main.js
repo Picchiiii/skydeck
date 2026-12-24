@@ -6,11 +6,13 @@ import { Connection } from "./connection.js";
 import { openControls, updateControls, updateStatus } from "./controls.js";
 import { showAlert, showLanding, updateCopilot } from "./copilot.js";
 import { render } from "./dashboard.js";
+import { updateAwake } from "./device.js";
 import { openLogbook } from "./logbook.js";
 import { openMap, reloadTrail, updatePosition, updateRoute } from "./map.js";
 import { closeReplay, openReplay } from "./replay.js";
 import { openRoster, updateRoster } from "./roster.js";
-import { openSettings, updateAircraft } from "./settings.js";
+import { openSettings, updateAircraft, updateSpeeds } from "./settings.js";
+import { setUnits } from "./units.js";
 
 const NOTICES = {
   offline: ["Can’t reach SkyDeck", "Check that SkyDeck is running on your PC and that this device is on the same Wi-Fi. Trying again…"],
@@ -23,6 +25,7 @@ const NOTICES = {
 const LINKS = { offline: "Not connected", waiting: "Waiting for MSFS", loading: "MSFS connected", menu: "MSFS connected", paused: "Paused", live: "Live" };
 
 let mock = false;
+let trip = {}; // newest co-pilot message
 let live = {}; // newest telemetry, also while a replay uses the flight display
 
 function show(telemetry) {
@@ -34,12 +37,14 @@ function showState(state) {
   const [title, text] = NOTICES[state];
   document.body.dataset.state = state;
   updateStatus(state);
+  updateAwake(state);
   document.getElementById("notice-title").textContent = title;
   document.getElementById("notice-text").textContent = text;
   document.getElementById("link").textContent = LINKS[state] + (mock && state !== "offline" ? " (mock flight)" : "");
   if (state === "offline" || state === "waiting") {
     show({});
-    updateCopilot({});
+    trip = {};
+    updateCopilot(trip);
   }
 }
 
@@ -56,11 +61,19 @@ const handlers = {
     updateAircraft(data);
     updateControls(data);
   },
+  units(data) {
+    if (!setUnits(data)) return;
+    show(live);
+    updateCopilot(trip);
+    OPENED[document.body.dataset.view]();
+  },
   copilot(data) {
+    trip = data;
     updateCopilot(data);
     updateRoute(data);
     updateBriefing(data);
     updateRoster(data);
+    updateSpeeds(data);
   },
   checklist: updateChecklist,
   alert: showAlert,
