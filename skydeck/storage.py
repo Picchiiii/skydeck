@@ -48,6 +48,7 @@ CREATE TABLE plan (
     id INTEGER PRIMARY KEY CHECK (id = 1), current TEXT, finished_id TEXT
 );
 """,
+    "CREATE TABLE access (id INTEGER PRIMARY KEY CHECK (id = 1), pin_hash TEXT);",
 )
 
 CSV_COLUMNS = (
@@ -140,6 +141,10 @@ class Storage:
             (plan.model_dump_json() if plan else None, finished_id),
         )
 
+    def save_pin(self, pin_hash: str | None) -> None:
+        """Store the hash of the control PIN."""
+        self._write("INSERT OR REPLACE INTO access VALUES (1, ?)", (pin_hash,))
+
     # --- Reading (call through ``submit``) ------------------------------------
 
     def load_settings(self) -> Settings:
@@ -164,6 +169,11 @@ class Storage:
             log.exception("The saved plan is not valid; ignoring it")
             plan = None
         return plan, row["finished_id"]
+
+    def load_pin(self) -> str | None:
+        """Return the hash of the control PIN."""
+        row = self._db.execute("SELECT pin_hash FROM access").fetchone()
+        return row["pin_hash"] if row else None
 
     def logbook(self) -> dict[str, Any]:
         """Return totals, flights and landings, newest first."""

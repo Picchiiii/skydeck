@@ -59,6 +59,11 @@ class Telemetry:
     ap_heading_target_deg: float | None
     ap_altitude_target_ft: float | None
     ap_speed_target_kt: float | None
+    light_landing: bool | None
+    light_taxi: bool | None
+    light_strobe: bool | None
+    light_beacon: bool | None
+    light_nav: bool | None
     fuel_kg: float | None
     fuel_pct: float | None
     wind_dir_deg: float | None
@@ -165,6 +170,11 @@ def build_telemetry(raw: RawValues) -> Telemetry:
         ap_heading_target_deg=num("ap_heading_target", 0),
         ap_altitude_target_ft=num("ap_altitude_target", 0),
         ap_speed_target_kt=num("ap_speed_target", 0),
+        light_landing=flag("light_landing"),
+        light_taxi=flag("light_taxi"),
+        light_strobe=flag("light_strobe"),
+        light_beacon=flag("light_beacon"),
+        light_nav=flag("light_nav"),
         fuel_kg=num("fuel_weight", 1, LB_TO_KG),
         fuel_pct=fuel_pct,
         wind_dir_deg=wind_dir,

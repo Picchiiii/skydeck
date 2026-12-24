@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import queue
 import threading
+import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from enum import StrEnum
@@ -55,6 +57,8 @@ class RatePolicy:
         return RATE_NORMAL
 
 
+MAX_COMMAND_AGE_S = 2.0
+
 SampleCallback = Callable[[RawValues], None]
 StatusCallback = Callable[[SimStatus], None]
 
@@ -71,6 +75,7 @@ class SimSource(ABC):
         self._on_status = on_status
         self._status: SimStatus | None = None
         self._stop = threading.Event()
+        self._commands: queue.SimpleQueue[tuple[float, str, int | None]] = queue.SimpleQueue()
         self._thread = threading.Thread(target=self._run, name=type(self).__name__, daemon=True)
 
     def start(self) -> None:
@@ -81,6 +86,29 @@ class SimSource(ABC):
         """Ask the thread to finish and wait briefly for it."""
         self._stop.set()
         self._thread.join(timeout=3)
+
+    def send(self, command: str, value: int | None = None) -> None:
+        """Pass a command to the simulator. Can be called from any thread.
+
+        Args:
+            command: Key from ``events.toml``.
+            value: Number for commands that take one.
+        """
+        self._commands.put((time.monotonic(), command, value))
+
+    def _waiting_commands(self) -> list[tuple[str, int | None]]:
+        """Take the commands to run now.
+
+        Late ones are dropped: after a lost connection, moving the gear lever
+        as asked for a minute ago would be dangerous.
+        """
+        oldest = time.monotonic() - MAX_COMMAND_AGE_S
+        commands = []
+        while not self._commands.empty():
+            sent, command, value = self._commands.get_nowait()
+            if sent >= oldest:
+                commands.append((command, value))
+        return commands
 
     def _set_status(self, status: SimStatus) -> None:
         """Report a status, but only when it changes."""

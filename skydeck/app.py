@@ -14,7 +14,9 @@ from starlette.responses import Response
 from starlette.types import Scope
 
 from skydeck import __version__
-from skydeck.api import routes, ws
+from skydeck.access import Access
+from skydeck.api import controls, routes, ws
+from skydeck.controls import Controls
 from skydeck.flight.checklists import ChecklistRunner, load_library
 from skydeck.flight.dispatcher import Dispatcher
 from skydeck.flight.geo import Airports
@@ -82,6 +84,7 @@ def create_app(
             storage.save_plan(tracker.plan, tracker.finished_plan_id)
         hub.send_copilot()
 
+    simulator = Controls(hub)
     dispatcher = Dispatcher(tracker, plan_changed, hub.broadcast)
 
     @asynccontextmanager
@@ -92,6 +95,7 @@ def create_app(
             lambda raw: loop.call_soon_threadsafe(hub.on_sample, raw),
             lambda status: loop.call_soon_threadsafe(hub.on_status, status),
         )
+        simulator.source = source
         source.start()
         background = asyncio.create_task(dispatcher.run())
         yield
@@ -114,11 +118,14 @@ def create_app(
     app.state.port = port
     app.state.airports = airports
     app.state.storage = storage
+    app.state.controls = simulator
+    app.state.access = Access(storage.submit(storage.load_pin).result(), storage.save_pin)
     app.state.own_checklists = own_checklists
     app.state.dispatcher = dispatcher
     app.state.plan_changed = plan_changed
     app.add_middleware(LanOnlyMiddleware)
     app.include_router(routes.router)
+    app.include_router(controls.router)
     app.include_router(ws.router)
     # Last, because it matches every remaining path.
     app.mount("/", WebFiles(directory=WEB_DIR, html=True), name="web")

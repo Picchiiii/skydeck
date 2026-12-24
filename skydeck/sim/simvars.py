@@ -36,6 +36,23 @@ class SimVar:
 
 
 @dataclass(frozen=True, slots=True)
+class SimEvent:
+    """One event to send to the simulator.
+
+    Attributes:
+        key: Command inside SkyDeck.
+        event: SimConnect event name.
+        value: Fixed parameter, or None to use the value of the command.
+        use: What the event does.
+    """
+
+    key: str
+    event: str
+    value: int | None = None
+    use: str = ""
+
+
+@dataclass(frozen=True, slots=True)
 class AircraftProfile:
     """Per-aircraft adjustments, chosen by matching the aircraft title.
 
@@ -45,6 +62,7 @@ class AircraftProfile:
         match: Compiled pattern tested against the title.
         priority: Higher wins when several profiles match.
         overrides: Replacement ``(var, unit)`` by SimVar key.
+        events: Replacement event names by command.
     """
 
     id: str
@@ -52,6 +70,7 @@ class AircraftProfile:
     match: re.Pattern[str]
     priority: int
     overrides: dict[str, tuple[str, str]]
+    events: dict[str, str]
 
 
 def load_simvars(path: Path = DATA_DIR / "simvars.toml") -> dict[str, SimVar]:
@@ -76,6 +95,19 @@ def load_simvars(path: Path = DATA_DIR / "simvars.toml") -> dict[str, SimVar]:
     return result
 
 
+def load_events(path: Path = DATA_DIR / "events.toml") -> dict[str, SimEvent]:
+    """Read the event list.
+
+    Args:
+        path: TOML file to read.
+
+    Returns:
+        Events by command.
+    """
+    raw = tomllib.loads(path.read_text(encoding="utf-8"))
+    return {key: SimEvent(key, e["event"], e.get("value"), e["use"]) for key, e in raw.items()}
+
+
 def load_profiles(
     simvars: dict[str, SimVar], directory: Path = DATA_DIR / "aircraft"
 ) -> list[AircraftProfile]:
@@ -89,9 +121,10 @@ def load_profiles(
         Profiles in the order they should be tried.
 
     Raises:
-        ValueError: If a profile overrides a key that does not exist.
+        ValueError: If a profile overrides a key or command that does not exist.
     """
     profiles = []
+    known_events = load_events().keys()
     for path in sorted(directory.glob("*.toml")):
         raw: dict[str, Any] = tomllib.loads(path.read_text(encoding="utf-8"))
         overrides = {}
@@ -99,6 +132,9 @@ def load_profiles(
             if key not in simvars:
                 raise ValueError(f"{path.name}: unknown SimVar key '{key}'")
             overrides[key] = (entry["var"], entry.get("unit", simvars[key].unit))
+        events = raw.get("events", {})
+        if unknown := events.keys() - known_events:
+            raise ValueError(f"{path.name}: unknown command '{min(unknown)}'")
         profiles.append(
             AircraftProfile(
                 id=path.stem,
@@ -106,6 +142,7 @@ def load_profiles(
                 match=re.compile(raw["match"], re.IGNORECASE),
                 priority=raw.get("priority", 0),
                 overrides=overrides,
+                events=events,
             )
         )
     return sorted(profiles, key=lambda p: -p.priority)

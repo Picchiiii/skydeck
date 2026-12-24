@@ -19,6 +19,7 @@ from typing import Any
 
 from skydeck.sim.simvars import (
     AircraftProfile,
+    SimEvent,
     SimVar,
     apply_profile,
     find_profile,
@@ -53,6 +54,10 @@ DATATYPE_STRING256 = 9
 STRING_SIZE = 256
 UNUSED = 0xFFFFFFFF
 USER_OBJECT = 0
+
+FIRST_EVENT_ID = 2000  # ids for events we send
+PRIORITY_HIGHEST = 1
+FLAG_GROUPID_IS_PRIORITY = 0x10
 
 # SIMCONNECT_RECV_SIMOBJECT_DATA is ten DWORDs followed by the values.
 DATA_HEADER = struct.Struct("<10I")
@@ -98,6 +103,7 @@ class SimConnectSource(SimSource):
         on_status: StatusCallback,
         simvars: dict[str, SimVar],
         profiles: list[AircraftProfile],
+        events: dict[str, SimEvent],
         dll: Any = None,
     ) -> None:
         """Create the source.
@@ -107,11 +113,13 @@ class SimConnectSource(SimSource):
             on_status: Receives status changes.
             simvars: Variables to read.
             profiles: Aircraft profiles.
+            events: Events that can be sent, by command.
             dll: SimConnect bindings; loaded on first use when None. Tests pass a fake.
         """
         super().__init__(on_sample, on_status)
         self._simvars = simvars
         self._profiles = profiles
+        self._events = events
         self._dll = dll
         self._inbox: list[bytes] = []
         self._reset()
@@ -127,6 +135,8 @@ class SimConnectSource(SimSource):
         self._active_vars: list[SimVar] = []
         self._send_ids: dict[int, SimVar] = {}
         self._rejected: set[str] = set()
+        self._event_ids: dict[str, int] = {}  # by event name
+        self._event_packets: dict[int, str] = {}
         self._profile: AircraftProfile | None = None
         self._rates = RatePolicy()
         self._rate_hz = RATE_PARKED
@@ -177,6 +187,7 @@ class SimConnectSource(SimSource):
                 wait_ms = max(1, int((next_poll - now) * 1000))
                 kernel32.WaitForSingleObject(signal, min(wait_ms, 200))
                 self._drain()
+                self._transmit()
                 self._update_status()
         finally:
             try:
@@ -228,6 +239,29 @@ class SimConnectSource(SimSource):
             0,
         )
 
+    def _transmit(self) -> None:
+        """Send waiting commands as simulator events."""
+        for command, value in self._waiting_commands():
+            event = self._events[command]
+            name = self._profile.events.get(command, event.event) if self._profile else event.event
+            if name not in self._event_ids:
+                number = FIRST_EVENT_ID + len(self._event_ids)
+                self._event_ids[name] = number
+                self._dll.MapClientEventToSimEvent(self._handle, number, name.encode())
+                packet = wintypes.DWORD()
+                self._dll.GetLastSentPacketID(self._handle, ctypes.byref(packet))
+                self._event_packets[packet.value] = name
+            data = event.value if event.value is not None else value or 0
+            log.debug("Sending %s %d", name, data)
+            self._dll.TransmitClientEvent(
+                self._handle,
+                USER_OBJECT,
+                self._event_ids[name],
+                data,
+                PRIORITY_HIGHEST,
+                FLAG_GROUPID_IS_PRIORITY,
+            )
+
     # --- Replies --------------------------------------------------------------
 
     def _receive(self, data: Any, size: int, _context: Any) -> None:
@@ -263,6 +297,9 @@ class SimConnectSource(SimSource):
             self._quit = True
 
     def _handle_exception(self, code: int, send_id: int) -> None:
+        if name := self._event_packets.get(send_id):
+            log.warning("MSFS does not know the event '%s'", name)
+            return
         var = self._send_ids.get(send_id)
         if var is None:
             log.debug("SimConnect exception %d (packet %d)", code, send_id)

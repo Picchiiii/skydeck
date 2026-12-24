@@ -1,0 +1,113 @@
+# Every event SkyDeck can send to the simulator, by command. Names are from the
+# MSFS SDK documentation (Event IDs). Aircraft profiles can replace them.
+#
+# event = SimConnect event name
+# value = fixed parameter; commands without one send 0 or the value from the user
+# use   = what it does
+
+[gear_up]
+event = "GEAR_UP"
+use = "Gear lever up"
+
+[gear_down]
+event = "GEAR_DOWN"
+use = "Gear lever down"
+
+[flaps_more]
+event = "FLAPS_INCR"
+use = "Flaps one step out"
+
+[flaps_less]
+event = "FLAPS_DECR"
+use = "Flaps one step in"
+
+[parking_brake_on]
+event = "PARKING_BRAKE_SET"
+value = 1
+use = "Parking brake set"
+
+[parking_brake_off]
+event = "PARKING_BRAKE_SET"
+value = 0
+use = "Parking brake released"
+
+# The parameter of the light events is a circuit; 0 means all.
+[light_landing_on]
+event = "LANDING_LIGHTS_ON"
+use = "Landing lights on"
+
+[light_landing_off]
+event = "LANDING_LIGHTS_OFF"
+use = "Landing lights off"
+
+[light_taxi_on]
+event = "TAXI_LIGHTS_ON"
+use = "Taxi lights on"
+
+[light_taxi_off]
+event = "TAXI_LIGHTS_OFF"
+use = "Taxi lights off"
+
+[light_strobe_on]
+event = "STROBES_ON"
+use = "Strobe lights on"
+
+[light_strobe_off]
+event = "STROBES_OFF"
+use = "Strobe lights off"
+
+[light_beacon_on]
+event = "BEACON_LIGHTS_ON"
+use = "Beacon on"
+
+[light_beacon_off]
+event = "BEACON_LIGHTS_OFF"
+use = "Beacon off"
+
+[light_nav_on]
+event = "NAV_LIGHTS_ON"
+use = "Navigation lights on"
+
+[light_nav_off]
+event = "NAV_LIGHTS_OFF"
+use = "Navigation lights off"
+
+[ap_on]
+event = "AUTOPILOT_ON"
+use = "Autopilot on"
+
+[ap_off]
+event = "AUTOPILOT_OFF"
+use = "Autopilot off"
+
+[ap_heading_mode]
+event = "AP_HDG_HOLD_ON"
+use = "Follow the selected heading"
+
+[ap_nav_mode]
+event = "AP_NAV1_HOLD_ON"
+use = "Follow the navigation route"
+
+[ap_approach_mode]
+event = "AP_APR_HOLD_ON"
+use = "Approach mode"
+
+[ap_heading]
+event = "HEADING_BUG_SET"
+use = "Selected heading, degrees"
+
+[ap_altitude]
+event = "AP_ALT_VAR_SET_ENGLISH"
+use = "Selected altitude, feet"
+
+[ap_speed]
+event = "AP_SPD_VAR_SET"
+use = "Selected speed, knots"
+
+[pause]
+event = "PAUSE_ON"
+use = "Pause the simulator"
+
+[resume]
+event = "PAUSE_OFF"
+use = "Continue the simulator"

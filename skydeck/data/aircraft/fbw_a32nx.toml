@@ -10,3 +10,15 @@ ap_master = { var = "L:A32NX_AUTOPILOT_ACTIVE", unit = "number" }
 ap_autothrottle = { var = "L:A32NX_AUTOTHRUST_STATUS", unit = "number" }
 flaps_index = { var = "L:A32NX_FLAPS_HANDLE_INDEX", unit = "number" }
 parking_brake = { var = "L:A32NX_PARK_BRAKE_LEVER_POS", unit = "number" }
+
+# From FlyByWire's a320-events.md. AP 1 is a push button, so SkyDeck only sends
+# it while the autopilot is off.
+[events]
+ap_on = "A32NX.FCU_AP_1_PUSH"
+ap_off = "A32NX.FCU_AP_DISCONNECT_PUSH"
+ap_heading_mode = "A32NX.FCU_HDG_PULL"
+ap_nav_mode = "A32NX.FCU_HDG_PUSH"
+ap_approach_mode = "A32NX.FCU_APPR_PUSH"
+ap_heading = "A32NX.FCU_HDG_SET"
+ap_altitude = "A32NX.FCU_ALT_SET"
+ap_speed = "A32NX.FCU_SPD_SET"

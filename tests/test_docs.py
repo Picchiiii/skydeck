@@ -5,7 +5,7 @@ from dataclasses import fields
 from pathlib import Path
 
 from skydeck import __version__
-from skydeck.sim.simvars import load_profiles, load_simvars
+from skydeck.sim.simvars import load_events, load_profiles, load_simvars
 from skydeck.sim.telemetry import Telemetry
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,6 +26,16 @@ def test_simvars_page_lists_every_variable():
     for profile in load_profiles(simvars):
         for key, (var, _unit) in profile.overrides.items():
             assert f"| `{key}` | `{var}` |" in page
+
+
+def test_simvars_page_lists_every_event():
+    page = read("docs/SIMVARS.md")
+    for e in load_events().values():
+        value = "" if e.value is None else f" with {e.value}"
+        assert f"| `{e.key}` | `{e.event}`{value} | {e.use} |" in page
+    for profile in load_profiles(load_simvars()):
+        for command, event in profile.events.items():
+            assert f"| `{command}` | `{event}` |" in page
 
 
 def test_api_page_lists_every_telemetry_field():

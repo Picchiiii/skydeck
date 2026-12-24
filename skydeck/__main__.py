@@ -18,7 +18,7 @@ from skydeck.app import SourceFactory, create_app
 from skydeck.doctor import run_checks, warn_about_firewall
 from skydeck.network import is_local_address, lan_addresses, port_is_free
 from skydeck.sim.mock import MOCK_STARTS, MockSource
-from skydeck.sim.simvars import load_profiles, load_simvars
+from skydeck.sim.simvars import load_events, load_profiles, load_simvars
 from skydeck.storage import data_dir
 
 log = logging.getLogger("skydeck")
@@ -93,7 +93,10 @@ def source_factory(args: argparse.Namespace) -> SourceFactory:
 
     simvars = load_simvars()
     profiles = load_profiles(simvars)
-    return lambda on_sample, on_status: SimConnectSource(on_sample, on_status, simvars, profiles)
+    events = load_events()
+    return lambda on_sample, on_status: SimConnectSource(
+        on_sample, on_status, simvars, profiles, events
+    )
 
 
 def print_banner(args: argparse.Namespace) -> None:

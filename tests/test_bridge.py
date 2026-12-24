@@ -18,7 +18,7 @@ from skydeck.sim.bridge import (
     decode_sample,
     order_vars,
 )
-from skydeck.sim.simvars import SimVar, load_profiles, load_simvars
+from skydeck.sim.simvars import SimVar, load_events, load_profiles, load_simvars
 from skydeck.sim.source import SimStatus
 
 windows_only = pytest.mark.skipif(sys.platform != "win32", reason="uses the Windows API")
@@ -43,6 +43,7 @@ class FakeDll:
 
     def __init__(self, title="Cessna", unknown=(), running=True):
         self.title, self.unknown, self.running = title, set(unknown), running
+        self.events, self.sent = {}, []
         self.queue, self.definitions, self.packet, self.opened = [], {}, 0, 0
 
     def Open(self, *_):
@@ -53,6 +54,16 @@ class FakeDll:
 
     def Close(self, *_): ...
     def SubscribeToSystemEvent(self, *_): ...
+
+    def MapClientEventToSimEvent(self, _handle, number, name):
+        self.packet += 1
+        self.events[number] = name.decode()
+        if name.decode() in self.unknown:
+            self.queue.append(short_message(1, 7, self.packet, 0))
+
+    def TransmitClientEvent(self, _handle, _object, number, value, *_):
+        self.packet += 1
+        self.sent.append((self.events[number], value))
 
     def ClearDataDefinition(self, _handle, definition):
         self.definitions.pop(definition)
@@ -110,10 +121,11 @@ def run(monkeypatch):
     def start(dll):
         recorder, simvars = Recorder(), load_simvars()
         source = SimConnectSource(
-            recorder.sample, recorder.status, simvars, load_profiles(simvars), dll
+            recorder.sample, recorder.status, simvars, load_profiles(simvars), load_events(), dll
         )
         source.start()
         started.append(source)
+        recorder.source = source
         return recorder
 
     yield start
@@ -196,6 +208,50 @@ def test_pause_and_menu_states(run):
         recorder.wait(lambda expected=expected: recorder.statuses[-1:] == [expected])
 
 
+def wait_for_sent(recorder, dll, count):
+    recorder.wait(lambda: len(dll.sent) >= count)  # samples keep arriving meanwhile
+    return dll.sent
+
+
+@windows_only
+def test_commands_become_events(run):
+    dll = FakeDll()
+    recorder = run(dll)
+    recorder.wait(lambda: recorder.samples)
+    for command, value in [("parking_brake_on", None), ("ap_heading", 270), ("gear_up", None)]:
+        recorder.source.send(command, value)
+    expected = [("PARKING_BRAKE_SET", 1), ("HEADING_BUG_SET", 270), ("GEAR_UP", 0)]
+    assert wait_for_sent(recorder, dll, 3) == expected
+    recorder.source.send("parking_brake_off")
+    assert wait_for_sent(recorder, dll, 4)[-1] == ("PARKING_BRAKE_SET", 0)
+    assert len(dll.events) == 3  # each name is registered once
+
+
+@windows_only
+def test_profile_replaces_events(run):
+    dll = FakeDll(title="FlyByWire A32NX", unknown=["A32NX.FCU_AP_1_PUSH"])
+    recorder = run(dll)
+    recorder.wait(lambda: recorder.samples)
+    recorder.source.send("ap_on")
+    recorder.source.send("ap_altitude", 12000)
+    sent = wait_for_sent(recorder, dll, 2)
+    assert sent == [("A32NX.FCU_AP_1_PUSH", 0), ("A32NX.FCU_ALT_SET", 12000)]
+    count = len(recorder.samples)
+    recorder.wait(lambda: len(recorder.samples) > count + 2)  # goes on after the rejection
+
+
+@windows_only
+def test_late_commands_are_dropped(run, monkeypatch):
+    dll = FakeDll(running=False)
+    recorder = run(dll)
+    recorder.wait(lambda: recorder.statuses)
+    recorder.source.send("gear_up")
+    monkeypatch.setattr("skydeck.sim.source.MAX_COMMAND_AGE_S", -1.0)
+    dll.running = True
+    recorder.wait(lambda: len(recorder.samples) > 2)
+    assert dll.sent == []
+
+
 @windows_only
 def test_real_dll_loads_and_reports_a_missing_sim():
     """Checks our argument types against the real bindings, without MSFS."""
@@ -203,5 +259,9 @@ def test_real_dll_loads_and_reports_a_missing_sim():
 
     dll = load_dll()
     assert callable(dll.DispatchProc(lambda *_: None))
-    for name in ("Open", "Close", "CallDispatch", "RequestDataOnSimObject", "GetLastSentPacketID"):
+    names = (
+        "Open", "Close", "CallDispatch", "RequestDataOnSimObject", "GetLastSentPacketID",
+        "MapClientEventToSimEvent", "TransmitClientEvent",
+    )  # fmt: skip
+    for name in names:
         assert hasattr(dll, name)

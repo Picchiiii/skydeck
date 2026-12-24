@@ -1,0 +1,165 @@
+"""Checks commands for the simulator, sends them and confirms the result."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from skydeck.hub import Hub
+from skydeck.sim.source import SimSource, SimStatus
+from skydeck.sim.telemetry import Telemetry
+
+log = logging.getLogger(__name__)
+
+CONFIRM_S = 3.0
+CHECK_EVERY_S = 0.1
+BRAKE_LIMIT_KT = 5.0
+
+
+class ControlError(Exception):
+    """A command was refused. The message can be shown to the user."""
+
+
+# Whether the aircraft is in the wanted state; None if it does not say.
+Reached = Callable[[Telemetry, int], bool | None]
+
+
+def _state(field: str, wanted: bool) -> Reached:
+    def reached(t: Telemetry, _value: int) -> bool | None:
+        now = getattr(t, field)
+        return None if now is None else now is wanted
+
+    return reached
+
+
+def _target(field: str, tolerance: float, turn: int = 0) -> Reached:
+    def reached(t: Telemetry, value: int) -> bool | None:
+        now = getattr(t, field)
+        if now is None:
+            return None
+        off = abs(now - value)
+        return (min(off % turn, turn - off % turn) if turn else off) <= tolerance
+
+    return reached
+
+
+def _gear_up(t: Telemetry) -> str | None:
+    if t.gear_retractable is False:
+        return "This aircraft has fixed gear."
+    return None if t.on_ground is False else "The gear stays down on the ground."
+
+
+def _gear_down(t: Telemetry) -> str | None:
+    return "This aircraft has fixed gear." if t.gear_retractable is False else None
+
+
+def _brake(t: Telemetry) -> str | None:
+    slow = t.on_ground and t.gs_kt is not None and t.gs_kt < BRAKE_LIMIT_KT
+    return None if slow else "Stop before you set the parking brake."
+
+
+def _more_flaps(t: Telemetry) -> str | None:
+    full = t.flaps_index is not None and t.flaps_max is not None and t.flaps_index >= t.flaps_max
+    return "The flaps are fully extended." if full else None
+
+
+def _less_flaps(t: Telemetry) -> str | None:
+    return "The flaps are up." if t.flaps_index == 0 else None
+
+
+@dataclass(frozen=True)
+class Control:
+    """Rules for one command."""
+
+    reached: Reached | None = None
+    refuse: Callable[[Telemetry], str | None] | None = None
+    limits: tuple[int, int] | None = None  # only for commands with a value
+
+
+CONTROLS: dict[str, Control] = {
+    "gear_up": Control(_state("gear_down", False), _gear_up),
+    "gear_down": Control(_state("gear_down", True), _gear_down),
+    "flaps_more": Control(None, _more_flaps),
+    "flaps_less": Control(None, _less_flaps),
+    "parking_brake_on": Control(_state("parking_brake", True), _brake),
+    "parking_brake_off": Control(_state("parking_brake", False)),
+    **{
+        f"light_{name}_{word}": Control(_state(f"light_{name}", on))
+        for name in ("landing", "taxi", "strobe", "beacon", "nav")
+        for word, on in (("on", True), ("off", False))
+    },
+    "ap_on": Control(_state("ap_master", True)),
+    "ap_off": Control(_state("ap_master", False)),
+    "ap_heading_mode": Control(_state("ap_heading", True)),
+    "ap_nav_mode": Control(_state("ap_nav", True)),
+    "ap_approach_mode": Control(_state("ap_approach", True)),
+    "ap_heading": Control(_target("ap_heading_target_deg", 1, 360), limits=(0, 360)),
+    "ap_altitude": Control(_target("ap_altitude_target_ft", 50), limits=(0, 60_000)),
+    "ap_speed": Control(_target("ap_speed_target_kt", 1), limits=(40, 600)),
+    "pause": Control(),
+    "resume": Control(),
+}
+
+
+class Controls:
+    """Runs commands from browsers. Who may do so is checked before."""
+
+    def __init__(self, hub: Hub) -> None:
+        self._hub = hub
+        self.source: SimSource | None = None  # set when the source starts
+
+    async def run(self, command: str, value: int | None = None) -> str:
+        """Send a command and wait until the aircraft shows its effect.
+
+        Args:
+            command: Key of ``CONTROLS``.
+            value: Number for commands that take one.
+
+        Returns:
+            ``done``, ``already`` if there was nothing to do, or ``unconfirmed``
+            if the aircraft did not show the new state.
+
+        Raises:
+            ControlError: If the command is not possible now.
+        """
+        control = CONTROLS[command]
+        if control.limits:
+            low, high = control.limits
+            if value is None or not low <= value <= high:
+                raise ControlError(f"Enter a number from {low:,} to {high:,}.")
+        elif value is not None:
+            raise ControlError("This command takes no number.")
+        check = self._check_for(command, control, value or 0)
+        if check():
+            return "already"
+        if not self.source:
+            raise ControlError("The simulator is not connected.")
+        self.source.send(command, value)
+        for _ in range(round(CONFIRM_S / CHECK_EVERY_S)):
+            await asyncio.sleep(CHECK_EVERY_S)
+            if check():
+                return "done"
+        log.info("The aircraft did not confirm %s", command)
+        return "unconfirmed"
+
+    def _check_for(self, command: str, control: Control, value: int) -> Callable[[], bool | None]:
+        """Refuse what is not possible now; return a test for the wanted state."""
+        hub = self._hub
+        if command in ("pause", "resume"):
+            if hub.status not in (SimStatus.LIVE, SimStatus.PAUSED):
+                raise ControlError("No flight is active.")
+            wanted = SimStatus.PAUSED if command == "pause" else SimStatus.LIVE
+            return lambda: hub.status is wanted
+        if hub.status is SimStatus.PAUSED:
+            raise ControlError("The simulator is paused. Continue first.")
+        before = hub.telemetry
+        if hub.status is not SimStatus.LIVE or before is None:
+            raise ControlError("No flight is active.")
+        if control.refuse and (reason := control.refuse(before)):
+            raise ControlError(reason)
+        if control.reached is None:  # flaps move by steps
+            start = before.flaps_index
+            return lambda: start is not None and (hub.telemetry or before).flaps_index != start
+        return lambda: control.reached(hub.telemetry or before, value)

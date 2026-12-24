@@ -140,6 +140,8 @@ class MockFlight:
         self.rate = 1.0
         self._fuel_kg = 6_200.0
         self._gear = 1.0
+        # Raw values set by remote control, until the next stage of the flight.
+        self._set: dict[str, float] = {}
 
     # --- Derived values -------------------------------------------------------
 
@@ -199,6 +201,7 @@ class MockFlight:
 
     def _enter(self, stage: Stage) -> None:
         self.stage = stage
+        self._set.clear()
         self._stage_since = self.elapsed
 
     @property
@@ -320,6 +323,8 @@ class MockFlight:
         return 900.0 if self._vs < -300 else 2_400.0
 
     def _gear_down(self) -> bool:
+        if "gear_handle" in self._set:
+            return self._set["gear_handle"] > 0.5
         if self.on_ground:
             return True
         return self.distance_to_go < 6.5 if self.descending else self._agl() < 100
@@ -335,8 +340,31 @@ class MockFlight:
             return 1 if self._agl() < 1_500 else 0
         return sum(self.distance_to_go < d for d in (12, 8, 6, 4.5))
 
+    def apply(self, command: str, value: int | None) -> None:
+        """Imitate the aircraft's answer to a remote control command."""
+        now = self.raw()
+        name, _, word = command.rpartition("_")
+        match command:
+            case "gear_up" | "gear_down":
+                self._set["gear_handle"] = float(command == "gear_down")
+            case "flaps_more" | "flaps_less":
+                step = 1 if command == "flaps_more" else -1
+                self._set["flaps_index"] = min(4.0, max(0.0, now["flaps_index"] + step))
+            case "ap_on" | "ap_off":
+                self._set["ap_master"] = float(command == "ap_on")
+            case "ap_heading_mode" | "ap_nav_mode" | "ap_approach_mode":
+                for mode in ("heading", "nav", "approach"):
+                    self._set[f"ap_{mode}_hold"] = float(command == f"ap_{mode}_mode")
+            case "ap_heading" | "ap_altitude" | "ap_speed":
+                self._set[f"{command}_target"] = float(value or 0)
+            case _ if word in ("on", "off"):  # lights and parking brake
+                self._set[name] = float(word == "on")
+
     def raw(self) -> dict[str, float | str]:
         """Return the current state as raw SimConnect values."""
+        return {**self._scripted(), **self._set}
+
+    def _scripted(self) -> dict[str, float | str]:
         lat, lon = self._position()
         wind_dir, wind_kt = self._wind()
         oat = 15 - self._altitude / 1000 * 1.98
@@ -381,6 +409,11 @@ class MockFlight:
             "ap_heading_target": round((self._path_bearing() - MAGNETIC_VARIATION) % 360),
             "ap_altitude_target": 4_000.0 if self.descending else CRUISE_FT,
             "ap_speed_target": self._target_speed(self._agl()),
+            "light_landing": float(not parked and self._altitude < 10_000),
+            "light_taxi": float(self.stage in (Stage.TAXI_OUT, Stage.TAXI_IN)),
+            "light_strobe": float(self.stage in (Stage.TAKEOFF, Stage.AIRBORNE, Stage.ROLLOUT)),
+            "light_beacon": float(self._engines_running()),
+            "light_nav": 1.0,
             "fuel_weight": self._fuel_kg / LB_TO_KG,
             "fuel_quantity": gallons,
             "fuel_capacity": FUEL_CAPACITY_GAL,
@@ -447,7 +480,13 @@ class MockSource(SimSource):
         rates = RatePolicy()
         behind = 0.0
         next_drop = time.monotonic() + self._drop_every_s
+        paused = False
         while not self._stop.is_set():
+            for command, value in self._waiting_commands():
+                if command in ("pause", "resume"):
+                    paused = command == "pause"
+                else:
+                    flight.apply(command, value)
             if self._drop_every_s and time.monotonic() >= next_drop:
                 log.info("Mock: simulating a lost connection for %.0f s", DROP_S)
                 self._set_status(SimStatus.WAITING)
@@ -455,10 +494,10 @@ class MockSource(SimSource):
                     return
                 next_drop = time.monotonic() + self._drop_every_s
             raw = flight.raw()
-            self._set_status(SimStatus.LIVE)
+            self._set_status(SimStatus.PAUSED if paused else SimStatus.LIVE)
             self._on_sample(raw)
             interval = 1 / rates.rate(raw, time.monotonic())
-            behind += interval * self._speed
+            behind += 0.0 if paused else interval * self._speed
             while behind >= STEP_S:
                 flight.step(STEP_S)
                 behind -= STEP_S

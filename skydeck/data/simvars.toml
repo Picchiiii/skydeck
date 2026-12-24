@@ -189,6 +189,31 @@ unit = "knots"
 use = "Selected speed"
 
 # --- Fuel -------------------------------------------------------------------
+[light_landing]
+var = "LIGHT LANDING"
+unit = "bool"
+use = "Landing lights"
+
+[light_taxi]
+var = "LIGHT TAXI"
+unit = "bool"
+use = "Taxi lights"
+
+[light_strobe]
+var = "LIGHT STROBE"
+unit = "bool"
+use = "Strobe lights"
+
+[light_beacon]
+var = "LIGHT BEACON"
+unit = "bool"
+use = "Beacon"
+
+[light_nav]
+var = "LIGHT NAV"
+unit = "bool"
+use = "Navigation lights"
+
 [fuel_weight]
 var = "FUEL TOTAL QUANTITY WEIGHT"
 unit = "pounds"
