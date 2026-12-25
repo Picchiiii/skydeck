@@ -140,6 +140,7 @@ main { width: min(66rem, 100% - 2 * var(--side)); margin: 0 auto; }
 .name { font-size: 1.25rem; font-weight: 750; font-stretch: 112%; }
 .lead { font-size: 1.2rem; line-height: 1.5; }
 .small { font-size: .95rem; }
+.small a { color: inherit; }
 
 .leg, .facts { margin-top: clamp(4rem, 14vh, 9rem); border-radius: 32px; background: var(--panel); }
 .leg { display: grid; justify-items: center; gap: 2rem; padding: 2rem 1.35rem; }
