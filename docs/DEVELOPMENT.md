@@ -53,6 +53,16 @@ Mock mode cannot prove that MSFS behaves as expected. With MSFS running, check t
 - <http://localhost:8420/api/docs> lists the REST API. This page alone loads files from the internet.
 - MSFS developer mode has a SimVar inspector for looking up variable names.
 
+## Screenshots
+
+```powershell
+.\.venv\Scripts\python -m pip install -e .[dev,build]
+.\.venv\Scripts\python tools\screenshots.py
+```
+
+This flies a simulated flight in a hidden browser and replaces every picture in `docs/images` in about a minute. Run it after a visible
+change and look at the result. The logbook in the pictures is made up, and the address is an example.
+
 ## Build the .exe
 
 ```powershell

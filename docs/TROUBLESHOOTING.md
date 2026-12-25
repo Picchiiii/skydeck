@@ -15,7 +15,7 @@ Go through these in order:
    that Windows treats the network as private.
 5. Did you once click **Cancel** in the firewall prompt? Windows then created blocking rules, which override
    allowing ones. In **Windows Defender Firewall > Advanced settings > Inbound Rules**, delete the blocking
-   rules for Python.
+   rules for Python and SkyDeck.
 6. Does the router separate devices? Look for "client isolation" or "AP isolation" and turn it off. Guest,
    hotel, campus and office networks often do this and you cannot change it. In that case use a mobile
    hotspot from the PC or phone.

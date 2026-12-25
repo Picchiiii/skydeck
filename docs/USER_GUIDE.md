@@ -1,7 +1,9 @@
 # User guide
 
-SkyDeck has six views: **Flight**, **Roster**, **Briefing**, **Checklist**, **Map** and **Logbook**. **Settings** are behind the button at the top right. The co-pilot strip above them stays visible
-in every view.
+SkyDeck has six views: **Flight**, **Roster**, **Briefing**, **Checklist**, **Map** and **Logbook**. **Settings** are behind the
+button at the top right. The co-pilot strip at the top stays visible in every view. The pictures show a simulated flight.
+
+![Flight view on a laptop](images/flight-laptop.webp)
 
 ## Before each flight
 
@@ -14,6 +16,8 @@ in every view.
 Everything else happens by itself.
 
 ## Briefing
+
+![Briefing with the plan and the weather at both airports](images/briefing-laptop.webp)
 
 Enter your SimBrief username or pilot ID once and tap **Import latest plan**. From then on, new plans load by themselves
 while you are parked, if they are less than a day old. A removed or completed plan does not come back by itself.
@@ -30,6 +34,8 @@ METAR and TAF as published.
 This is real-world weather. It matches the simulator only if MSFS uses live weather.
 
 ## Controls
+
+<img src="images/controls-phone.webp" width="280" alt="Controls on a phone">
 
 Use your phone to move the gear, flaps, lights, parking brake and autopilot, and to pause the simulator.
 
@@ -57,6 +63,8 @@ cockpit: many add-ons ignore standard commands or do not report their state.
 No aircraft has been tested in the simulator yet. Try each control on the ground first.
 
 ## Checklist
+
+<img src="images/checklist-phone.webp" width="280" alt="Checklist on a phone">
 
 SkyDeck picks the checklist from the aircraft's title and opens the right list as the flight moves on: cockpit
 preparation when parked, landing on the approach, and so on. Tap an item to tick it. When a list is finished, the next
@@ -88,6 +96,8 @@ airline. To use your airline's own, see [how to write checklists](CONFIGURATION.
 For the Fenix A320, flaps and parking brake are not ticked automatically, because their values are not confirmed.
 
 ## Roster
+
+<img src="images/roster-phone.webp" width="280" alt="Roster on a phone">
 
 The **Roster** page lists the flights you want to fly, for a virtual airline or for yourself.
 
@@ -144,6 +154,8 @@ The top of descent uses the distance along the planned route and the airport's e
 direct distance, so with detours you can start down a little later. For aerobatics or fighter jets, switch off Bank angle and Over 250 kt in Settings.
 
 ## Flight display
+
+<img src="images/flight-phone.webp" width="280" alt="Flight display during an approach">
 
 In the Flight view, the upper part (the left part in landscape) works like an aircraft's primary flight display. The blue and
 brown background is the horizon and moves with the aircraft. The yellow symbol is your aircraft: above the
@@ -202,11 +214,15 @@ simulator did not provide the value.
 
 ## Map
 
+<img src="images/map-phone.webp" width="280" alt="Map with the planned route">
+
 The orange line is your path and the blue line with dots is the planned route. Without a plan, or
 after you choose another destination, a dashed blue line leads straight there. Drag the map to look around,
 and tap **Follow aircraft** at the bottom right to return. Clear the search field to remove the destination. Map images need internet.
 
 ## Landing result
+
+<img src="images/landing-phone.webp" width="280" alt="Card with the landing result">
 
 A card appears a few seconds after touchdown, and the result goes into the logbook. The score starts from the
 touchdown rate:
@@ -223,6 +239,8 @@ Each bounce costs 8 points. Load above 1.5 g and bank above 5° cost points too.
 
 ## Logbook
 
+![Logbook with totals, touchdown rates and records](images/logbook-laptop.webp)
+
 Flights are saved from the initial climb until you park with the parking brake set or the engine off. If MSFS crashes,
 the flight up to that point is kept. A pause does not count as flying time. **Download as CSV** exports all flights.
 Simulated flights have a separate logbook. On the Map page, **My routes** draws every route you have flown.
@@ -234,6 +252,8 @@ Tap a flight to open it:
 - **Final approach** checks the last 1,000 ft, see below.
 - **Copy report** copies times, fuel and landing rate as text.
 - **Google Earth (KML)** and **GPX track** download the flight.
+
+![Replay with map, flight display and altitude profile](images/replay-laptop.webp)
 
 Flights from before version 0.7.0 have no recording. A long-haul flight takes about 0.2 MB.
 
@@ -266,4 +286,4 @@ Some airports need steeper or curved approaches, and fighters fly differently.
 | Fenix A320 | Flight data should work. Autopilot labels, flaps and parking brake can be wrong |
 | Other add-ons | Flight data should work. Autopilot and system states depend on the add-on |
 
-None of this has been confirmed in the simulator yet; 0.9.0 was tested in mock mode.
+None of this has been confirmed in the simulator yet; 1.0.0 was tested in mock mode.

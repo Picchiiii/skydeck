@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "0.9.0"}
+{"name": "SkyDeck", "version": "1.0.0"}
 ```
 
 ### GET /api/status
@@ -347,7 +347,7 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "0.9.0", "mock": false}}
+{"type": "hello", "data": {"version": "1.0.0", "mock": false}}
 ```
 
 ### units

@@ -4,6 +4,8 @@ Most settings are on the **Settings** page. Command line options and data files 
 
 ## Settings page
 
+![Settings page](images/settings-laptop.webp)
+
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | PIN | none | 4 to 12 digits for the [remote controls](USER_GUIDE.md#controls). Can be set only in a browser on the PC itself |
@@ -40,7 +42,7 @@ Usage: `.\start.bat [options]`, or `.\.venv\Scripts\python -m skydeck [options]`
 | `--host` | `0.0.0.0` | Address to listen on. `127.0.0.1` allows this PC only |
 | `--https` | off | Also serve HTTPS. `start-https.bat` adds this option. For the .exe, add it to a [shortcut](SETUP.md#8-install-it-as-an-app) |
 | `--https-port` | `8443` | Port for HTTPS. If you change it, change the firewall rule too |
-| `--lan-ip` | detected | Address shown in the QR code |
+| `--lan-ip` | detected | Address for other devices, if the detected one is wrong |
 | `--no-qr` | off | Do not print the QR code |
 | `--open`, `--no-open` | on for the .exe | Open the page in the default browser, or do not |
 | `--check` | | Check this PC for common problems and exit |

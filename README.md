@@ -1,60 +1,67 @@
 # SkyDeck
 
-![version](https://img.shields.io/badge/version-0.9.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-1.0.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 A co-pilot and live dashboard for Microsoft Flight Simulator 2020. SkyDeck runs on your gaming PC and shows
 your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing devices need only a browser.
 
-> Screenshots: _to be added in v1.0.0_
+![Flight view on a laptop: flight display, trip, fuel and wind](docs/images/flight-laptop.webp)
+
+| Controls | Checklist | Map | Landing result |
+| --- | --- | --- | --- |
+| ![Controls for gear, flaps and autopilot](docs/images/controls-phone.webp) | ![Checklist before the approach](docs/images/checklist-phone.webp) | ![Map with the planned route](docs/images/map-phone.webp) | ![Landing with a score of 81](docs/images/landing-phone.webp) |
+
+> **Status:** everything was tested with a simulated flight. It has not been confirmed inside MSFS yet, above all the remote controls and
+> add-on aircraft. See [aircraft support](docs/USER_GUIDE.md#aircraft-support).
 
 ## Features
 
-Available now:
+**In flight**
 
-- Co-pilot that speaks: V1 and rotate, height callouts, top of descent, and warnings for gear, speed, bank,
-  sink rate, stall, fuel and parking brake
+- Live flight display with speed, altitude, heading, attitude and autopilot modes, plus fuel, wind and aircraft systems
+- Co-pilot that speaks: V1 and rotate, height callouts, top of descent, and warnings for gear, speed, bank, sink rate, stall,
+  fuel and parking brake
 - Advice for every phase of flight, with descent rate and fuel on arrival
 - Remote controls for gear, flaps, lights, parking brake, autopilot and pause, protected by a PIN
-- Checklists for Airbus, Boeing, Cessna 172, fighters and any other aircraft. They follow the flight, tick what the
-  simulator shows as done and read the next item aloud
+- Checklists for Airbus, Boeing, Cessna 172, fighters and any other aircraft. They follow the flight and tick what the
+  simulator shows as done
+- Live map with route, trail and destination
+
+**Before and after**
+
 - SimBrief import, automatic when you generate a new plan, or a plan entered by hand
-- Weather briefing in plain language for departure, destination and alternate, also read aloud before the descent
-- Live map with your route, trail and destination
-- Landing analyzer with score, and an automatic logbook with records, a filter per virtual airline
-  and CSV export
-- Every flight is recorded: replay it on the map and the flight display, or export it to Google Earth (KML) and GPX
-- Approach check that shows whether the final approach was stable
-- Roster with a roster maker, for virtual airlines and personal flights. Landings tick flights off by themselves
-- Live flight display: airspeed, altitude, vertical speed, heading, attitude, Mach, autopilot modes
-- Fuel, wind with headwind and crosswind, gear, flaps, parking brake, G-force, temperature, sim clocks
-- Choice of units: kg or lb, NM or km, °C or °F, hPa or inHg
-- Runs from a single `SkyDeck.exe` without Python
-- Optional HTTPS: install SkyDeck as an app that opens offline and keeps the screen on
+- Weather briefing in plain language for departure, destination and alternate
+- Roster with a roster maker, for virtual airlines and personal flights
+- Automatic logbook with landing scores, records, routes and CSV export
+- Replay of every flight, a check of the final approach, and export to Google Earth (KML) and GPX
+
+**Practical**
+
+- Runs from a single `SkyDeck.exe`, or from source with Python
+- Reachable only from your local network, with optional HTTPS to install it as an app on phones
+- Units in kg or lb, NM or km, °C or °F, hPa or inHg
 - Reconnects by itself when MSFS starts, stops or crashes
 - Mock mode: a complete simulated flight, no MSFS needed
-- Reachable only from your local network
-
-See what comes next in the [roadmap](ROADMAP.md).
 
 ## Quick start
 
-**With `SkyDeck.exe`:** double-click it. Your browser opens the dashboard.
+**With `SkyDeck.exe`:** double-click it. Your browser opens the dashboard. The .exe is not part of the source code;
+[build it](docs/DEVELOPMENT.md#build-the-exe) or get it from someone who did.
 
-**From this folder:**
+**From source:**
 
 1. Install [Python 3.11+](https://www.python.org/downloads/) and tick **Add python.exe to PATH**
 2. Double-click `start.bat`. The first start takes a few minutes
-3. Your browser opens the dashboard. Start MSFS whenever you like
-4. Tap **Voice off** to turn the co-pilot's voice on
 
-The .exe is not in this folder; [build it](docs/DEVELOPMENT.md#build-the-exe) with one command. To try SkyDeck without MSFS, run `.\start.bat --mock` in PowerShell. To check your PC, run `.\start.bat --check`.
+Then start MSFS whenever you like, and tap **Voice off** to turn the co-pilot's voice on.
+
+To try SkyDeck without MSFS, run `.\start.bat --mock` in PowerShell. To check your PC, run `.\start.bat --check`.
 The [setup guide](docs/SETUP.md) explains each step.
 
 ## Connect a phone
 
-Put the phone on the same Wi-Fi as the PC and scan the QR code that SkyDeck prints when it starts, also shown
-under **Settings**. If the
-page does not load, Windows Firewall is the usual cause: see [the firewall step](docs/SETUP.md#6-allow-skydeck-through-windows-firewall).
+Put the phone on the same Wi-Fi as the PC and scan the QR code that SkyDeck prints when it starts, also shown under **Settings**.
+If the page does not load, Windows Firewall is the usual cause: see [the firewall step](docs/SETUP.md#6-allow-skydeck-through-windows-firewall).
 
 To install SkyDeck as an app on the phone, see [the HTTPS step](docs/SETUP.md#8-install-it-as-an-app).
 
@@ -68,6 +75,7 @@ To install SkyDeck as an app on the phone, see [the HTTPS step](docs/SETUP.md#8-
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | [SimVars](docs/SIMVARS.md) |
 | [FAQ](docs/FAQ.md) | [Contributing](CONTRIBUTING.md) |
 | [Changelog](CHANGELOG.md) | [Decision records](docs/adr/README.md) |
+| [Roadmap](ROADMAP.md) | [Release checklist](RELEASE_CHECKLIST.md) |
 
 ## License
 

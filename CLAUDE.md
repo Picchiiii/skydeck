@@ -2,8 +2,8 @@
 
 SkyDeck runs next to MSFS 2020 on a Windows PC, reads live data through SimConnect and serves a dashboard to
 browsers on the local network. The user flies a mixed fleet: default aircraft, FlyByWire A32NX, Fenix A320,
-other Airbus and Boeing types, and fighter jets. The app is built in phases; [ROADMAP.md](ROADMAP.md) shows
-the current one.
+other Airbus and Boeing types, and fighter jets. All planned phases are done; [ROADMAP.md](ROADMAP.md)
+shows what is still open.
 
 ## Commands
 
@@ -56,6 +56,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/data/checklists/` | One checklist file per aircraft type |
 | `skydeck/web/` | Frontend: plain HTML, CSS and ES modules, no build step |
 | `packaging/` | Recipe and smoke test for `SkyDeck.exe` |
+| `tools/screenshots.py` | Takes the pictures in `docs/images` |
 | `tests/` | pytest suite |
 | `docs/` | Documentation; `docs/adr/` holds design decisions |
 

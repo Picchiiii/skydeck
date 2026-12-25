@@ -13,12 +13,12 @@
 - **0.7.0** Recording, replay, KML and GPX export, approach check, roster, virtual airlines, records and route map
 - **0.8.0** Choice of units, typical takeoff speeds in aircraft profiles, optional HTTPS with an installable app
 - **0.9.0** Single `SkyDeck.exe` that needs no Python
+- **1.0.0** Documentation review and screenshots
 
-## Planned
+## Next
 
-| Version | Content |
-| --- | --- |
-| 1.0.0 | Documentation review, screenshots, release |
+The first thing after 1.0.0 is to confirm SkyDeck in the simulator, following the
+[checks in the simulator](docs/DEVELOPMENT.md#checks-in-the-simulator). What they find goes into 1.0.x versions.
 
 ## Open questions
 

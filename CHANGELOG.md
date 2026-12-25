@@ -5,6 +5,23 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-25
+
+All planned features are in place. SkyDeck was tested with simulated flights, not inside MSFS yet.
+
+### Added
+
+- Screenshots in the README, the user guide and the configuration guide, and a script that takes them again.
+- Tests that compare the documentation with the API, the command line options, the settings and the names of the buttons.
+
+### Changed
+
+- The README starts with pictures and groups the features.
+
+### Fixed
+
+- The QR code and addresses under Settings use the address given with `--lan-ip`.
+
 ## [0.9.0] - 2026-12-25
 
 ### Added
