@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import ctypes
 import socket
 import ssl
+import sys
+import threading
+from collections.abc import Iterator
 
 import uvicorn
 from fastapi import FastAPI
@@ -46,6 +50,40 @@ class DualServer(uvicorn.Server):
         self.servers.append(server)  # Closed together with the first one.
 
 
+CTRL_CLOSE_EVENT = 2
+CLOSE_WAIT_S = 4.5  # Windows ends the program after 5.
+
+
+@contextlib.contextmanager
+def stop_when_window_closes(server: uvicorn.Server) -> Iterator[None]:
+    """Shut down properly when the user closes the console window.
+
+    Windows ends the program as soon as the handler returns, so it waits until the
+    flight is saved.
+    """
+    if sys.platform != "win32":
+        yield
+        return
+    finished = threading.Event()
+
+    def handle(event: int) -> bool:
+        if event != CTRL_CLOSE_EVENT:
+            return False
+        server.should_exit = True
+        finished.wait(CLOSE_WAIT_S)
+        return True
+
+    # Windows calls this on a thread of its own.
+    handler = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_ulong)(handle)
+    kernel32 = ctypes.WinDLL("kernel32")
+    kernel32.SetConsoleCtrlHandler(handler, True)
+    try:
+        yield
+    finally:
+        finished.set()
+        kernel32.SetConsoleCtrlHandler(handler, False)
+
+
 def serve(
     app: FastAPI, host: str, port: int, secure: tuple[int, ssl.SSLContext] | None = None
 ) -> None:
@@ -68,5 +106,5 @@ def serve(
     )
     server = DualServer(config, *secure) if secure else uvicorn.Server(config)
     # Ctrl+C ends in this exception after a clean shutdown.
-    with contextlib.suppress(KeyboardInterrupt):
+    with contextlib.suppress(KeyboardInterrupt), stop_when_window_closes(server):
         server.run()
