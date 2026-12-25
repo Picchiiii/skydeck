@@ -21,6 +21,7 @@ from skydeck.hub import Hub
 from skydeck.network import lan_addresses
 from skydeck.online import OnlineError
 from skydeck.settings import Settings
+from skydeck.standalone import HTTPS_START
 
 router = APIRouter(prefix="/api")
 
@@ -279,7 +280,7 @@ async def connect(request: Request) -> dict[str, Any]:
     if urls:
         code = qrcode.make(urls[0], image_factory=qrcode.image.svg.SvgPathImage, border=2)
         image = code.to_string(encoding="unicode")
-    return {"urls": urls, "secure_urls": secure, "qr_svg": image}
+    return {"urls": urls, "secure_urls": secure, "https_start": HTTPS_START, "qr_svg": image}
 
 
 @router.get("/certificate")

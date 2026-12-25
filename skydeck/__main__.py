@@ -19,6 +19,7 @@ from skydeck.network import is_local_address, lan_addresses, port_is_free
 from skydeck.server import serve
 from skydeck.sim.mock import MOCK_STARTS, MockSource
 from skydeck.sim.simvars import load_events, load_profiles, load_simvars
+from skydeck.standalone import FROZEN, print_licenses, run
 from skydeck.storage import data_dir
 
 log = logging.getLogger("skydeck")
@@ -60,7 +61,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--lan-ip", type=private_ip, help="address for the QR code, if the wrong one is picked"
     )
     parser.add_argument("--no-qr", action="store_true", help="do not print the QR code")
-    parser.add_argument("--open", action="store_true", help="open the page in a browser")
+    parser.add_argument(
+        "--open",
+        action=argparse.BooleanOptionalAction,
+        default=FROZEN,  # Whoever double-clicks the .exe expects to see something.
+        help="open the page in a browser",
+    )
+    parser.add_argument(
+        "--licenses", action="store_true", help="print the licenses of bundled software and exit"
+    )
     parser.add_argument(
         "--check", action="store_true", help="check this PC for common problems and exit"
     )
@@ -165,6 +174,8 @@ def main(argv: list[str] | None = None) -> int:
         level=args.log_level.upper(), format="%(asctime)s %(levelname)-7s %(name)s: %(message)s"
     )
     ports = [args.port, args.https_port] if args.https else [args.port]
+    if args.licenses:
+        return print_licenses()
     if args.check:
         return run_checks(ports)
     if not args.mock and sys.platform != "win32":
@@ -205,4 +216,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run(main))

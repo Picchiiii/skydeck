@@ -11,6 +11,7 @@ from pathlib import PureWindowsPath
 from typing import Any
 
 from skydeck.network import lan_addresses, port_is_free
+from skydeck.standalone import FROZEN
 
 log = logging.getLogger(__name__)
 
@@ -29,6 +30,22 @@ $a = @($p | ForEach-Object {
    store = [bool](Get-AppxPackage Microsoft.FlightSimulator)
 } | ConvertTo-Json -Depth 4 -Compress
 """
+
+
+REINSTALL = (
+    "Download SkyDeck.exe again; an antivirus program may have damaged it."
+    if FROZEN
+    else "Delete .venv and run start.bat."
+)
+
+
+def firewall_command(ports: Iterable[int]) -> str:
+    """Return the PowerShell command that lets other devices in the home network connect."""
+    return (
+        'New-NetFirewallRule -DisplayName "SkyDeck" -Direction Inbound -Protocol TCP '
+        f"-LocalPort {','.join(map(str, ports))} -Profile Private -RemoteAddress LocalSubnet "
+        "-Action Allow"
+    )
 
 
 def parse_rule(text: str) -> dict[str, list[str]]:
@@ -109,7 +126,7 @@ def check_firewall(networks: list[dict[str, str]], ports: list[int]) -> list[tup
     addresses = lan_addresses()
     # In a virtual environment python.exe only starts the real one, and the
     # firewall sees the real one.
-    program = getattr(sys, "_base_executable", sys.executable)
+    program = sys.executable if FROZEN else getattr(sys, "_base_executable", sys.executable)
     rules = read_firewall_rules()
     results = []
     for network in networks:
@@ -130,8 +147,8 @@ def warn_about_firewall(ports: list[int]) -> None:
     for name, category, verdict in results:
         if verdict != "allowed":
             log.warning(
-                "Windows Firewall stops other devices on %s (%s network). See step 6 in "
-                "docs/SETUP.md",
+                "Windows Firewall stops other devices on %s (%s network). Start SkyDeck with "
+                "--check to see how to fix it",
                 name,
                 category,
             )
@@ -157,7 +174,7 @@ def run_checks(ports: list[int]) -> int:
         load_dll()
         good = _report(True, "SimConnect library loads")
     except (ImportError, OSError) as error:
-        good = _report(False, f"SimConnect library: {error}", "Delete .venv and run start.bat.")
+        good = _report(False, f"SimConnect library: {error}", REINSTALL)
 
     facts = read_facts()
     if facts["running"]:
@@ -182,11 +199,18 @@ def run_checks(ports: list[int]) -> int:
         "Connect to a network.",
     )
 
+    closed = []
     for name, category, verdict in check_firewall(facts["networks"], ports):
-        good &= _report(
-            verdict == "allowed",
-            f"Firewall on {name} ({category} network): {verdict}",
-            "Other devices cannot connect yet. See step 6 in docs/SETUP.md.",
-        )
+        good &= _report(verdict == "allowed", f"Firewall on {name} ({category} network): {verdict}")
+        if verdict != "allowed":
+            closed.append(category)
+    if closed:
+        print("\n  Other devices cannot connect yet. Open PowerShell as administrator and run:\n")
+        print(f"  {firewall_command(ports)}")
+        if "Public" in closed:
+            print(
+                "\n  This works only in private networks. At home, set this network to Private in"
+            )
+            print("  the Windows settings under Network & internet. Leave it Public anywhere else.")
     print("\n  Ready to fly.\n" if good else "\n  Fix the lines marked !! and check again.\n")
     return 0 if good else 1

@@ -77,19 +77,19 @@ install.addEventListener("click", async () => {
 });
 
 /** Draw the panel in the settings. */
-export function drawDevice({ secure_urls: secure }) {
+export function drawDevice({ secure_urls: secure, https_start: start }) {
   const installed = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone;
   steps.hidden = window.isSecureContext || !secure.length;
   if (window.isSecureContext) {
     if (installed) note.textContent = "SkyDeck runs as an app on this device.";
     else if (location.protocol === "https:") note.textContent = "The connection is encrypted. To install SkyDeck, use the button above or “Add to Home Screen” in the browser menu.";
     else if (secure.length) note.textContent = "HTTPS is on. Open this page on your phone or tablet to set it up there.";
-    else note.textContent = "To install SkyDeck on phones and keep their screens on, start it with start-https.bat.";
+    else note.textContent = `To install SkyDeck on phones and keep their screens on, start it with ${start}.`;
     return;
   }
   note.textContent = secure.length
     ? "Do this once on this device. SkyDeck then opens like an app and can keep the screen on."
-    : "Your browser can keep the screen on and install SkyDeck only over HTTPS. Start SkyDeck with start-https.bat on the PC to use it.";
+    : `Your browser can keep the screen on and install SkyDeck only over HTTPS. Start it with ${start} on the PC to use it.`;
   if (secure.length) {
     // The same address as now, so the device can surely reach it.
     const link = byId("https-link");

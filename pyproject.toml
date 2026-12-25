@@ -22,6 +22,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=9", "ruff>=0.17", "httpx2"]
+build = ["pyinstaller>=6.16", "pillow"]  # Pillow converts the icon
 
 [project.scripts]
 skydeck = "skydeck.__main__:main"
