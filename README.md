@@ -45,8 +45,9 @@ your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing device
 
 ## Quick start
 
-**With `SkyDeck.exe`:** double-click it. Your browser opens the dashboard. The .exe is not part of the source code;
-[build it](docs/DEVELOPMENT.md#build-the-exe) or get it from someone who did.
+**With `SkyDeck.exe`:** download it from the [latest release](https://github.com/Picchiiii/skydeck/releases/latest) and double-click it. Your browser opens the
+dashboard. Windows may warn about an unknown publisher; click **More info > Run anyway**. You can also
+[build it yourself](docs/DEVELOPMENT.md#build-the-exe).
 
 **From source:**
 

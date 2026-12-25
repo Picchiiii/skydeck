@@ -2,7 +2,7 @@
 
 This guide assumes no Python experience. It takes about 10 minutes.
 
-**If you have `SkyDeck.exe`,** skip steps 1 and 2. Put the file in any folder and double-click it. It needs neither Python nor internet
+**With `SkyDeck.exe`** from the [latest release](https://github.com/Picchiiii/skydeck/releases/latest), skip steps 1 and 2. Put the file in any folder and double-click it. It needs neither Python nor internet
 to start. Wherever this guide says `start.bat`, use `SkyDeck.exe`, with the same options. Both share one logbook and
 the same settings.
 
