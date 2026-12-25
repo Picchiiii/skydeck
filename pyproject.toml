@@ -56,3 +56,4 @@ convention = "google"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tests"]  # For the helpers in conftest.py.

@@ -6,6 +6,7 @@ from skydeck import online
 from skydeck.app import mock_plan
 from skydeck.flight.geo import Airports
 from skydeck.flight.tracker import FlightTracker
+from skydeck.pairing import COOKIE
 from skydeck.sim.mock import STEP_S, MockFlight, Stage
 from skydeck.sim.telemetry import build_telemetry
 from skydeck.storage import Storage
@@ -40,3 +41,10 @@ def no_internet(monkeypatch):
         raise online.OnlineError(f"Can't reach {service}. Check your internet connection.")
 
     monkeypatch.setattr(online, "_fetch", refuse)
+
+
+def connect_device(client):
+    """Let a test client scan the code, and return it."""
+    pairing = client.app.state.pairing
+    client.cookies.set(COOKIE, pairing.claim(pairing.key, "Test phone"))
+    return client

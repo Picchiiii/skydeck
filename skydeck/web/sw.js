@@ -7,6 +7,7 @@ const CACHE = "skydeck";
 const WAIT_MS = 3000; // A PC that is off does not answer at all.
 const FILES = [
   "/",
+  "/pair.html",
   "/manifest.webmanifest",
   "/css/app.css",
   "/fonts/mona-sans-latin.woff2",
@@ -17,6 +18,7 @@ const FILES = [
   "/js/briefing.js",
   "/js/career.js",
   "/js/checklist.js",
+  "/js/connect.js",
   "/js/connection.js",
   "/js/controls.js",
   "/js/copilot.js",
@@ -27,6 +29,7 @@ const FILES = [
   "/js/main.js",
   "/js/map.js",
   "/js/native.js",
+  "/js/pair.js",
   "/js/picture.js",
   "/js/replay.js",
   "/js/roster.js",

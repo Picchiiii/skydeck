@@ -139,6 +139,15 @@ main { width: min(66rem, 100% - 2 * var(--side)); margin: 0 auto; }
 .hero-text { display: grid; gap: 1.1rem; max-width: 34rem; }
 .name { font-size: 1.25rem; font-weight: 750; font-stretch: 112%; }
 .lead { font-size: 1.2rem; line-height: 1.5; }
+.app { display: grid; gap: 1.8rem; margin-top: 3rem; }
+.app > div { display: grid; gap: .9rem; justify-items: start; }
+.app .code { display: none; margin: 0; }
+.app .code img { display: block; width: 12.5rem; height: 12.5rem; border-radius: 18px; background: #fff; }
+.app figcaption { max-width: 12.5rem; margin-top: .7rem; font-size: .95rem; }
+@media (min-width: 760px) and (hover: hover) {
+  .app { grid-template-columns: 1fr auto; align-items: center; gap: 3rem; }
+  .app .code { display: block; }
+}
 .small { font-size: .95rem; }
 .small a { color: inherit; }
 

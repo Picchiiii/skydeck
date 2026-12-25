@@ -353,10 +353,16 @@ not part of a backup.
 ## Away from home
 
 In the [Android app](SETUP.md#android-app), a yellow bar says when the PC does not answer. Logbook, replays, roster and plan then come from the phone, as
-they were at the last connection. The app connects again by itself.
+they were at the last connection. The app connects again by itself, or asks
+for the new code if SkyDeck was restarted.
 
 With [Tailscale](SETUP.md#10-watch-from-anywhere-optional) you can also watch live from anywhere. The first line then says "away from home",
 and the controls are hidden. To use another PC, tap **Connect to another PC** under **Settings**, **This device**.
+
+## Connect a phone
+
+SkyDeck shows a QR code on the PC at each start. **Connect phone** on the Flight page shows it again, or the name of the connected phone, with a
+button to disconnect it. The code is new after every scan. One phone can be connected at a time, until you close SkyDeck.
 
 ## Test in the simulator
 

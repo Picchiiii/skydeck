@@ -141,6 +141,9 @@ class Page:
             mobile=size == PHONE,
         )
         await self.send("Emulation.setFocusEmulationEnabled", enabled=True)
+        # The code for a phone would cover the page.
+        hide = "HTMLDialogElement.prototype.showModal = () => {}"
+        await self.send("Page.addScriptToEvaluateOnNewDocument", source=hide)
         await self.send("Page.navigate", url=url)
         await asyncio.sleep(3)
         return self

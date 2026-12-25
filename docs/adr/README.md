@@ -16,3 +16,4 @@
 | [0012](0012-single-exe.md) | A single .exe built with PyInstaller |
 | [0013](0013-offline-voice.md) | Offline voice commands with the speech engine of Windows |
 | [0014](0014-away-through-tailscale.md) | Watch from away through Tailscale, and an Android app |
+| [0015](0015-one-device-by-code.md) | One device, connected by a code from the screen |

@@ -115,7 +115,8 @@ class Away:
 
 def refusal(method: str, path: str) -> str | None:
     """Return why a request from away is refused, or None if it only reads."""
-    if method not in ("GET", "HEAD"):
+    # Entering the code changes nothing but who may watch.
+    if method not in ("GET", "HEAD") and (method, path) != ("POST", "/api/pair"):
         return WATCH_ONLY
     home_only = any(path == p or path.startswith(f"{p}/") for p in HOME_ONLY)
     return "This works only on your home Wi-Fi." if home_only else None

@@ -49,7 +49,7 @@ Usage: `.\start.bat [options]`, or `.\.venv\Scripts\python -m skydeck [options]`
 | `--https` | off | Also serve HTTPS. `start-https.bat` adds this option. For the .exe, add it to a [shortcut](SETUP.md#8-install-it-as-an-app) |
 | `--https-port` | `8443` | Port for HTTPS. If you change it, change the firewall rule too |
 | `--lan-ip` | detected | Address for other devices, if the detected one is wrong |
-| `--no-qr` | off | Do not print the QR code |
+| `--no-qr` | off | Do not print the QR code. The code to type is still printed |
 | `--open`, `--no-open` | on for the .exe | Open the page in the default browser, or do not |
 | `--check` | | Check this PC for common problems and exit |
 | `--data-dir` | `%LOCALAPPDATA%\SkyDeck` | Folder for settings, logbook, own checklists and HTTPS certificates |

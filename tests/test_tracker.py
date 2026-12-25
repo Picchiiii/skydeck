@@ -147,7 +147,7 @@ def test_destination_and_connection_api(tmp_path):
         assert client.get("/api/logbook").json()["totals"]["flights"] >= 0
         assert client.get("/api/logbook.csv").text.startswith("\ufeffstarted_at,")
         connection = client.get("/api/connect").json()
-        assert bool(connection["urls"]) == bool(connection["qr_svg"])
+        assert bool(connection["urls"]) == bool(connection["code"])
 
 
 def test_newer_database_is_refused(tmp_path):

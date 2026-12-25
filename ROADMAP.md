@@ -19,6 +19,7 @@
 - **1.3.0** Landing runways, radios and transponder, fighter panel, cabin announcements
 - **1.4.0** Pilot career, landing trends, flight picture, backups
 - **1.5.0** Android app, watching from away through Tailscale
+- **1.6.0** QR code that is new every time and connects one device until SkyDeck closes
 
 ## Next
 

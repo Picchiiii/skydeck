@@ -39,6 +39,7 @@
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-routes" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="7" r="2"/><path d="M6 16C8 9 13 6 17 6.6"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   </svg>
   <header>
@@ -48,6 +49,12 @@
       <button type="button" class="round" data-open="settings" aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg></button>
     </div>
   </header>
+
+  <dialog id="pair" aria-labelledby="pair-title">
+    <h2 id="pair-title">Connect your phone</h2>
+    <div id="pair-code"></div>
+    <button type="button" id="pair-close">Close</button>
+  </dialog>
 
   <main>
     <div class="view view-flight" id="view-flight">
@@ -116,6 +123,7 @@
         <div class="shortcuts">
           <button type="button" class="home-only" data-open="controls"><svg class="icon" aria-hidden="true"><use href="#i-controls"/></svg><span>Controls</span></button>
           <button type="button" class="home-only" id="talk" aria-pressed="false" title="Talk to the co-pilot"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg><span id="talk-text">Talk</span></button>
+          <button type="button" class="pc-only" id="connect-phone"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span id="connect-text">Connect phone</span></button>
           <button type="button" id="next-check" data-open="checklist" hidden><svg class="icon" aria-hidden="true"><use href="#i-checklist"/></svg><span id="next-check-text"></span></button>
         </div>
 
@@ -540,7 +548,7 @@
       <h1>Settings</h1>
       <div class="columns flow">
         <section class="panel">
-          <h2>Connect another device</h2>
+          <h2>Connected device</h2>
           <div id="connect"></div>
         </section>
         <section class="panel" id="device">

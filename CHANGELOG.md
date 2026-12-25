@@ -5,6 +5,23 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-25
+
+### Added
+
+- The page on the PC shows a QR code at each start, and under **Connect phone**. The code is new at every start and after every scan.
+- The Android app scans the code by itself, or opens from the camera app.
+- The website offers the Android app, with a QR code to open it on a phone.
+
+### Changed
+
+- **One device at a time.** Other devices no longer open the dashboard without the code. Scanning cuts off the device before, and closing
+  SkyDeck ends the connection. Browsers on the PC itself need no code.
+
+### Fixed
+
+- The Android app searched the whole Wi-Fi every 5 seconds while the PC was off; now once a minute.
+
 ## [1.5.0] - 2026-12-25
 
 ### Added

@@ -5,6 +5,7 @@ import time
 from datetime import date
 
 import pytest
+from conftest import connect_device
 from fastapi.testclient import TestClient
 
 from skydeck.app import create_app
@@ -164,7 +165,8 @@ def client(database, backups, address="127.0.0.1", **options):
     app = create_app(
         lambda s, st: MockSource(s, st, **options), mock=True, database=database, backups=backups
     )
-    return TestClient(app, base_url="http://localhost:8420", client=(address, 5000))
+    made = TestClient(app, base_url="http://localhost:8420", client=(address, 5000))
+    return made if address == "127.0.0.1" else connect_device(made)
 
 
 def test_backup_and_restore_over_http(database, tmp_path):

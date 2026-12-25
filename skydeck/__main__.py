@@ -16,6 +16,7 @@ from skydeck import __version__, certificates
 from skydeck.app import SourceFactory, create_app
 from skydeck.doctor import run_checks, warn_about_firewall
 from skydeck.network import is_local_address, lan_addresses, port_is_free
+from skydeck.pairing import Pairing, pair_link
 from skydeck.server import serve
 from skydeck.sim.mock import MOCK_STARTS, MockSource
 from skydeck.sim.simvars import load_events, load_profiles, load_simvars
@@ -118,11 +119,14 @@ def source_factory(args: argparse.Namespace) -> SourceFactory:
     )
 
 
-def print_banner(args: argparse.Namespace, certificate: Path | None = None) -> None:
+def print_banner(
+    args: argparse.Namespace, pairing: Pairing, certificate: Path | None = None
+) -> None:
     """Print the addresses to open and a QR code for the first one.
 
     Args:
         args: Command line options.
+        pairing: Holds the code that connects a device.
         certificate: Certificate for devices, when HTTPS is on.
     """
     addresses = [args.lan_ip] if args.lan_ip else lan_addresses()
@@ -142,10 +146,11 @@ def print_banner(args: argparse.Namespace, certificate: Path | None = None) -> N
         print("                    Set up each device first: open Settings, This device.")
         # The certificate reaches the phone over plain HTTP; this lets careful users verify it.
         print(f"  Certificate:      SHA-256 {certificates.fingerprint(certificate)}")
+    print(f"  Code:             {pairing.shown_key} (works once; this PC's page shows new ones)")
     if not args.no_qr:
         print("\n  Scan with your phone (same Wi-Fi):\n")
         code = qrcode.QRCode(border=2)
-        code.add_data(f"http://{addresses[0]}:{args.port}")
+        code.add_data(pair_link(f"http://{addresses[0]}:{args.port}", pairing.key))
         code.print_ascii(invert=True)
     print("  Press Ctrl+C to stop.\n", flush=True)
 
@@ -207,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
         certificate=certificate,
         backups=None if args.mock else args.data_dir / "backups",
     )
-    print_banner(args, certificate)
+    print_banner(args, app.state.pairing, certificate)
     if sys.platform == "win32" and args.host != "127.0.0.1":
         threading.Thread(target=warn_about_firewall, args=[ports], daemon=True).start()
     if args.open:

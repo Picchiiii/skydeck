@@ -3,18 +3,45 @@
 Base address: `http://<PC address>:8420`. All responses are JSON. Requests from outside the local network, or with a
 foreign `Host` or `Origin` header, get status 403. An interactive page is at `/api/docs`.
 
+## The connected device
+
+One device besides the PC can use the API. Until it has sent the code from the PC's screen to `POST /api/pair`, everything except `/api/version` and
+`/api/pair` returns 401, and the WebSocket closes. Requests from the PC itself need no code.
+
 ## Away from home
 
-Devices in the user's own Tailscale network may only read, and only if `away` is on. Everything except GET, HEAD and the WebSocket
-returns 403, and so do `/api/backup` and `/api/backups`. `hello` says `"away": true` to them. `away` can be changed only on the PC itself.
+Devices in the user's own Tailscale network may only read, and only if `away` is on. Everything except GET, HEAD, the WebSocket and
+`POST /api/pair` returns 403, and so do `/api/backup` and `/api/backups`. `hello` says `"away": true` to them. `away` can be changed only on the PC itself.
 
 ## REST
 
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "1.5.0"}
+{"name": "SkyDeck", "version": "1.6.0"}
 ```
+
+### GET /api/pair
+
+Tells a device which PC this is and whether it is connected. `id` is random and stays the same, so that the Android app recognises the PC at
+another address. `away_url` is `null` unless the device is connected and watching from away is ready.
+
+```json
+{"name": "SkyDeck", "id": "5f0c…", "version": "1.6.0", "connected": true, "away_url": "http://100.101.102.103:8420"}
+```
+
+### POST /api/pair
+
+Connects this device with the code from the PC's screen, in upper or lower case, with or without the dash. Sets the cookie
+`skydeck_device` and cuts off the device before. 403 if the code is wrong or was used.
+
+```json
+{"key": "K7QM-3XFP"}
+```
+
+### DELETE /api/pair
+
+Cuts the connected device off. Works on the PC and on that device.
 
 ### GET /api/status
 
@@ -394,14 +421,14 @@ Removes the entries in `{"ids": ["9b1c…"]}`, and returns the whole roster.
 
 ### GET /api/connect
 
-Returns the addresses for other devices and a QR code for the first one, or `null` without a network.
+Returns the addresses for other devices and, on the PC only, the code that connects a device. `code` is `null` on other
+devices and without a network. `device` is the connected device, or `null`.
 
 ```json
-{"urls": ["http://192.168.1.20:8420"], "secure_urls": ["https://192.168.1.20:8443"], "https_start": "SkyDeck.exe --https", "qr_svg": "<svg …>", "id": "5f0c…", "version": "1.5.0", "away": {"on": true, "installed": true, "url": "http://100.101.102.103:8420"}, "can_change_away": false}
+{"urls": ["http://192.168.1.20:8420"], "secure_urls": ["https://192.168.1.20:8443"], "https_start": "SkyDeck.exe --https", "code": {"text": "K7QM-3XFP", "qr_svg": "<svg …>"}, "device": {"name": "iPhone", "since": 1798211000}, "on_pc": true, "version": "1.6.0", "away": {"on": true, "installed": true, "url": "http://100.101.102.103:8420"}}
 ```
 
-`id` is random and stays the same, so that the Android app recognises the PC at another address. `away.url` is `null` while watching from
-away is off or Tailscale is not connected. `can_change_away` is true on the PC itself.
+`away.url` is `null` while watching from away is off or Tailscale is not connected.
 
 ### GET /api/certificate
 
@@ -452,8 +479,14 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "1.5.0", "mock": false, "away": false}}
+{"type": "hello", "data": {"version": "1.6.0", "mock": false, "away": false, "pc": true, "session": "9f2c…", "device": null}}
 ```
+
+`pc` is true on the PC itself. Only there, `session` changes at every start and `device` is the connected device.
+
+### device
+
+Sent when a device was connected or cut off: `{"type": "device", "data": {"device": {"name": "iPhone", "since": 1798211000}}}`, with `null` after a disconnect.
 
 ### units
 

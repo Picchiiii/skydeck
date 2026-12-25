@@ -21,6 +21,7 @@ from skydeck.flight.plan import manual_plan
 from skydeck.hub import Hub
 from skydeck.network import lan_addresses
 from skydeck.online import OnlineError
+from skydeck.pairing import pair_link
 from skydeck.settings import Settings
 from skydeck.standalone import HTTPS_START
 
@@ -279,28 +280,30 @@ async def logbook_csv(request: Request) -> Response:
 
 @router.get("/connect")
 async def connect(request: Request) -> dict[str, Any]:
-    """Return the addresses for other devices, with a QR code for the first.
+    """Return the addresses for other devices, and on the PC the code to connect one.
 
     The addresses are looked up on every call, because they change when the PC
     switches networks.
     """
     state = request.app.state
+    here = request.client is not None and is_this_pc(request.client.host)
     addresses = [state.lan_ip] if state.lan_ip else lan_addresses()
     urls = [f"http://{ip}:{state.port}" for ip in addresses]
     secure = [f"https://{ip}:{state.https_port}" for ip in addresses] if state.https_port else []
-    image = None
-    if urls:
-        code = qrcode.make(urls[0], image_factory=qrcode.image.svg.SvgPathImage, border=2)
-        image = code.to_string(encoding="unicode")
+    code = None
+    if urls and here:
+        link = pair_link(urls[0], state.pairing.key)
+        image = qrcode.make(link, image_factory=qrcode.image.svg.SvgPathImage, border=2)
+        code = {"text": state.pairing.shown_key, "qr_svg": image.to_string(encoding="unicode")}
     return {
         "urls": urls,
         "secure_urls": secure,
         "https_start": HTTPS_START,
-        "qr_svg": image,
-        "id": state.pc_id,
+        "code": code,
+        "device": state.pairing.snapshot(),
+        "on_pc": here,
         "version": __version__,
         "away": state.away.snapshot(state.port),
-        "can_change_away": request.client is not None and is_this_pc(request.client.host),
     }
 
 

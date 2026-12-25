@@ -2,6 +2,7 @@
 
 import { openBriefing, updateBriefing } from "./briefing.js";
 import { openChecklist, updateChecklist } from "./checklist.js";
+import { checkConnected, greet, updateDevice } from "./connect.js";
 import { Connection } from "./connection.js";
 import { openControls, updateControls, updateStatus } from "./controls.js";
 import { showAlert, showLanding, updateCopilot } from "./copilot.js";
@@ -59,8 +60,10 @@ const handlers = {
     away = data.away;
     document.body.toggleAttribute("data-away", away);
     document.getElementById("version").textContent = data.version;
+    greet(data);
     reloadTrail();
   },
+  device: updateDevice,
   status: (data) => showState(data.status),
   telemetry(data) {
     show(data);
@@ -128,5 +131,8 @@ document.addEventListener("open-view", (event) => openView(event.detail));
 new Connection(
   // Unknown types are ignored so an older open page survives an update.
   (message) => handlers[message.type]?.(message.data),
-  () => showState("offline"),
+  () => {
+    showState("offline");
+    if (!native) checkConnected(); // The app shows the way to a new code by itself.
+  },
 );

@@ -36,7 +36,7 @@
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
-[data-away] .home-only { display: none !important; }
+[data-away] .home-only, body:not([data-pc]) .pc-only { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sprite { position: absolute; width: 0; height: 0; }
 
@@ -590,10 +590,7 @@ input[type="file"]::file-selector-button { min-height: 2.2rem; margin-right: .8r
 #alert-toggles label, .check { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.2rem; }
 #alert-toggles label + label { border-top: 1px solid var(--line); }
 #pin-form { margin-bottom: .7rem; }
-#connect { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
-#connect > div { flex: 1 1 12rem; }
-#connect svg { width: 9.5rem; height: 9.5rem; border-radius: 18px; background: #fff; }
-#connect b { overflow-wrap: anywhere; }
+#connect b, #pair b { overflow-wrap: anywhere; }
 #settings-message { top: auto; bottom: 0; }
 
 .landing-card {
@@ -685,3 +682,23 @@ input[type="file"]::file-selector-button { min-height: 2.2rem; margin-right: .8r
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Connecting a phone */
+.pairing { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; margin-top: .8rem; }
+.pairing p, #pair-code > p { margin: 0 0 .7rem; }
+#pair-code > button, #connect > button { margin-bottom: .9rem; }
+#pair-code { margin-top: 1rem; }
+.pairing > div:last-child { flex: 1 1 14rem; }
+.qr svg { display: block; width: min(13rem, 60vw); height: auto; background: #fff; border-radius: 14px; }
+.code { white-space: nowrap; letter-spacing: .06em; }
+dialog { width: min(38rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: 1.4rem; overflow: auto; border: 0; border-radius: 26px; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgb(5 12 22 / .75); }
+#pair-title { margin: 0; color: var(--ink); font-size: 1.5rem; font-weight: 700; }
+#pair-close { margin-top: 1.2rem; }
+.pair-page { display: grid; place-items: center; min-height: 100dvh; }
+.pair-page main { display: block; width: min(26rem, 100%); padding: 1.5rem; }
+.pair-page h1 { margin: 0 0 1.2rem; font-size: 2.6rem; }
+.pair-page form, .pair-page #choice:not([hidden]) { display: grid; gap: .8rem; }
+.pair-page form[hidden] { display: none; }
+.pair-page .button, .pair-page button { text-align: center; }
+#code { font-size: 1.5rem; letter-spacing: .1em; text-transform: uppercase; }

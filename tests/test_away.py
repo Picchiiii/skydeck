@@ -3,6 +3,7 @@
 import subprocess
 
 import pytest
+from conftest import connect_device
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
@@ -23,7 +24,7 @@ def app(monkeypatch):
 
 
 def client(app, address=PHONE, server=PC):
-    return TestClient(app, base_url=f"http://{server}:8420", client=(address, 5000))
+    return connect_device(TestClient(app, base_url=f"http://{server}:8420", client=(address, 5000)))
 
 
 def turn_on(app):
@@ -64,6 +65,7 @@ def test_nothing_can_be_changed_from_away(app):
     paths = app.openapi()["paths"]
     changes = [(m.upper(), p) for p, methods in paths.items() for m in methods if m != "get"]
     assert len(changes) > 15 and ("POST", "/api/controls") in changes
+    changes.remove(("POST", "/api/pair"))  # Entering the code, see test_pairing.py.
     for method, path in changes:
         answer = phone.request(method, path.replace("{", "").replace("}", ""), json={})
         assert answer.status_code == 403 and "only watch" in answer.json()["detail"], path
@@ -89,15 +91,17 @@ def test_others_stay_out(app, address, server, headers):
 
 def test_only_the_pc_turns_it_on(app):
     home = TestClient(app, base_url="http://192.168.1.20:8420", client=("192.168.1.5", 1))
+    connect_device(home)
     with TestClient(app, base_url="http://localhost:8420", client=("127.0.0.1", 1)) as pc:
         assert home.patch("/api/settings", json={"away": True}).status_code == 403
         assert home.patch("/api/settings", json={"away": False}).status_code == 200  # as it is
-        assert home.get("/api/connect").json()["can_change_away"] is False
+        assert home.get("/api/connect").json()["on_pc"] is False
         assert pc.get("/api/connect").json()["away"]["url"] is None
         assert pc.patch("/api/settings", json={"away": True}).json()["away"] is True
         state = pc.get("/api/connect").json()
         assert state["away"] == {"on": True, "installed": True, "url": f"http://{PC}:8420"}
-        assert len(state["id"]) == 32 and state["id"] == pc.get("/api/connect").json()["id"]
+        found = pc.get("/api/pair").json()
+        assert len(found["id"]) == 32 and found["away_url"] == f"http://{PC}:8420"
         # A backup made while it was on does not turn it on again.
         backup = pc.get("/api/backup").content
         pc.patch("/api/settings", json={"away": False})

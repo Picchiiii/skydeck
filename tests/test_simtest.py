@@ -3,6 +3,7 @@
 import re
 
 import pytest
+from conftest import connect_device
 from fastapi.testclient import TestClient
 
 from skydeck.app import WEB_DIR, create_app
@@ -112,6 +113,7 @@ def test_api():
     app = create_app(lambda s, st: MockSource(s, st, start="cruise"), mock=True)
     host = "192.168.1.20:8420"
     with TestClient(app, base_url=f"http://{host}", client=("192.168.1.5", 1)) as client:
+        connect_device(client)
         while not client.get("/api/simtest").json()["aircraft"]:
             pass
         body = {"step": "fuel", "answer": "bad", "note": "off"}

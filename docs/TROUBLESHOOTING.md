@@ -30,17 +30,22 @@ from away, follow [the Tailscale step](SETUP.md#10-watch-from-anywhere-optional)
 1. Is the PC on, awake, and SkyDeck running? The app shows its stored copy otherwise.
 2. Is Tailscale connected on both devices, with the same account?
 3. Does **Settings**, **Away from home** on the PC say "Ready"?
-4. Did the app connect at home once after you turned it on? It learns the address there.
+4. Did you scan the code at home after you turned it on, and is SkyDeck still running since then?
 5. Did you add the [firewall rule](SETUP.md#10-watch-from-anywhere-optional)?
+
+## It asks for a code, or my phone was disconnected
+
+SkyDeck connects one device at a time, until it closes. Click **Connect phone** on the PC and scan the code. If a code is refused, it was used
+before; the page on the PC always shows the current one, the black window only the first.
 
 ## The Android app does not find my PC
 
-The phone must be on the same Wi-Fi. The app looks for port 8420, so type the address with its port if you use another one. If a
-browser on the phone cannot open the page either, start with [My phone cannot open the page](#my-phone-cannot-open-the-page).
+Scan the code instead of typing it; it holds the address too. If a browser on the phone cannot open the page either, start with
+[My phone cannot open the page](#my-phone-cannot-open-the-page).
 
 ## It worked before, but now my phone cannot connect
 
-The PC's address changes when it switches between Wi-Fi, cable and USB tethering. Scan the QR code under **Settings** on
+The PC's address changes when it switches between Wi-Fi, cable and USB tethering. Scan the QR code under **Connect phone** on
 the PC again. A firewall rule for one kind of network, Public or Private, does not cover the other; `--check` shows
 which applies.
 

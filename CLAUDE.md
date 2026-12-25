@@ -32,6 +32,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/app.py` | Creates the FastAPI app and connects its parts |
 | `skydeck/access.py` | PIN, sessions and lockout for the controls |
 | `skydeck/away.py` | Watching from away through Tailscale: who gets in, and what is refused |
+| `skydeck/pairing.py` | The code on the PC's screen and the one device that may connect |
 | `skydeck/controls.py` | Rules for commands, and confirmation from telemetry |
 | `skydeck/server.py` | Runs uvicorn on one port, or two with HTTPS |
 | `skydeck/standalone.py` | What differs in the .exe |
@@ -171,6 +172,7 @@ A new GET endpoint that should open while the PC is off goes into `KEPT` and `AL
 - Don't contact another internet service without listing it in `docs/CONFIGURATION.md`, and never send personal data
   other than the SimBrief username.
 - Don't weaken `LanOnlyMiddleware`. It also protects the simulator controls.
+- Don't add a path to `OPEN_PATHS` in `pairing.py` unless strangers on the Wi-Fi may read it. Never log or return the code, except to the PC itself.
 - Don't change anything in a GET endpoint: devices away from home may call them all, except `HOME_ONLY` in `away.py`.
 - Don't commit the Android signing key. It is in `%USERPROFILE%\.skydeck-signing`.
 - Don't send anything to the simulator except through `Controls.run`, behind the PIN check in `api/controls.py`.

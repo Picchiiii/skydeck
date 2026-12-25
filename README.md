@@ -1,9 +1,9 @@
 # SkyDeck
 
-![version](https://img.shields.io/badge/version-1.5.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-1.6.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 A co-pilot and live dashboard for Microsoft Flight Simulator 2020. SkyDeck runs on your gaming PC and shows
-your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing devices need only a browser.
+your flight on your phone, tablet or laptop on the same Wi-Fi. The viewing devices need only a browser.
 
 ![Flight view on a laptop: flight display, trip, fuel and wind](docs/images/flight-laptop.webp)
 
@@ -45,7 +45,8 @@ your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing device
 **Practical**
 
 - Runs from a single `SkyDeck.exe`, or from source with Python
-- Android app that finds your PC by itself and keeps logbook and replays on the phone, for when the PC is off
+- One device at a time: scan the QR code on your PC. It is new every time, and closing SkyDeck ends the connection
+- Android app that keeps logbook and replays on the phone, for when the PC is off
 - Watch from anywhere through your own [Tailscale](docs/SETUP.md#10-watch-from-anywhere-optional) network, if you turn it on. The controls stay at home
 - Otherwise reachable only from your local network, with optional HTTPS to install it as an app on phones
 - Units in kg or lb, NM or km, °C or °F, hPa or inHg
@@ -71,7 +72,8 @@ The [setup guide](docs/SETUP.md) explains each step.
 
 ## Connect a phone
 
-Put the phone on the same Wi-Fi as the PC and scan the QR code that SkyDeck prints when it starts, also shown under **Settings**.
+Put the phone on the same Wi-Fi as the PC and scan the QR code that SkyDeck shows when it starts. Each code works once and
+connects one device, until you close SkyDeck. **Connect phone** shows a new one.
 If the page does not load, Windows Firewall is the usual cause: see [the firewall step](docs/SETUP.md#6-allow-skydeck-through-windows-firewall).
 
 To install SkyDeck as an app, see [the app step](docs/SETUP.md#8-install-it-as-an-app).

@@ -76,7 +76,8 @@ stores anything from `/api`.
 ## Android app
 
 `android/` is a web view around the pages of the PC, in plain Java. `MainActivity` checks every 5 seconds whether the PC answers: first at the
-home address, then at the Tailscale address, then by a search of the home network. It accepts only the PC with the known id. `Sync` copies the files listed in `sw.js`,
+home address, then at the Tailscale address, then by a search of the home network. It accepts only the PC with the known id, and needs a new code after each start
+of SkyDeck. `ScanActivity` reads it with ZXing. `Sync` copies the files listed in `sw.js`,
 the logbook, flights and recordings into `Store`. While the PC is off, `shouldInterceptRequest` answers from there. `Bridge` offers speech, saving,
 sharing and the wake lock to `native.js`. See [the decision record](adr/0014-away-through-tailscale.md).
 

@@ -113,7 +113,7 @@ cd android
 
 The version comes from `skydeck/__init__.py`. The release is signed with the key in `%USERPROFILE%\.skydeck-signing`, described by
 `signing.properties` there (`file`, `alias`, `password`). Without it the result is unsigned and phones refuse it. Never commit the key, and keep a backup: Android accepts
-updates only with the same key. In the emulator, the PC has the address `10.0.2.2`.
+updates only with the same key. In the emulator, the PC has the address `10.0.2.2`. The app contains [ZXing](https://github.com/zxing/zxing) (Apache License 2.0) to read QR codes.
 
 ## Release
 

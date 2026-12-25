@@ -2,6 +2,7 @@
 
 import { api, el, icon } from "./api.js";
 import { openBackups } from "./backup.js";
+import { drawConnection } from "./connect.js";
 import { drawDevice } from "./device.js";
 import { testVoice } from "./speech.js";
 import { toKg, toUnit } from "./units.js";
@@ -103,22 +104,9 @@ function toggle(alert) {
   return el("label", { text: alert.label }, box);
 }
 
-function drawConnection({ urls, qr_svg: code }) {
-  const target = document.getElementById("connect");
-  if (!urls.length) {
-    target.replaceChildren(el("p", { text: "This PC is not on a local network." }));
-    return;
-  }
-  const text = el("p", { text: "Scan this with your phone, or open " }, el("b", { text: urls[0] }),
-    ". The phone must be on the same network as the PC.");
-  const others = urls.slice(1).map((url) => el("p", { class: "note", text: `If that fails, try ${url}` }));
-  target.innerHTML = code; // Drawn by SkyDeck itself, not by outside input.
-  target.append(el("div", {}, text, ...others));
-}
-
 const awaySwitch = document.getElementById("away");
 
-function drawAway({ away, can_change_away: here }) {
+function drawAway({ away, on_pc: here }) {
   awaySwitch.checked = away.on;
   awaySwitch.disabled = !here;
   let text = "Watch your flight and logbook from anywhere through Tailscale, a free private network between your own devices.";

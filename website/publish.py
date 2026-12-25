@@ -3,7 +3,7 @@
 Usage::
 
     python website/publish.py          # publish, download as before
-    python website/publish.py on       # publish with the download of dist/SkyDeck.exe
+    python website/publish.py on       # publish with the downloads for Windows and Android
     python website/publish.py off      # publish without it; the file is gone as well
     python website/publish.py --build  # only build into website/build
 """
@@ -11,6 +11,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
@@ -18,11 +19,15 @@ import sys
 import tomllib
 from pathlib import Path
 
+import qrcode
+import qrcode.image.svg
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 BUILD = HERE / "build"
 CONFIG = HERE / "site.toml"
 EXE = ROOT / "dist" / "SkyDeck.exe"
+APK = ROOT / "android/app/build/outputs/apk/release/app-release.apk"
 FILES = ("site.css", "site.js", "vercel.json", "img", "fonts")
 
 
@@ -38,12 +43,22 @@ def fill(page: str, download: bool, values: dict[str, str]) -> str:
     return page
 
 
+def apk_version() -> str | None:
+    """Return the version of the built Android app, or None without one."""
+    details = APK.with_name("output-metadata.json")
+    if not (APK.is_file() and details.is_file()):
+        return None
+    return json.loads(details.read_text(encoding="utf-8"))["elements"][0]["versionName"]
+
+
 def build(config: dict[str, object]) -> None:
     """Write the finished website to ``website/build``."""
     download = bool(config["download"])
     version = re.search(r'__version__ = "(.+)"', (ROOT / "skydeck/__init__.py").read_text())[1]
     if download and not EXE.is_file():
         sys.exit(f"{EXE} does not exist. Build it first, see docs/DEVELOPMENT.md.")
+    if download and apk_version() != version:
+        sys.exit(f"The Android app is missing or not {version}. See docs/DEVELOPMENT.md.")
     BUILD.mkdir(exist_ok=True)
     for old in BUILD.iterdir():
         if old.name != ".vercel":  # Remembers the project.
@@ -62,6 +77,11 @@ def build(config: dict[str, object]) -> None:
     (BUILD / "index.html").write_text(page, encoding="utf-8", newline="\n")
     if download:
         shutil.copy2(EXE, BUILD / "SkyDeck.exe")
+        shutil.copy2(APK, BUILD / "SkyDeck.apk")
+        code = qrcode.make(
+            f"{config['url']}/#app", image_factory=qrcode.image.svg.SvgPathImage, border=2
+        )
+        code.save(BUILD / "img/app-code.svg")
 
 
 def main() -> int:

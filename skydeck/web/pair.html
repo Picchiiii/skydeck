@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1728">
+  <title>Connect to SkyDeck</title>
+  <link rel="icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/pair.js"></script>
+</head>
+<body class="pair-page">
+  <main>
+    <h1>SkyDeck</h1>
+    <div id="choice" hidden>
+      <p>Where do you want to see your flight?</p>
+      <a class="button primary" id="app">Open the SkyDeck app</a>
+      <button type="button" id="browser">Use this browser</button>
+      <p class="note">No app yet? <a id="get" href="https://skydeck-copilot.vercel.app/#app">Get it for Android</a>, then scan the code again.</p>
+    </div>
+    <form id="type" hidden>
+      <label for="code">Scan the code on your PC, or type it here. SkyDeck shows it when it starts and under Settings.</label>
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="K7QM-3XFP" required>
+      <button type="submit" class="primary">Connect</button>
+    </form>
+    <p id="state" role="status"></p>
+    <p class="note">One device can be connected at a time. The connection ends when SkyDeck closes on the PC.</p>
+  </main>
+</body>
+</html>

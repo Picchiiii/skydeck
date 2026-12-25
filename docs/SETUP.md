@@ -70,7 +70,11 @@ To remove the rule: `Remove-NetFirewallRule -DisplayName "SkyDeck"`.
 ## 7. Connect your phone, tablet or laptop
 
 1. Connect the device to the same network as the PC.
-2. Scan the QR code in the black window or under **Settings** on the PC, or type the address shown next to "On other devices".
+2. Scan the QR code with the camera of the phone. The page on the PC shows it at each start; later, **Connect phone** shows a new one.
+   Without a camera, open the address shown there and type the code.
+
+Each code works once and connects **one device**. Connecting another one cuts off the first. When you close SkyDeck, the connection ends, so
+scan again after the next start. Browsers on the PC itself need no code.
 
 To find the PC's address yourself, run `ipconfig` and look for **IPv4 Address** under your Wi-Fi or Ethernet
 adapter. The page is at `http://<that address>:8420`.
@@ -78,8 +82,8 @@ adapter. The page is at `http://<that address>:8420`.
 If SkyDeck picks the wrong address, for example because of a VPN, pass the right one:
 `.\start.bat --lan-ip 192.168.1.20`
 
-The address changes when the PC switches networks, for example from Wi-Fi to USB tethering. Scan the code
-under **Settings** again after switching.
+The address changes when the PC switches networks, for example from Wi-Fi to USB tethering. Scan the new code
+under **Connect phone** after switching.
 
 ## 8. Install it as an app
 
@@ -91,8 +95,9 @@ Without any setup you can put a shortcut on the home screen:
 ### Android app
 
 The SkyDeck app needs no certificate, keeps the screen on, and stores the logbook and replays on the phone, so they open while the PC is off.
-It needs Android 10 or newer. [Build it](DEVELOPMENT.md#build-the-android-app), copy the `.apk` to the phone and open it. Android asks
-whether to allow apps from this source. Then start SkyDeck on the PC and tap **Find my PC** while the phone is on the same Wi-Fi.
+It needs Android 10 or newer. Get it from the [website](https://skydeck-copilot.vercel.app/#app) or [build it](DEVELOPMENT.md#build-the-android-app), and open the `.apk` on the phone. Android asks
+whether to allow apps from this source. Then start SkyDeck on the PC, connect the phone to the
+same Wi-Fi and tap **Scan the code**.
 
 Replays are copied on Wi-Fi only, unless you open one.
 
@@ -138,8 +143,10 @@ From away you can see the flight, map, alerts, logbook and replays. Controls, ch
 
 1. Install Tailscale on the PC and on the phone, and sign in to both with the same account.
 2. On the PC, open **Settings** in SkyDeck and turn on **Let my own devices watch from anywhere**. It should say "Ready".
-3. Open the SkyDeck app once at home, so that it learns the new address. From then on it switches by itself.
-   Without the app, open the address shown in the settings in the browser of your phone.
+3. Before you leave, scan the code with the SkyDeck app at home and leave SkyDeck running on the PC. The app then switches by itself.
+   Without the app, open the address shown in the settings in the browser of your phone and type the code.
+
+After a restart of SkyDeck you need to scan again, so you cannot connect from away then. The app still shows its stored copy.
 
 If it works at home but not from away, let Tailscale devices through the firewall. Open **PowerShell as administrator** and run:
 
@@ -147,4 +154,4 @@ If it works at home but not from away, let Tailscale devices through the firewal
 New-NetFirewallRule -DisplayName "SkyDeck away" -Direction Inbound -Protocol TCP -LocalPort 8420 -RemoteAddress 100.64.0.0/10 -Action Allow
 ```
 
-If you share your Tailscale network with other people, they can watch too.
+Other people in your Tailscale network cannot watch without the code.

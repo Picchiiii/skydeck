@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 
 import pytest
+from conftest import connect_device
 from fastapi.testclient import TestClient
 
 from skydeck import access as access_module
@@ -197,6 +198,8 @@ def test_the_mock_obeys_every_command():
 def browser(app, address):
     host = "localhost:8420" if address == "127.0.0.1" else "192.168.1.20:8420"
     client = TestClient(app, base_url=f"http://{host}", client=(address, 5000))
+    if address != "127.0.0.1":
+        connect_device(client)
     client.command = lambda command, value=None: client.post(
         "/api/controls", json={"command": command, "value": value}
     )

@@ -16,7 +16,7 @@ from starlette.types import Scope
 from skydeck import __version__
 from skydeck.access import Access
 from skydeck.api import backup as backup_api
-from skydeck.api import controls, flights, routes, ws
+from skydeck.api import controls, flights, pair, routes, ws
 from skydeck.api import simtest as simtest_api
 from skydeck.away import Away
 from skydeck.backup import Backups
@@ -29,6 +29,7 @@ from skydeck.flight.roster import Roster
 from skydeck.flight.tracker import FlightTracker
 from skydeck.hub import Hub
 from skydeck.network import LanOnlyMiddleware
+from skydeck.pairing import OneDeviceMiddleware, Pairing
 from skydeck.sim.simvars import DATA_DIR, load_profiles, load_simvars
 from skydeck.sim.source import SampleCallback, SimSource, StatusCallback
 from skydeck.simtest import SimTest
@@ -128,6 +129,9 @@ def create_app(
 
     saved = Backups(storage, backups)
     away = Away(lambda: tracker.settings.away)
+    pairing = Pairing()
+    # Also makes every open connection check at once whether it may go on.
+    pairing.on_change = lambda: hub.broadcast("device", {"device": pairing.snapshot()})
 
     async def content_replaced() -> None:
         """Use the restored settings and roster at once."""
@@ -187,10 +191,14 @@ def create_app(
     app.state.voice = voice
     app.state.backups = saved
     app.state.away = away
+    app.state.pairing = pairing
     app.state.pc_id = storage.submit(storage.pc_id).result()
     app.state.content_replaced = content_replaced
     app.state.plan_changed = plan_changed
+    # The last one added runs first: strangers are turned away before anything else.
+    app.add_middleware(OneDeviceMiddleware, pairing=pairing)
     app.add_middleware(LanOnlyMiddleware, away=away)
+    app.include_router(pair.router)
     app.include_router(routes.router)
     app.include_router(flights.router)
     app.include_router(controls.router)

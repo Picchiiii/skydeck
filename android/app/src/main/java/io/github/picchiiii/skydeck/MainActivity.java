@@ -1,6 +1,7 @@
 package io.github.picchiiii.skydeck;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -24,6 +25,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.webkit.CookieManager;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -57,7 +59,9 @@ public final class MainActivity extends Activity {
     private static final int BASE = 0xFF0B1728, RAISED = 0xFF1E3552, INK = 0xFFF3F8FD, DIM = 0xFFA4BAD1, CAUTION = 0xFFFFB938;
     private static final int CHECK_MS = 5000;
     private static final int SYNC_EVERY_MS = 5 * 60_000;
+    private static final int SEARCH_EVERY_MS = 60_000;
     private static final int MISSES = 2;
+    private static final int SCAN = 1;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService connector = Executors.newSingleThreadExecutor();
@@ -70,11 +74,14 @@ public final class MainActivity extends Activity {
     private TextView bar;
     private View setup;
     private TextView setupStatus;
+    private EditText codeField;
+    private EditText addressField;
 
     private volatile String base; // address the page was loaded from
     private volatile boolean online;
     private int misses;
     private long lastSync;
+    private long lastSearch; // used on the connector thread only
     private boolean visible;
 
     private final ConnectivityManager.NetworkCallback changes = new ConnectivityManager.NetworkCallback() {
@@ -91,9 +98,36 @@ public final class MainActivity extends Activity {
         networks = getSystemService(ConnectivityManager.class);
         store = new Store(new File(getFilesDir(), "pc"));
         bridge = new Bridge(this);
+        Pc.token = saved.getString("token", null);
         setContentView(build());
         if (saved.getString("id", null) == null) showSetup();
         else openStored();
+        // After turning the phone the same link must not be used twice.
+        if (state == null) followLink(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        followLink(intent);
+    }
+
+    /** The camera app reads the code too; its page leads here. */
+    private void followLink(Intent intent) {
+        Uri link = intent.getData();
+        if (link == null || !"skydeck".equals(link.getScheme())) return;
+        Pc.Invitation invitation = Pc.invitation(link.getQueryParameter("u") + "/pair.html#" + link.getQueryParameter("k"));
+        showSetup();
+        if (invitation == null) setupStatus.setText("This link does not come from SkyDeck. Scan the code on your PC.");
+        else pair(invitation);
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        if (request != SCAN || result != RESULT_OK) return;
+        Pc.Invitation invitation = Pc.invitation(data.getStringExtra(ScanActivity.TEXT));
+        if (invitation == null) setupStatus.setText("That is not the code of SkyDeck. It is on your PC's screen, in the SkyDeck window.");
+        else pair(invitation);
     }
 
     @Override
@@ -150,7 +184,7 @@ public final class MainActivity extends Activity {
             connector.execute(() -> {
                 // While connected through Tailscale, find() looks at home first, where the controls work.
                 boolean home = online && base.equals(saved.getString("home", null));
-                Pc.Found found = home ? Pc.ask(base, 3000) : null;
+                Pc.Found found = home ? Pc.ask(base, 3000, id) : null;
                 if (found == null || !id.equals(found.id())) found = find(id);
                 Pc.Found result = found;
                 main.post(() -> use(result));
@@ -163,22 +197,27 @@ public final class MainActivity extends Activity {
     /** Try the address at home, then the one for away. Search only in the home network. */
     private Pc.Found find(String id) {
         String home = saved.getString("home", null), away = saved.getString("away", null);
-        Pc.Found found = home == null ? null : Pc.ask(home, 1500);
+        Pc.Found found = home == null ? null : Pc.ask(home, 1500, id);
         if (found != null && id.equals(found.id())) return found;
-        found = away == null ? null : Pc.ask(away, 4000);
+        found = away == null ? null : Pc.ask(away, 4000, id);
         if (found != null && id.equals(found.id())) return found;
         // The router may have given the PC another address. Never search in foreign networks.
         Inet4Address own = wifiAddress();
         boolean atHome = own != null && home != null && home.startsWith("http://" + network(own));
-        return atHome && !online ? Pc.search(own, id) : null;
+        if (!atHome || online || System.currentTimeMillis() - lastSearch < SEARCH_EVERY_MS) return null;
+        lastSearch = System.currentTimeMillis();
+        return Pc.search(own, id);
     }
 
     private void use(Pc.Found found) {
         if (isDestroyed()) return;
         if (found == null) {
             if (online && ++misses < MISSES) return;
-            online = false;
-            bar.setVisibility(View.VISIBLE);
+            offline("Your PC is not connected. This is what your phone has stored.");
+            return;
+        }
+        if (!found.connected()) { // SkyDeck was restarted, or another device took over.
+            offline("Your PC is on. Tap here and scan its code to connect.");
             return;
         }
         misses = 0;
@@ -192,6 +231,12 @@ public final class MainActivity extends Activity {
             if (!"\"replay\"".equals(view)) load(found.url());
         });
         if (first || System.currentTimeMillis() - lastSync > SYNC_EVERY_MS) copy(found);
+    }
+
+    private void offline(String text) {
+        online = false;
+        bar.setText(text);
+        bar.setVisibility(View.VISIBLE);
     }
 
     private void remember(Pc.Found found) {
@@ -244,6 +289,7 @@ public final class MainActivity extends Activity {
 
     private void load(String url) {
         base = url;
+        if (Pc.token != null) CookieManager.getInstance().setCookie(url, Pc.COOKIE + "=" + Pc.token + "; path=/; HttpOnly; SameSite=Strict");
         web.loadUrl(url + "/");
     }
 
@@ -295,8 +341,7 @@ public final class MainActivity extends Activity {
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
             if (!request.isForMainFrame() || !online) return;
-            online = false; // The page itself did not load; show the stored one.
-            bar.setVisibility(View.VISIBLE);
+            offline("Your PC is not connected. This is what your phone has stored."); // Show the stored page.
             if (store.has("/")) web.loadUrl(base + "/");
         }
     }
@@ -344,6 +389,7 @@ public final class MainActivity extends Activity {
         bar = text("Your PC is not connected. This is what your phone has stored.", 14, CAUTION);
         bar.setPadding(dp(18), dp(8), dp(18), dp(8));
         bar.setVisibility(View.GONE);
+        bar.setOnClickListener(view -> showSetup());
 
         LinearLayout pages = new LinearLayout(this);
         pages.setOrientation(LinearLayout.VERTICAL);
@@ -373,30 +419,30 @@ public final class MainActivity extends Activity {
 
         TextView title = text("SkyDeck", 38, INK);
         title.setTypeface(Typeface.create("sans-serif-black", Typeface.NORMAL));
-        Button search = button("Find my PC", INK, BASE);
-        search.setOnClickListener(view -> pair(null));
-        EditText field = new EditText(this);
-        field.setHint("192.168.1.20");
-        field.setContentDescription("Address of your PC");
-        field.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        field.setSingleLine(true);
-        field.setTextColor(INK);
-        field.setHintTextColor(DIM);
+        Button scan = button("Scan the code", INK, BASE);
+        scan.setOnClickListener(view -> startActivityForResult(new Intent(this, ScanActivity.class), SCAN));
+        codeField = field("K7QM-3XFP", "Code");
+        codeField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        addressField = field("Address, only if your PC is not found", "Address of your PC");
+        addressField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         Button connect = button("Connect", RAISED, INK);
         connect.setOnClickListener(view -> {
-            String address = Pc.address(field.getText().toString());
-            if (address == null) setupStatus.setText("That is not an address. SkyDeck shows it on your PC when it starts.");
-            else pair(address);
+            String key = codeField.getText().toString().replaceAll("[\\s-]", "");
+            String typed = addressField.getText().toString().trim(), address = typed.isEmpty() ? null : Pc.address(typed);
+            if (!key.matches("[A-Za-z0-9]{8}")) setupStatus.setText("The code has 8 letters and digits, such as K7QM-3XFP.");
+            else if (!typed.isEmpty() && address == null) setupStatus.setText("That is not an address. SkyDeck shows it next to the code.");
+            else pair(new Pc.Invitation(address, key));
         });
         setupStatus = text("", 16, CAUTION);
         setupStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
 
         add(form, title, 0);
-        add(form, text("Start SkyDeck on your PC and connect this phone to the same Wi-Fi. You need this only once.", 18, INK), 12);
-        add(form, search, 28);
+        add(form, text("Start SkyDeck on your PC. It shows a new code each time. Your phone must be on the same Wi-Fi to scan it.", 18, INK), 12);
+        add(form, scan, 28);
         add(form, setupStatus, 14);
-        add(form, text("Or type the address that SkyDeck shows on your PC:", 16, DIM), 28);
-        add(form, field, 6);
+        add(form, text("Or type the code:", 16, DIM), 24);
+        add(form, codeField, 6);
+        add(form, addressField, 6);
         add(form, connect, 10);
 
         ScrollView scroll = new ScrollView(this);
@@ -412,29 +458,77 @@ public final class MainActivity extends Activity {
         setup.setVisibility(View.VISIBLE);
     }
 
-    /** Connect for the first time, to a typed address or to the first SkyDeck in this network. */
-    private void pair(String address) {
+    private EditText field(String hint, String description) {
+        EditText field = new EditText(this);
+        field.setHint(hint);
+        field.setContentDescription(description);
+        field.setSingleLine(true);
+        field.setTextColor(INK);
+        field.setHintTextColor(DIM);
+        return field;
+    }
+
+    /** Use a code. Without an address, look for the PC where it was last, then in this Wi-Fi. */
+    private void pair(Pc.Invitation invitation) {
         Inet4Address own = wifiAddress();
-        if (address == null && own == null) {
-            setupStatus.setText("Connect this phone to your Wi-Fi first.");
-            return;
-        }
-        setupStatus.setText(address == null ? "Searching your Wi-Fi…" : "Connecting…");
+        String id = saved.getString("id", null), home = saved.getString("home", null);
+        setupStatus.setText("Connecting…");
         connector.execute(() -> {
-            Pc.Found found = address == null ? Pc.search(own, null) : Pc.ask(address, 4000);
+            Pc.Found found = null;
+            if (invitation.url() != null) {
+                found = Pc.ask(invitation.url(), 4000, null);
+            } else {
+                if (home != null) found = Pc.ask(home, 1500, null);
+                if (found == null && own != null) found = Pc.search(own, null);
+            }
+            Pc.Found pc = found;
             main.post(() -> {
-                if (found == null) {
-                    setupStatus.setText("No SkyDeck found. Check that it is running on your PC, and that Windows lets it through the firewall.");
+                if (pc == null) setupStatus.setText("Your PC does not answer. Check that this phone is on the same Wi-Fi and that Windows lets SkyDeck through the firewall.");
+                else if (id == null || id.equals(pc.id())) use(pc, invitation.key());
+                else askBeforeChange(pc, invitation.key());
+            });
+        });
+    }
+
+    /** A link could name any PC, and another PC replaces what is stored. */
+    private void askBeforeChange(Pc.Found pc, String key) {
+        new AlertDialog.Builder(this)
+                .setTitle("Connect to another PC?")
+                .setMessage("This phone then shows the logbook of the other PC. The copy of the present one is removed from this phone.")
+                .setPositiveButton("Connect", (dialog, which) -> use(pc, key))
+                .setNegativeButton("Cancel", (dialog, which) -> setupStatus.setText(""))
+                .show();
+    }
+
+    private void use(Pc.Found pc, String key) {
+        connector.execute(() -> {
+            String token = null;
+            try {
+                token = Pc.connect(pc.url(), key);
+            } catch (IOException error) {
+                Log.i(TAG, "Not connected: " + error.getMessage());
+            }
+            if (token == null) {
+                main.post(() -> setupStatus.setText("This code was used before or is wrong. Take the one that SkyDeck shows now."));
+                return;
+            }
+            if (!pc.id().equals(saved.getString("id", null))) {
+                store.clear(); // Another PC has another logbook.
+                saved.edit().clear().apply();
+            }
+            Pc.token = token;
+            saved.edit().putString("token", token).putString("id", pc.id()).apply();
+            Pc.Found connected = Pc.ask(pc.url(), 4000, pc.id());
+            main.post(() -> {
+                if (connected == null || !connected.connected()) {
+                    setupStatus.setText("Your PC stopped answering. Try again.");
                     return;
                 }
-                if (!found.id().equals(saved.getString("id", null))) {
-                    store.clear(); // Another PC has another logbook.
-                    saved.edit().clear().apply();
-                }
                 setup.setVisibility(View.GONE);
+                codeField.setText("");
                 online = false;
                 base = null;
-                use(found);
+                use(connected);
             });
         });
     }

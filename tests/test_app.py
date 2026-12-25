@@ -3,6 +3,7 @@
 import asyncio
 
 import pytest
+from conftest import connect_device
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
@@ -18,7 +19,7 @@ HOST = "192.168.1.20:8420"
 
 def make_client(address="192.168.1.50", **mock_options):
     app = create_app(lambda s, st: MockSource(s, st, **mock_options), mock=True)
-    return TestClient(app, base_url=f"http://{HOST}", client=(address, 5000))
+    return connect_device(TestClient(app, base_url=f"http://{HOST}", client=(address, 5000)))
 
 
 @pytest.fixture
@@ -46,7 +47,14 @@ def test_websocket_streams_live_data(client):
     with client.websocket_connect(f"ws://{HOST}/ws") as socket:
         assert socket.receive_json() == {
             "type": "hello",
-            "data": {"version": __version__, "mock": True, "away": False},
+            "data": {
+                "version": __version__,
+                "mock": True,
+                "away": False,
+                "pc": False,
+                "session": None,
+                "device": None,
+            },
         }
         assert read_until(socket, "status")["status"] in ("waiting", "live")
         first = read_until(socket, "telemetry")
