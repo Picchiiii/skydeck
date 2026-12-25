@@ -15,8 +15,10 @@ from starlette.types import Scope
 
 from skydeck import __version__
 from skydeck.access import Access
+from skydeck.api import backup as backup_api
 from skydeck.api import controls, flights, routes, ws
 from skydeck.api import simtest as simtest_api
+from skydeck.backup import Backups
 from skydeck.controls import Controls
 from skydeck.flight.checklists import ChecklistRunner, load_library
 from skydeck.flight.dispatcher import Dispatcher
@@ -66,6 +68,7 @@ def create_app(
     https_port: int | None = None,
     certificate: Path | None = None,
     start_voice: StartEngine = start_engine,
+    backups: Path | None = None,
 ) -> FastAPI:
     """Create the application.
 
@@ -79,6 +82,7 @@ def create_app(
         https_port: Port for HTTPS, or None when it is off.
         certificate: Certificate that devices must trust for HTTPS.
         start_voice: Starts the speech engine; tests pass a fake.
+        backups: Folder for automatic backups, or None to make none.
     """
     hub = Hub()
     airports = Airports()
@@ -121,6 +125,17 @@ def create_app(
     voice = VoiceCopilot(hub, tracker, hub.checklists, simulator, dispatcher, start_voice)
     hub.voice = voice
 
+    saved = Backups(storage, backups)
+
+    async def content_replaced() -> None:
+        """Use the restored settings and roster at once."""
+        settings = await asyncio.wrap_future(storage.submit(storage.load_settings))
+        roster.reload(await asyncio.wrap_future(storage.submit(storage.load_roster)))
+        tracker.settings = settings
+        hub.send_units()  # Before the texts that use them.
+        hub.checklists.settings_changed()
+        hub.send_copilot()
+
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         loop = asyncio.get_running_loop()
@@ -132,6 +147,8 @@ def create_app(
         simulator.source = source
         hub.problems = lambda: source.problems
         source.start()
+        storage.submit(storage.judge_approaches)
+        storage.submit(saved.make_daily)
         background = asyncio.create_task(dispatcher.run())
         yield
         background.cancel()
@@ -163,12 +180,15 @@ def create_app(
     app.state.dispatcher = dispatcher
     app.state.simtest = hub.simtest
     app.state.voice = voice
+    app.state.backups = saved
+    app.state.content_replaced = content_replaced
     app.state.plan_changed = plan_changed
     app.add_middleware(LanOnlyMiddleware)
     app.include_router(routes.router)
     app.include_router(flights.router)
     app.include_router(controls.router)
     app.include_router(simtest_api.router)
+    app.include_router(backup_api.router)
     app.include_router(ws.router)
     # Last, because it matches every remaining path.
     app.mount("/", WebFiles(directory=WEB_DIR, html=True), name="web")

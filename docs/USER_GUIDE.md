@@ -304,17 +304,26 @@ Each bounce costs 8 points. Load above 1.5 g and bank above 5° cost points too.
 
 ## Logbook
 
-![Logbook with totals, touchdown rates and records](images/logbook-laptop.webp)
+![Logbook with totals, career and landing trends](images/logbook-laptop.webp)
 
 Flights are saved from the initial climb until you park with the parking brake set or the engine off. If MSFS crashes,
 the flight up to that point is kept. A pause does not count as flying time. **Download as CSV** exports all flights.
 Simulated flights have a separate logbook. On the Map page, **My routes** draws every route you have flown.
+
+**Career** shows your rank, which follows your hours in the air, your streak and your achievements. The buttons at the top switch between all
+flights, each virtual airline and personal flights, and every one has its own career. Only flights that ended with parking count. The ranks are SkyDeck's own
+and nothing is reported to an airline.
+
+**Landing trends** shows your last 40 landings by touchdown rate, score or approach, for one aircraft or airport if you like. The line is the average
+of 5 landings. **Averages** compares your aircraft and airports.
 
 Tap a flight to open it:
 
 - **Replay** shows the flight on the map and the flight display. Drag along the altitude profile, or jump to takeoff, cruise, approach
   or touchdown. The co-pilot keeps watching your live flight meanwhile.
 - **Final approach** checks the last 1,000 ft, see below.
+- **Make a picture** draws the flight for sharing: route, altitude, times, fuel and landing score. It stays on your device until you share
+  it. The **Share** button needs HTTPS or the PC itself; **Save picture** always works.
 - **Copy report** copies times, fuel and landing rate as text.
 - **Google Earth (KML)** and **GPX track** download the flight.
 
@@ -331,6 +340,15 @@ Flights from before version 0.7.0 have no recording. A long-haul flight takes ab
 
 "Stable from 1,000 ft" means that every limit was kept from there down to 50 ft. These are common airline rules, simplified.
 Some airports need steeper or curved approaches, and fighters fly differently.
+
+## Backup
+
+On each day you use SkyDeck, it copies logbook, roster and settings to `%LOCALAPPDATA%\SkyDeck\backups` and keeps the last 10 copies.
+**Save a backup** under **Settings**, **Backup** downloads the same as one file, for example to move to a new PC.
+
+To restore, open the settings on the PC that runs SkyDeck and choose an automatic backup or a file. This replaces everything in the
+logbook, roster and settings. The state from before is kept as a backup too, so you can go back. Your PIN, the flight plan and the test results are
+not part of a backup.
 
 ## Test in the simulator
 

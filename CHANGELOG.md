@@ -5,6 +5,20 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-25
+
+### Added
+
+- Career in the logbook: rank by flying hours, streaks and 16 achievements, over all flights and for each virtual airline.
+- Landing trends: touchdown rate, score and approach stability over time, filtered by aircraft and airport, with a table of averages.
+- "Make a picture" draws a flight with route, altitude, times, fuel and landing score, to save or share.
+- Backups of logbook, roster and settings: one by itself on each day of use, and one to download. Restoring works on the PC only,
+  not during a flight, and keeps a copy of the current state. The PIN is never part of a backup.
+
+### Changed
+
+- The logbook knows the last 1,000 landings instead of 200. The stability of older recorded approaches is worked out at the first start.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added

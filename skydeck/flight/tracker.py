@@ -272,6 +272,11 @@ class FlightTracker:
         """Id of the current logbook entry."""
         return self._trip.record.id if self._trip else None
 
+    @property
+    def in_flight(self) -> bool:
+        """Whether a flight is being logged, from the climb until parking."""
+        return bool(self._trip and self._trip.flown)
+
     def minutes_to_descent(self) -> float | None:
         """Return minutes to the top of descent, in cruise."""
         if self._last is None or self.phase is None:

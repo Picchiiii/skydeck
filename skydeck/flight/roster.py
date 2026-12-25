@@ -95,6 +95,10 @@ class Roster:
     def __len__(self) -> int:
         return len(self._duties)
 
+    def reload(self, duties: Iterable[Duty]) -> None:
+        """Use other entries, which are saved already."""
+        self._duties = {duty.id: duty for duty in duties}
+
     def sorted(self) -> list[Duty]:
         """Return all entries by date, in the order they were added within a day."""
         return sorted(self._duties.values(), key=lambda duty: duty.date)

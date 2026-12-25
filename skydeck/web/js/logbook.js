@@ -1,22 +1,12 @@
-/** The logbook: totals, landing chart and lists. */
+/** The logbook: career, totals, landing trends and lists. */
 
 import { api, el, icon } from "./api.js";
+import { drawCareer } from "./career.js";
 import { distance, duration, number } from "./format.js";
 import { showFlight } from "./replay.js";
+import { day, drawTrends } from "./trends.js";
 
-const chart = document.getElementById("landing-chart");
-const SVG = "http://www.w3.org/2000/svg";
-const MAX_BARS = 40;
-
-/** A date such as "25 Dec 2026". */
-export const day = (iso) => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-
-function svg(tag, attributes, text) {
-  const element = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
-  if (text) element.textContent = text;
-  return element;
-}
+const LANDINGS_LISTED = 100;
 
 /** Fill a list with rows: a title and a note on the left, a value and a note on the right. */
 export function rows(target, entries, empty) {
@@ -31,49 +21,6 @@ export function rows(target, entries, empty) {
     button.addEventListener("click", open);
     return el("li", {}, button);
   }));
-}
-
-function drawChart(landings) {
-  if (!landings.length) {
-    chart.replaceChildren(el("p", { class: "empty", text: "Your landings appear here after your first flight." }));
-    return;
-  }
-  const width = chart.clientWidth;
-  const [height, left, bottom, top] = [176, 40, 20, 10];
-  const shown = landings.slice(0, MAX_BARS).reverse();
-  const max = Math.max(400, Math.ceil(Math.max(...shown.map((l) => l.fpm)) / 200) * 200);
-  const y = (fpm) => top + (height - top - bottom) * (1 - fpm / max);
-  const slot = Math.min(48, (width - left) / shown.length);
-  const barWidth = Math.min(24, Math.max(2, slot - 2));
-  const plot = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "Touchdown rate of recent landings. The list of landings below has the values." });
-  for (let fpm = 0; fpm <= max; fpm += max / 4) {
-    plot.append(svg("line", { x1: left, x2: width, y1: y(fpm), y2: y(fpm) }));
-    plot.append(svg("text", { x: left - 8, y: y(fpm) + 4, "text-anchor": "end" }, String(fpm)));
-  }
-  plot.append(svg("text", { x: left, y: height - 3 }, "Oldest"));
-  if (slot * shown.length > 120) plot.append(svg("text", { x: left + slot * shown.length, y: height - 3, "text-anchor": "end" }, "Latest"));
-  const tip = el("div", { class: "tip", hidden: "" });
-  shown.forEach((landing, i) => {
-    const x = left + slot * i + (slot - barWidth) / 2;
-    const tall = Math.max(1, y(0) - y(landing.fpm));
-    const radius = Math.min(4, barWidth / 2, tall);
-    const hit = svg("rect", { class: "hit", x: left + slot * i, y: 0, width: slot, height: height - bottom, tabindex: 0 });
-    const show = () => {
-      tip.textContent = `${number(landing.fpm)} ft/min, ${landing.label}, ${landing.airport ?? "unknown airport"}, ${day(landing.at)}`;
-      tip.hidden = false;
-      const half = tip.offsetWidth / 2;
-      tip.style.left = `${Math.max(half, Math.min(width - half, x + barWidth / 2))}px`;
-    };
-    hit.addEventListener("pointerenter", show);
-    hit.addEventListener("focus", show);
-    for (const name of ["pointerleave", "blur"]) hit.addEventListener(name, () => (tip.hidden = true));
-    plot.append(hit, svg("path", {
-      class: "bar-mark",
-      "pointer-events": "none",
-      d: `M${x} ${y(0)}v${radius - tall}q0 ${-radius} ${radius} ${-radius}h${barWidth - 2 * radius}q${radius} 0 ${radius} ${radius}v${tall - radius}z`,
-    }));
-  });
-  chart.replaceChildren(plot, tip);
 }
 
 /** Sum up flights the way the logbook shows them. */
@@ -121,6 +68,7 @@ const facts = (values) => Object.entries(values).map(([name, value]) =>
   el("div", {}, el("dt", { text: name }), el("dd", { text: value })));
 
 let book;
+let careers = [];
 let shown = null; // name of the virtual airline shown; null for all
 
 function drawFilter() {
@@ -146,7 +94,8 @@ function drawBook() {
   document.getElementById("totals").replaceChildren(...facts(summarise(flights, landings)));
   document.getElementById("records").replaceChildren(...facts(records(flights, landings)));
   document.getElementById("records-section").hidden = !flights.length;
-  drawChart(landings);
+  drawTrends(landings);
+  drawCareer(careers.find((c) => (shown === null ? c.operation === null : c.operation !== null && c.name === shown)));
   // Airlines come from the flight plan, so they add nothing within one virtual airline.
   document.getElementById("airlines-section").hidden = !book.airlines.length || shown !== null;
   rows(document.getElementById("airlines"), book.airlines.map((a) => ({
@@ -155,7 +104,7 @@ function drawBook() {
     value: duration(a.air_s / 60),
     valueNote: distance(a.distance_nm),
   })), "");
-  rows(document.getElementById("landings"), landings.map((l) => ({
+  rows(document.getElementById("landings"), landings.slice(0, LANDINGS_LISTED).map((l) => ({
     title: l.label,
     note: `${l.airport ?? "Unknown airport"}, ${day(l.at)}`,
     value: `${number(l.fpm)} ft/min`,
@@ -174,9 +123,9 @@ function drawBook() {
 /** Load and draw the logbook. */
 export async function openLogbook() {
   try {
-    book = await api("logbook");
+    [book, careers] = await Promise.all([api("logbook"), api("career")]);
   } catch (error) {
-    chart.replaceChildren(el("p", { class: "empty", text: error.message }));
+    document.getElementById("landing-chart").replaceChildren(el("p", { class: "empty", text: error.message }));
     return;
   }
   drawFilter();

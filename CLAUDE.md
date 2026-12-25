@@ -42,10 +42,12 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/flight/` | Phases, alerts, landings, descent and fuel maths, airports, plans, routes, weather; `tracker.py` ties them together |
 | `skydeck/flight/dispatcher.py` | Fetches SimBrief plans and weather, partly by itself |
 | `skydeck/flight/recording.py` | Samples of a flight; `approach.py` and `export.py` read them |
+| `skydeck/flight/career.py` | Rank, streaks and achievements |
 | `skydeck/flight/roster.py` | Roster, roster maker, and who a flight counts for |
 | `skydeck/flight/checklists.py` | Checklist files, ticks and the choice of the open list |
 | `skydeck/online.py` | The only module that uses the internet |
 | `skydeck/storage.py` | SQLite logbook and settings, on its own thread |
+| `skydeck/backup.py` | Daily backups and restoring |
 | `skydeck/settings.py` | Settings model with defaults |
 | `skydeck/voice/` | Voice co-pilot: phrases, conversation and the speech engine |
 | `skydeck/simtest.py` | Guided test in the simulator and its report |
@@ -106,6 +108,10 @@ must still pass: a false alarm is worse than a missing one.
 **A checklist**: add a `.json` file to `skydeck/data/checklists/` and a title to `test_aircraft_get_their_checklist`. The
 format is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md#checklists). Use `auto` only where the value is reliable: a false
 tick is worse than none.
+
+**An achievement**: add an `Achievement` to `ACHIEVEMENTS` in `skydeck/flight/career.py` and, if needed, a figure to `Progress`.
+
+**A database table**: also decide in `storage.py` whether it belongs to `BACKED_UP` or `NOT_BACKED_UP`. Secrets never go into backups.
 
 **A frontend file**: list it in `FILES` in `skydeck/web/sw.js`; a test fails otherwise.
 

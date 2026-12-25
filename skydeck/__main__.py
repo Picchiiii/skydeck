@@ -205,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
         own_checklists=args.data_dir / "checklists",
         https_port=args.https_port if args.https else None,
         certificate=certificate,
+        backups=None if args.mock else args.data_dir / "backups",
     )
     print_banner(args, certificate)
     if sys.platform == "win32" and args.host != "127.0.0.1":

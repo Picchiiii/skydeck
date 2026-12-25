@@ -13,14 +13,17 @@ import os
 import sqlite3
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import asdict
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
+from skydeck.flight.approach import assess_approach
+from skydeck.flight.career import careers
 from skydeck.flight.landing import Landing
 from skydeck.flight.plan import AIRLINES, FlightPlan
-from skydeck.flight.recording import Columns, pack
+from skydeck.flight.recording import Columns, pack, unpack
 from skydeck.flight.roster import Duty, operation, operation_name
 from skydeck.flight.tracker import FlightRecord
 from skydeck.settings import Settings
@@ -60,13 +63,30 @@ CREATE TABLE roster (id TEXT PRIMARY KEY, value TEXT NOT NULL);
 ALTER TABLE flights ADD COLUMN virtual_airline TEXT;
 """,
     "CREATE TABLE simtest (id INTEGER PRIMARY KEY CHECK (id = 1), value TEXT NOT NULL);",
+    """
+CREATE TABLE approaches (flight_id TEXT PRIMARY KEY REFERENCES flights(id), stable_ft INTEGER);
+""",
 )
+
+# What a backup contains, in an order that respects references. The PIN is left out on
+# purpose, and so are the plan and the results of the guided test.
+BACKED_UP = ("flights", "landings", "recordings", "approaches", "roster", "settings")
+NOT_BACKED_UP = ("access", "plan", "simtest")
+
+LANDINGS_SHOWN = 1_000
 
 CSV_COLUMNS = (
     "started_at", "operation_name", "airline", "callsign", "aircraft", "departure", "arrival",
     "block_min", "air_min", "distance_nm", "fuel_used_kg",
     "max_alt_ft", "landing_fpm", "landing_score",
 )  # fmt: skip
+
+
+Content = dict[str, tuple[list[str], list[tuple[Any, ...]]]]  # table to columns and rows
+
+
+class BackupError(Exception):
+    """A file cannot be restored. The message is for the user."""
 
 
 def data_dir() -> Path:
@@ -88,12 +108,16 @@ class Storage:
         db = sqlite3.connect(path)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys = ON")
+        Storage._migrate(db, path)
+        return db
+
+    @staticmethod
+    def _migrate(db: sqlite3.Connection, path: Path | str) -> None:
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version > len(MIGRATIONS):
             raise RuntimeError(f"{path} was created by a newer version of SkyDeck")
         for number, script in enumerate(MIGRATIONS[version:], version + 1):
             db.executescript(f"BEGIN; {script} PRAGMA user_version = {number}; COMMIT;")
-        return db
 
     def close(self) -> None:
         """Finish pending writes and close the database."""
@@ -151,8 +175,26 @@ class Storage:
                     "INSERT OR REPLACE INTO recordings VALUES (?, ?, ?)",
                     (flight_id, len(columns["t"]), pack(columns)),
                 )
+            self._judge(flight_id, columns)  # Separate, so that a fault here loses nothing.
 
         self._worker.submit(run).add_done_callback(self._report)
+
+    def _judge(self, flight_id: str, columns: Columns) -> None:
+        approach = assess_approach(columns)
+        stable = (approach["stable_from_ft"] or 0) if approach else None
+        with self._db:
+            self._db.execute("INSERT OR REPLACE INTO approaches VALUES (?, ?)", (flight_id, stable))
+
+    def judge_approaches(self) -> None:
+        """Judge recordings from versions that did not store the result."""
+        missing = self._db.execute(
+            "SELECT flight_id FROM recordings EXCEPT SELECT flight_id FROM approaches"
+        ).fetchall()
+        for (flight_id,) in missing:
+            try:
+                self._judge(flight_id, unpack(self.recording(flight_id) or b""))
+            except (OSError, EOFError, ValueError, LookupError, TypeError):
+                log.warning("The recording of flight %s cannot be read", flight_id)
 
     def save_duty(self, duty: Duty) -> None:
         """Insert or update a roster entry."""
@@ -244,6 +286,15 @@ class Storage:
                 log.exception("A saved roster entry is not valid; ignoring it")
         return duties
 
+    def has_flights(self) -> bool:
+        """Return whether the logbook has any flight."""
+        return self._db.execute("SELECT 1 FROM flights LIMIT 1").fetchone() is not None
+
+    def career(self) -> list[dict[str, Any]]:
+        """Return rank, streaks and achievements, over all flights and by airline."""
+        book = self.logbook(landings=-1)
+        return careers(book["flights"], book["landings"], date.today())
+
     def recording(self, flight_id: str) -> bytes | None:
         """Return the packed recording of a flight."""
         row = self._db.execute(
@@ -264,8 +315,12 @@ class Storage:
         )
         return [dict(row) for row in rows]
 
-    def logbook(self) -> dict[str, Any]:
-        """Return totals, flights and landings, newest first."""
+    def logbook(self, landings: int = LANDINGS_SHOWN) -> dict[str, Any]:
+        """Return totals, flights and landings, newest first.
+
+        Args:
+            landings: Highest number of landings, or -1 for all.
+        """
         names = self.load_settings().virtual_airlines
         duties = {duty.flight_id: duty for duty in self.load_roster() if duty.flight_id}
 
@@ -288,9 +343,14 @@ class Storage:
                ON l.id = (SELECT MAX(id) FROM landings WHERE flight_id = f.id)
                ORDER BY f.started_at DESC, f.rowid DESC"""
         ).fetchall()
-        landings = self._db.execute(
-            """SELECT l.*, f.aircraft FROM landings l JOIN flights f ON f.id = l.flight_id
-               ORDER BY l.id DESC LIMIT 200"""
+        # Only the last approach of a flight is judged.
+        shown = self._db.execute(
+            """SELECT l.*, f.aircraft, a.stable_ft AS approach_stable_ft
+               FROM landings l JOIN flights f ON f.id = l.flight_id
+               LEFT JOIN approaches a ON a.flight_id = l.flight_id
+                    AND l.id = (SELECT MAX(id) FROM landings WHERE flight_id = l.flight_id)
+               ORDER BY l.id DESC LIMIT ?""",
+            (landings,),
         ).fetchall()
         totals = self._db.execute(
             """SELECT COUNT(*) AS flights, COALESCE(SUM(air_s), 0) AS air_s,
@@ -319,7 +379,7 @@ class Storage:
                 "favourite_aircraft": favourite["aircraft"] if favourite else None,
             },
             "flights": [with_operation(flight) for flight in flights],
-            "landings": [dict(row) for row in landings],
+            "landings": [dict(row) for row in shown],
         }
 
     def logbook_csv(self) -> str:
@@ -334,3 +394,71 @@ class Storage:
                 flight[name] = round(flight[name])
             writer.writerow(flight)
         return out.getvalue()
+
+    # --- Backups (call through ``submit``) ------------------------------------
+
+    def write_backup(self, target: Path) -> None:
+        """Write logbook, roster and settings to a file."""
+        target.parent.mkdir(parents=True, exist_ok=True)
+        part = target.with_name(target.name + ".part")
+        part.unlink(missing_ok=True)
+        try:
+            self._db.execute("VACUUM INTO ?", (str(part),))
+            with closing(sqlite3.connect(part)) as copy:
+                copy.execute("PRAGMA secure_delete = ON")
+                with copy:
+                    for table in NOT_BACKED_UP:
+                        copy.execute(f"DELETE FROM {table}")
+                copy.execute("VACUUM")  # Leaves no trace of the PIN in unused pages.
+            part.replace(target)
+        finally:
+            part.unlink(missing_ok=True)
+
+    def read_backup(self, source: Path) -> Content:
+        """Read and check a backup. Raises BackupError if it is not usable."""
+        with closing(sqlite3.connect(":memory:")) as copy:
+            copy.execute("PRAGMA trusted_schema = OFF")  # The file may come from anywhere.
+            try:
+                with closing(sqlite3.connect(f"{source.as_uri()}?mode=ro", uri=True)) as file:
+                    file.backup(copy)
+                if copy.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                    raise BackupError("This backup is damaged")
+                version = copy.execute("PRAGMA user_version").fetchone()[0]
+                if version > len(MIGRATIONS):
+                    raise BackupError("This backup is from a newer version of SkyDeck")
+                odd = copy.execute(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type NOT IN ('table', 'index')"
+                ).fetchone()[0]
+                if odd or version < 1:
+                    raise BackupError("This file is not a SkyDeck backup")
+                self._migrate(copy, source)
+                content: Content = {}
+                for table in BACKED_UP:
+                    # The names come from this database, never from the file.
+                    names = [row["name"] for row in self._db.execute(f"PRAGMA table_info({table})")]
+                    rows = copy.execute(f"SELECT {', '.join(names)} FROM {table} ORDER BY rowid")
+                    content[table] = (names, rows.fetchall())
+            except sqlite3.Error as error:
+                raise BackupError("This file is not a SkyDeck backup") from error
+        for _, value in content["settings"][1]:
+            try:
+                Settings.model_validate_json(value)
+            except ValueError as error:
+                raise BackupError("The settings in this backup cannot be read") from error
+        return content
+
+    def replace_content(self, content: Content) -> int:
+        """Replace logbook, roster and settings, or nothing at all; return the flights."""
+        try:
+            with self._db:
+                for table in reversed(BACKED_UP):
+                    self._db.execute(f"DELETE FROM {table}")
+                for table, (names, rows) in content.items():
+                    marks = ", ".join("?" * len(names))
+                    self._db.executemany(
+                        f"INSERT INTO {table} ({', '.join(names)}) VALUES ({marks})", rows
+                    )
+        except sqlite3.IntegrityError as error:
+            raise BackupError("This backup is damaged") from error
+        self.judge_approaches()
+        return len(content["flights"][1])

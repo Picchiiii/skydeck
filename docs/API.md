@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "1.3.0"}
+{"name": "SkyDeck", "version": "1.4.0"}
 ```
 
 ### GET /api/status
@@ -242,7 +242,7 @@ object:
 
 ### GET /api/logbook
 
-Returns all flights, the last 200 landings, newest first, and totals per airline. The database columns are described in
+Returns all flights, the last 1,000 landings, newest first, and totals per airline. The database columns are described in
 [ARCHITECTURE.md](ARCHITECTURE.md#database).
 
 ```json
@@ -250,12 +250,53 @@ Returns all flights, the last 200 landings, newest first, and totals per airline
   "totals": {"flights": 1, "air_s": 1647.0, "distance_nm": 127.8, "airports": 2, "favourite_aircraft": "Airbus A320 Neo Asobo"},
   "airlines": [{"airline": "IGO", "name": "IndiGo", "flights": 1, "air_s": 1647.0, "distance_nm": 127.8}],
   "flights": [{"id": "f27e…", "operation": "IGO", "operation_name": "IndiGo Virtual", "rostered": true, "recorded": true, "airline": "IGO", "callsign": "IGO2045", "departure": "LSZH", "arrival": "LSGG", "landing_fpm": 160, "landing_score": 81, "landing_label": "Smooth"}],
-  "landings": [{"id": 1, "flight_id": "f27e…", "airport": "LSGG", "fpm": 160, "score": 81, "label": "Smooth"}]
+  "landings": [{"id": 1, "flight_id": "f27e…", "airport": "LSGG", "fpm": 160, "score": 81, "label": "Smooth", "approach_stable_ft": 1000}]
 }
 ```
 
+`approach_stable_ft` is 1000, 500, or 0 for an approach that was not stable. It is `null` without a recording, and for all but the last
+landing of a flight.
+
 `operation` says who the flight counts for: the code of a virtual airline, or `""` for a personal flight. `virtual_airline`
 holds the choice made in the logbook, or `null` if SkyDeck decided.
+
+### GET /api/career
+
+Returns a career over all flights, then one for each virtual airline and for personal flights. Only flights that ended with parking count.
+`operation` is `null` for all flights. `unit` is `h`, `nm`, `kt` or empty. All 16 achievements are listed.
+
+```json
+[{
+  "operation": null, "name": "All flights", "flights": 12, "hours": 21.5, "rank": "First officer", "rank_from_h": 20,
+  "next_rank": {"title": "Senior first officer", "hours": 60}, "streak_days": 2, "best_streak_days": 4,
+  "achievements": [{"id": "flights_10", "title": "Regular", "text": "Complete 10 flights", "value": 10, "goal": 10, "unit": "", "earned_on": "2026-12-20"}]
+}]
+```
+
+### GET /api/backups
+
+Lists the automatic backups, newest first. `can_restore` is true, and `folder` is filled, only in a browser on the PC.
+
+```json
+{"automatic": [{"name": "skydeck-2026-12-25.skydeck", "made_at": "2026-12-25T09:00:00+00:00", "size_bytes": 94208, "before_restore": false}], "can_restore": false, "folder": null}
+```
+
+### GET /api/backup
+
+Downloads logbook, roster and settings as one file, without the PIN.
+
+### PUT /api/backup
+
+Replaces logbook, roster and settings with a downloaded backup, sent as the request body. Works on the PC only (403), not during
+a flight (409), and refuses files it cannot use (422).
+
+```json
+{"flights": 12}
+```
+
+### POST /api/backups/{id}/restore
+
+The same for an automatic backup. The id is its `name`.
 
 ### GET /api/logbook.csv
 
@@ -268,7 +309,7 @@ and `stable_from_ft` are 1000, 500 or `null`.
 
 ```json
 {
-  "id": "f27e…", "departure": "VIDP", "arrival": "VABB", "operation_name": "IndiGo Virtual", "recorded": true,
+  "id": "f27e…", "departure": "VIDP", "arrival": "VABB", "departure_city": "New Delhi", "arrival_city": "Mumbai", "operation_name": "IndiGo Virtual", "recorded": true,
   "approach": {
     "stable_from_ft": 500,
     "checks": [{"label": "Sink rate", "ok_from_ft": 500, "detail": "Up to 820 ft/min"}]

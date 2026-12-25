@@ -254,6 +254,12 @@ async def logbook(request: Request) -> dict[str, Any]:
     return await _read(request, "logbook")
 
 
+@router.get("/career")
+async def career(request: Request) -> list[dict[str, Any]]:
+    """Return rank, streaks and achievements, over all flights and by airline."""
+    return await _read(request, "career")
+
+
 @router.get("/logbook.csv")
 async def logbook_csv(request: Request) -> Response:
     """Return all flights as a CSV download."""

@@ -1,6 +1,7 @@
 /** The settings page. */
 
 import { api, el, icon } from "./api.js";
+import { openBackups } from "./backup.js";
 import { drawDevice } from "./device.js";
 import { testVoice } from "./speech.js";
 import { toKg, toUnit } from "./units.js";
@@ -60,7 +61,7 @@ export function updateSpeeds({ v_speeds: now, v_speeds_source: source }) {
 /** Load and draw the settings. */
 export async function openSettings() {
   try {
-    const [settings, connection, controls] = await Promise.all([api("settings"), api("connect"), api("controls")]);
+    const [settings, connection, controls] = await Promise.all([api("settings"), api("connect"), api("controls"), openBackups()]);
     drawPin(controls);
     const own = settings.v_speeds[aircraft] ?? {};
     speeds.v1.value = own.v1 ?? "";

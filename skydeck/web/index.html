@@ -34,6 +34,8 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" stroke-width="4"/></symbol>
     <symbol id="i-remove" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5.5"/><path d="M8.5 10.5 5.5 3.5h4l2.5 6 2.5-6h4l-3 7M12 13v4"/></symbol>
+    <symbol id="i-goal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3.3"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-routes" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="7" r="2"/><path d="M6 16C8 9 13 6 17 6.6"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
@@ -388,9 +390,42 @@
       <div class="segmented" id="operations" role="group" aria-label="Show flights for" hidden></div>
       <dl class="totals" id="totals"></dl>
       <div class="columns">
+        <section class="panel wide" id="career" hidden>
+          <h2>Career</h2>
+          <p class="rank" id="rank"></p>
+          <div class="bar" id="rank-bar" role="progressbar" aria-label="Progress to the next rank" aria-valuemin="0" aria-valuemax="100"></div>
+          <p class="note" id="rank-next"></p>
+          <p class="note" id="streak"></p>
+          <details>
+            <summary id="achievements-count"></summary>
+            <ul class="achievements" id="achievements"></ul>
+          </details>
+        </section>
         <section class="panel wide">
-          <h2>Touchdown rate by landing, ft/min</h2>
+          <h2>Landing trends</h2>
+          <div class="fields">
+            <label class="grow">Aircraft <select id="trend-aircraft"></select></label>
+            <label class="grow">Airport <select id="trend-airport"></select></label>
+          </div>
+          <div class="segmented" id="trend-metric" role="group" aria-label="Show">
+            <button type="button" value="fpm" aria-pressed="true">Touchdown</button>
+            <button type="button" value="score" aria-pressed="false">Score</button>
+            <button type="button" value="approach" aria-pressed="false">Approach</button>
+          </div>
+          <div class="chart-head"><p class="note" id="trend-title"></p>
+            <p class="note legend" id="trend-legend"><span class="key-bar">Each landing</span><span class="key-line">Average of 5</span></p></div>
           <div id="landing-chart"></div>
+        </section>
+        <section class="panel wide" id="averages-section" hidden>
+          <h2>Averages</h2>
+          <div class="segmented" id="averages-by" role="group" aria-label="Group by">
+            <button type="button" value="aircraft" aria-pressed="true">By aircraft</button>
+            <button type="button" value="airport" aria-pressed="false">By airport</button>
+          </div>
+          <table class="averages">
+            <thead><tr><th scope="col" id="averages-group"></th><th scope="col">Landings</th><th scope="col">ft/min</th><th scope="col">Score</th><th scope="col">Stable</th></tr></thead>
+            <tbody id="averages"></tbody>
+          </table>
         </section>
         <section class="panel wide" id="records-section" hidden>
           <h2>Records</h2>
@@ -452,10 +487,18 @@
           <h2>Share and sort</h2>
           <div class="fields">
             <label class="grow">Flown for <select id="flown-for"></select></label>
+            <button type="button" id="make-picture">Make a picture</button>
             <button type="button" id="copy-report">Copy report</button>
             <a class="button" id="kml" download>Google Earth (KML)</a>
             <a class="button" id="gpx" download>GPX track</a>
           </div>
+          <figure id="picture" hidden>
+            <img id="picture-image" alt="">
+            <figcaption class="fields">
+              <a class="button primary" id="save-picture">Save picture</a>
+              <button type="button" id="share-picture">Share</button>
+            </figcaption>
+          </figure>
           <p class="note" id="no-recording" hidden>This flight was logged without a recording, so there is no replay or export.</p>
         </section>
       </div>
@@ -592,6 +635,19 @@
           <p class="note">These apply to all devices. Turn on Voice at the top to hear them on this one.</p>
           <div id="alert-toggles"></div>
           <button type="button" id="test-voice">Test voice</button>
+        </section>
+        <section class="panel" id="backup">
+          <h2>Backup</h2>
+          <p class="note" id="backup-note"></p>
+          <p><a class="button" href="/api/backup" download>Save a backup</a></p>
+          <form id="restore" class="fields" hidden>
+            <label class="grow">Automatic backups <select name="name"></select></label>
+            <button type="submit">Restore</button>
+            <label class="grow">Restore from a file <input type="file" id="restore-file" accept=".skydeck"></label>
+          </form>
+          <p class="note" id="restore-elsewhere" hidden>To restore a backup, open this page on the PC that runs SkyDeck.</p>
+          <p class="note" id="backup-folder"></p>
+          <p id="backup-message" role="status"></p>
         </section>
         <section class="panel">
           <h2>Test in the simulator</h2>

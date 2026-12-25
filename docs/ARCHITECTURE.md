@@ -51,6 +51,9 @@ flowchart LR
 - **`Runways`** (`skydeck/flight/runways.py`) ranks landing runways for the briefing and the voice co-pilot. Its data ships with SkyDeck.
 - **`Cabin`** (`skydeck/flight/cabin.py`) decides when the tracker speaks to the passengers.
 - **`Storage`** runs all SQLite work on one worker thread. Writes return at once.
+- **`career.py`** works out rank, streaks and achievements from the logbook on every request, so nothing can get out of step.
+- **`Backups`** (`skydeck/backup.py`) runs on the storage thread. A backup is an SQLite copy without the PIN. Restoring copies rows of
+  known tables into the open database, never the file itself, because a file may come from anywhere.
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
 - **`DualServer`** (`skydeck/server.py`) serves the application on a second port when HTTPS is on. `certificates.py` makes the
   certificates; see [the decision record](adr/0011-own-certificate-authority.md).
@@ -216,13 +219,14 @@ within 1.5 seconds of each contact is kept. The result is final after 4 seconds 
 
 ## Database
 
-`PRAGMA user_version` holds the schema version, now 5. `MIGRATIONS` in `storage.py` upgrades older files; SkyDeck refuses to
+`PRAGMA user_version` holds the schema version, now 6. `MIGRATIONS` in `storage.py` upgrades older files; SkyDeck refuses to
 open a newer one.
 
 ```mermaid
 erDiagram
     flights ||--o{ landings : has
     flights ||--o| recordings : has
+    flights ||--o| approaches : has
     flights {
         text id PK
         text started_at "UTC"
@@ -243,6 +247,10 @@ erDiagram
         text flight_id PK "since version 4"
         int samples
         blob data "gzip of JSON, one list per value"
+    }
+    approaches {
+        text flight_id PK "since version 6"
+        int stable_ft "1000, 500, 0 for not stable, empty if it could not be judged"
     }
     roster {
         text id PK "since version 4"

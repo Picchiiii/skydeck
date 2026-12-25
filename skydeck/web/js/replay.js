@@ -4,8 +4,10 @@
 import { api, el, icon } from "./api.js";
 import { render } from "./dashboard.js";
 import { distance, duration, number, weight } from "./format.js";
-import { day, rows } from "./logbook.js";
+import { rows } from "./logbook.js";
 import { baseMap, planeMarker, turnPlane } from "./map.js";
+import { drawPicture } from "./picture.js";
+import { day } from "./trends.js";
 
 const ANGLES = new Set(["hdg_mag_deg", "hdg_true_deg", "wind_dir_deg"]);
 const STEPS = new Set(["flaps_index", "flaps_max", "ap_altitude_target_ft", "ap_speed_target_kt", "time_utc_s", "time_local_s"]);
@@ -236,6 +238,7 @@ function drawApproach(approach) {
 export async function openReplay() {
   const mine = id;
   byId("replay").hidden = true;
+  removePicture();
   message.textContent = "";
   try {
     const [loaded, settings] = await Promise.all([api(`flights/${mine}`), api("settings")]);
@@ -274,6 +277,32 @@ async function copy(text) {
   }
 }
 
+const picture = byId("picture");
+let file = null;
+
+function removePicture() {
+  picture.hidden = true;
+  if (file) URL.revokeObjectURL(byId("save-picture").href);
+  file = null;
+}
+
+async function makePicture() {
+  const mine = id;
+  const blob = await drawPicture(flight, samples);
+  if (mine !== id) return;
+  removePicture();
+  const name = ["skydeck", flight.started_at.slice(0, 10), flight.departure, flight.arrival].filter(Boolean).join("-");
+  file = new File([blob], `${name}.png`, { type: "image/png" });
+  const url = URL.createObjectURL(file);
+  byId("picture-image").src = url;
+  byId("picture-image").alt = report().replaceAll("\n", ", ");
+  Object.assign(byId("save-picture"), { href: url, download: file.name });
+  // Browsers share files only over HTTPS or on the PC itself.
+  byId("share-picture").hidden = !navigator.canShare?.({ files: [file] });
+  picture.hidden = false;
+  picture.scrollIntoView({ block: "nearest" });
+}
+
 /** The flight as text. */
 function report() {
   const begin = new Date(flight.started_at);
@@ -301,10 +330,19 @@ setRate(rate);
 byId("copy-report").addEventListener("click", async () => {
   say((await copy(report())) ? "Report copied" : "This browser does not allow copying.");
 });
+byId("make-picture").addEventListener("click", () => makePicture().catch((error) => say(error.message)));
+byId("share-picture").addEventListener("click", async () => {
+  try {
+    await navigator.share({ files: [file] });
+  } catch (error) {
+    if (error.name !== "AbortError") say("This browser could not share the picture. Save it instead.");
+  }
+});
 flownFor.addEventListener("change", async () => {
   const code = flownFor.value === "auto" ? null : flownFor.value;
   try {
     flight = { ...flight, ...(await api(`flights/${flight.id}`, "PATCH", { operation: code })) };
+    removePicture(); // It names who the flight was for.
     drawFlight((await api("settings")).virtual_airlines);
     say(`Counts for: ${flight.operation_name}`);
   } catch (error) {

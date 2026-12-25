@@ -204,7 +204,11 @@ async def get_flight(request: Request, flight_id: str) -> dict[str, Any]:
     approach = None
     if data:
         approach = await asyncio.to_thread(lambda: assess_approach(unpack(data)))
-    return {**flight, "approach": approach}
+    ends = {}
+    for end in ("departure", "arrival"):
+        airport = request.app.state.airports.find(flight[end]) if flight[end] else None
+        ends[f"{end}_city"] = (airport.city or airport.name) if airport else None
+    return {**flight, **ends, "approach": approach}
 
 
 class FlightChange(BaseModel):

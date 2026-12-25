@@ -17,16 +17,13 @@
 - **1.1.0** Guided test in the simulator, with a report
 - **1.2.0** Voice commands with spoken answers, offline
 - **1.3.0** Landing runways, radios and transponder, fighter panel, cabin announcements
+- **1.4.0** Pilot career, landing trends, flight picture, backups
 
 ## Next
 
 The first thing after 1.0.0 is to confirm SkyDeck in the simulator, following the
 [checks in the simulator](docs/DEVELOPMENT.md#checks-in-the-simulator). The guided test
 collects the results. What they find is fixed in the next version.
-
-Planned features:
-
-- **1.4.0** Pilot career, landing trends, flight report image, logbook backup
 
 ## Open questions
 
