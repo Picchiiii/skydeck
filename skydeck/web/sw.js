@@ -31,6 +31,7 @@ const FILES = [
   "/js/speech.js",
   "/js/tape.js",
   "/js/units.js",
+  "/js/voice.js",
   "/vendor/leaflet/leaflet.css",
   "/vendor/leaflet/leaflet.js",
 ];

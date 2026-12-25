@@ -62,6 +62,45 @@ cockpit: many add-ons ignore standard commands or do not report their state.
 
 No aircraft has been tested in the simulator yet. Try each control on the ground first.
 
+## Talk to the co-pilot
+
+Say what you want, and the co-pilot does it and answers aloud:
+
+> "Gear up." – "Gear up."\
+> "Landing checklist, please." – "Landing checklist. Landing gear?" – "Checked." – "Flaps?"
+
+1. Set a PIN under **Settings**, as for the controls, and connect a microphone to the PC. A headset works best.
+2. Tap **Talk** in the Flight view. The first time on a device it asks for the PIN. The co-pilot says that it is listening.
+3. Tap the green button again, or say "stop listening", to turn the microphone off. It is also off after each start of SkyDeck.
+
+| Say | For |
+| --- | --- |
+| Gear up, gear down | Landing gear |
+| Flaps out, flaps in, flaps up, flaps full | Flaps by one step or all the way. "Flaps one" to "flaps four" work with Airbus levers |
+| Landing lights on, strobe lights off | Also taxi, beacon and navigation lights |
+| Set parking brake, release parking brake | Parking brake |
+| Autopilot on, autopilot off, heading mode, follow the route, arm the approach | Autopilot |
+| Set heading two seven zero, set speed two five zero | Heading and speed |
+| Set altitude five thousand, set flight level three five zero | Altitude |
+| Before takeoff checklist, landing checklist, next checklist | Starts a checklist by its name, or the open one |
+| Checked, set, done, on, off | Answers a checklist item. Also: skip, say again, stop checklist |
+| What's our altitude, speed, heading, fuel, wind | Flight data |
+| When do we land, when do we descend, next waypoint, what's the weather, what should I do | The trip |
+| Pause the simulator, continue the simulator | Pause |
+| Radio check, say again, stop listening | The co-pilot itself |
+
+You can add "please", or "co-pilot" at the start. Other sentences are ignored.
+
+- The same rules as on the Controls page apply: "Unable. The gear stays down on the ground."
+- If the co-pilot is not sure what you said, it asks first. Answer "affirm" or "negative".
+- In a checklist it waits for you. If the simulator shows an item as done, it goes on by itself. If you answer but the simulator does
+  not show it, the co-pilot tells you.
+- If it reacts to other people or to loudspeakers, turn on **Only react after “co-pilot”** in **Settings**. There you can also choose
+  between American and British English. Try both if it often misunderstands you.
+
+Windows recognises the words on your PC. Nothing is recorded or sent anywhere. This was tested with computer voices only, not yet with
+real ones.
+
 ## Checklist
 
 <img src="images/checklist-phone.webp" width="280" alt="Checklist on a phone">

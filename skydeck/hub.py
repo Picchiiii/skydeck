@@ -20,6 +20,7 @@ from skydeck.sim.telemetry import RawValues, Telemetry, build_telemetry
 
 if TYPE_CHECKING:  # The test needs the list of controls, which need the hub.
     from skydeck.simtest import SimTest
+    from skydeck.voice.copilot import VoiceCopilot
 
 log = logging.getLogger(__name__)
 
@@ -74,6 +75,7 @@ class Hub:
         self.tracker: FlightTracker | None = None
         self.checklists: ChecklistRunner | None = None
         self.simtest: SimTest | None = None
+        self.voice: VoiceCopilot | None = None
         self.problems: Callable[[], Sequence[str]] = tuple  # what the simulator refused
         self._clients: set[Client] = set()
         self._last_sample = 0.0
@@ -97,6 +99,8 @@ class Hub:
             client.push({"type": "copilot", "data": self.tracker.snapshot()})
         if self.checklists:
             client.push({"type": "checklist", "data": self.checklists.snapshot()})
+        if self.voice:
+            client.push({"type": "voice", "data": self.voice.snapshot()})
         self._clients.add(client)
         return client
 
@@ -140,6 +144,8 @@ class Hub:
         if now - self._last_copilot >= COPILOT_INTERVAL_S:
             self._last_copilot = now
             self.send_copilot()
+            if self.voice:
+                self.voice.update()
 
     def send_copilot(self) -> None:
         """Send the co-pilot panel to every browser."""

@@ -202,6 +202,22 @@ class Dispatcher:
             )
         return result
 
+    async def arrival_weather(self) -> tuple[str, str] | None:
+        """Return the weather at the destination to show and to speak, if known."""
+        destination = self._tracker.destination
+        if not destination:
+            return None
+        try:
+            metar = (await self._reports([destination.icao]))[destination.icao].get("metar")
+        except OnlineError as error:
+            log.info("Arrival weather: %s", error)
+            return None
+        if not metar:
+            return None
+        place, units = destination.city or destination.name, self._tracker.settings.units
+        text = f"{destination.icao}: {decode_metar(metar)['text']}"
+        return text, spoken_weather(metar, place, units)
+
     async def _brief_arrival(self) -> None:
         """Read the arrival weather once, shortly before the descent."""
         tracker = self._tracker
@@ -215,17 +231,8 @@ class Dispatcher:
         self._briefed = flight + destination.icao  # Also after an error: once is enough.
         if not tracker.settings.alerts.get("arrival_weather", True):
             return
-        try:
-            metar = (await self._reports([destination.icao]))[destination.icao].get("metar")
-        except OnlineError as error:
-            log.info("Arrival weather: %s", error)
-            return
-        if metar:
-            text = f"{destination.icao}: {decode_metar(metar)['text']}"
-            say = spoken_weather(
-                metar, destination.city or destination.name, tracker.settings.units
-            )
-            self._emit("alert", Alert("arrival_weather", "info", text, say).to_dict())
+        if weather := await self.arrival_weather():
+            self._emit("alert", Alert("arrival_weather", "info", *weather).to_dict())
 
     async def run(self) -> None:
         """Work in the background until cancelled."""

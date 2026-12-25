@@ -36,6 +36,7 @@
     <symbol id="i-remove" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-routes" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="7" r="2"/><path d="M6 16C8 9 13 6 17 6.6"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   </svg>
   <header>
@@ -112,6 +113,7 @@
 
         <div class="shortcuts">
           <button type="button" data-open="controls"><svg class="icon" aria-hidden="true"><use href="#i-controls"/></svg><span>Controls</span></button>
+          <button type="button" id="talk" aria-pressed="false" title="Talk to the co-pilot"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg><span id="talk-text">Talk</span></button>
           <button type="button" id="next-check" data-open="checklist" hidden><svg class="icon" aria-hidden="true"><use href="#i-checklist"/></svg><span id="next-check-text"></span></button>
         </div>
 
@@ -168,6 +170,28 @@
       </form>
 
       <div id="controls-panel" class="columns flow" hidden>
+        <section class="panel" id="talk-panel">
+          <h2>Talk to the co-pilot</h2>
+          <button type="button" class="switch" id="microphone" aria-pressed="false"><span>Microphone of the PC</span></button>
+          <p class="note" id="talk-state" role="status"></p>
+          <dl class="talk-turn" id="talk-turn" hidden>
+            <div><dt>You</dt><dd id="talk-heard"></dd></div>
+            <div><dt>Co-pilot</dt><dd id="talk-reply"></dd></div>
+          </dl>
+          <details>
+            <summary>What you can say</summary>
+            <ul class="phrases">
+              <li><b>Gear up. Gear down.</b> Flaps out, flaps in, flaps two, flaps full.</li>
+              <li><b>Landing checklist, please.</b> Then answer “checked” or “set”. Also: skip, say again, stop checklist.</li>
+              <li><b>Set heading two seven zero.</b> Set altitude five thousand. Set flight level three five zero. Set speed two five zero.</li>
+              <li><b>Autopilot on.</b> Heading mode. Follow the route. Arm the approach.</li>
+              <li><b>Landing lights on.</b> Also taxi, strobe, beacon and navigation lights.</li>
+              <li><b>Set parking brake.</b> Release parking brake.</li>
+              <li><b>What’s our altitude?</b> Also speed, heading, fuel, wind, next waypoint, top of descent and weather.</li>
+              <li><b>When do we land?</b> What should I do? Radio check. Stop listening.</li>
+            </ul>
+          </details>
+        </section>
         <section class="panel">
           <h2>Gear and flaps</h2>
           <div class="segmented">
@@ -481,6 +505,14 @@
             <button type="button" id="remove-pin">Remove PIN</button>
           </form>
           <p class="note" id="pin-note"></p>
+        </section>
+        <section class="panel">
+          <h2>Voice commands</h2>
+          <form id="voice-settings" class="fields">
+            <label>Accent to listen for <select name="voice_language"><option value="en-US">American English</option><option value="en-GB">British English</option></select></label>
+            <label class="check">Only react after “co-pilot” <input name="voice_name_first" type="checkbox"></label>
+          </form>
+          <p class="note">Turn the microphone on in the Flight view or under Controls. Windows recognises your words on this PC; nothing is recorded or sent anywhere.</p>
         </section>
         <section class="panel">
           <h2>SimBrief</h2>

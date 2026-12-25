@@ -14,6 +14,7 @@ import { openRoster, updateRoster } from "./roster.js";
 import { openSettings, updateAircraft, updateSpeeds } from "./settings.js";
 import { openTest, updateTest, updateTestValues } from "./simtest.js";
 import { setUnits } from "./units.js";
+import { updateVoice } from "./voice.js";
 
 const NOTICES = {
   offline: ["Can’t reach SkyDeck", "Check that SkyDeck is running on your PC and that this device is on the same Wi-Fi. Trying again…"],
@@ -79,6 +80,7 @@ const handlers = {
   },
   checklist: updateChecklist,
   simtest: updateTest,
+  voice: updateVoice,
   alert: showAlert,
   landing(data) {
     showLanding(data);

@@ -23,7 +23,7 @@ function utter(text) {
 
 /** @param {{level: string, say: string}} alert */
 export function speak(alert) {
-  if (!wanted || !unlocked) return;
+  if (!wanted || !unlocked || !alert.say) return;
   if (reading) {
     speechSynthesis.cancel();
     reading = false;
@@ -38,10 +38,19 @@ export function speak(alert) {
 }
 
 let reading = false;
+let listening = false;
+
+/**
+ * While the PC listens, the co-pilot reads the checklists there. Heard by the microphone,
+ * "Landing gear. Down" from this page would be a command.
+ */
+export function setListening(on) {
+  listening = on;
+}
 
 /** Read a checklist item. It replaces the previous item, but never an alert. */
 export function read(text) {
-  if (!wanted || !unlocked || (speechSynthesis.speaking && !reading)) return;
+  if (!wanted || !unlocked || listening || (speechSynthesis.speaking && !reading)) return;
   speechSynthesis.cancel();
   reading = true;
   utter(text);

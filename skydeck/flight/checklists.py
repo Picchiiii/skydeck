@@ -232,6 +232,15 @@ class ChecklistRunner:
     def _lists(self) -> list[CheckList]:
         return self._library.files[self._id].lists if self._id else []
 
+    @property
+    def current(self) -> int:
+        """Number of the open list."""
+        return self._current
+
+    def all_titles(self) -> set[str]:
+        """Return the names of the lists of every aircraft."""
+        return {part.title for file in self._library.files.values() for part in file.lists}
+
     # --- Input ------------------------------------------------------------------
 
     def update(self, t: Telemetry) -> None:
@@ -347,20 +356,24 @@ class ChecklistRunner:
         if self._complete(self._current):
             self._open_next(self._current + 1)
 
+    def watches(self, number: int, item: int) -> bool:
+        """Whether the simulator shows when an item is done."""
+        auto = self._lists[number].items[item].auto
+        distrusted = {
+            name
+            for expression, names in self._library.files[self._id].unreliable.items()
+            if re.search(expression, self._title, re.IGNORECASE)
+            for name in names
+        }
+        return bool(auto) and not distrusted & auto.keys()
+
     def _look(self, t: Telemetry) -> None:
         """Tick what the simulator shows as done, in the open list only."""
         number = self._current
         if not self._lists or self._complete(number):
             return  # Finished lists stay as they are when switches move later.
-        file = self._library.files[self._id]
-        distrusted = {
-            name
-            for expression, names in file.unreliable.items()
-            if re.search(expression, self._title, re.IGNORECASE)
-            for name in names
-        }
         for index, item in enumerate(self._lists[number].items):
-            if not item.auto or distrusted & item.auto.keys():
+            if not self.watches(number, index):
                 continue
             if all(_matches(getattr(t, name), want) for name, want in item.auto.items()):
                 self._seen.add((number, index))

@@ -38,6 +38,16 @@ which applies.
 - V1 and rotate need your speeds, and top of descent needs a destination.
 - A phone stops speaking when its screen locks.
 
+## The co-pilot does not hear or understand me
+
+- "No microphone found": connect one and choose it as the default input in Windows Settings, System, Sound.
+- It listens but never reacts: in Windows Settings, Privacy and security, Microphone, turn on access for desktop apps. Check the input
+  level in the sound settings as well.
+- "Windows has no speech recognition": in Windows Settings, Time and language, Speech, add English (United States).
+- It misunderstands you: use a headset, say the phrases from the [list](USER_GUIDE.md#talk-to-the-co-pilot), pause briefly before and after, and try
+  the other accent in Settings.
+- It reacts by itself: turn on "Only react after co-pilot" in Settings, or use a headset instead of loudspeakers.
+
 ## The map stays dark
 
 Map images come from the internet. The aircraft, trail and destination still work without it.

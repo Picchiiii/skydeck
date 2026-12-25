@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -28,6 +28,8 @@ class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     units: Units = Units()
+    voice_language: Literal["en-US", "en-GB"] = "en-US"  # accent the co-pilot listens for
+    voice_name_first: bool = False  # react only after "co-pilot"
     alerts: dict[str, bool] = {}  # alert id to on/off; missing ids are on
     reserve_kg: float | None = Field(None, ge=0, le=200_000)
     bank_limit_deg: float = Field(35, ge=10, le=90)

@@ -10,6 +10,7 @@ const limits = document.getElementById("limits");
 const units = document.getElementById("units");
 const message = document.getElementById("settings-message");
 const auto = document.getElementById("simbrief-auto");
+const voice = document.getElementById("voice-settings");
 let aircraft = null;
 let messageTimer;
 let reserveShown = "";
@@ -67,6 +68,8 @@ export async function openSettings() {
       ? `For ${aircraft}. The co-pilot calls them on the takeoff roll.`
       : "Load an aircraft in MSFS to set its speeds.";
     auto.checked = settings.simbrief_auto;
+    voice.voice_language.value = settings.voice_language;
+    voice.voice_name_first.checked = settings.voice_name_first;
     reserveShown = settings.reserve_kg === null ? "" : String(Math.round(toUnit("weight", settings.reserve_kg)));
     limits.reserve.value = reserveShown;
     for (const [kind, unit] of Object.entries(settings.units)) units.elements[kind].value = unit;
@@ -168,6 +171,10 @@ speeds.addEventListener("submit", (event) => {
 });
 units.addEventListener("change", async ({ target }) => {
   if (!(await save({ units: { [target.name]: target.value } }, "Units saved for all devices"))) openSettings();
+});
+voice.addEventListener("change", async ({ target }) => {
+  const value = target.type === "checkbox" ? target.checked : target.value;
+  if (!(await save({ [target.name]: value }, "Saved. A new accent counts from the next time you turn the microphone on."))) openSettings();
 });
 limits.addEventListener("submit", (event) => {
   event.preventDefault();

@@ -20,6 +20,9 @@ flowchart LR
         Dispatcher[Dispatcher<br>plans, weather] --> Tracker
         Dispatcher -->|alerts| Hub
     end
+    Mic[Windows speech engine<br>own process] <-->|words, replies| Voice[VoiceCopilot]
+    Voice --> Controls
+    Voice --> Checklists
     Tracker --> DB[(SQLite<br>own thread)]
     DB --> REST
     Dispatcher <-->|HTTPS| Net[SimBrief<br>aviationweather.gov]
@@ -43,6 +46,8 @@ flowchart LR
   every 5 s otherwise. It is saved every 5 minutes, after landing and at the end.
 - **`Controls`** checks commands and passes them to the source. **`Access`** decides who may send them.
 - **`SimTest`** (`skydeck/simtest.py`) watches the telemetry of a real flight for the guided test and collects the report.
+- **`VoiceCopilot`** (`skydeck/voice/`) turns recognised words into commands, checklist answers and spoken replies. The speech engine
+  of Windows runs in a process of its own; see [the decision record](adr/0013-offline-voice.md).
 - **`Storage`** runs all SQLite work on one worker thread. Writes return at once.
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
 - **`DualServer`** (`skydeck/server.py`) serves the application on a second port when HTTPS is on. `certificates.py` makes the

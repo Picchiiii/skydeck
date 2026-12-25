@@ -267,7 +267,8 @@ nav button[aria-current="page"] .icon { background: var(--raised); view-transiti
 .figures dt { color: var(--dim); font-size: .85rem; }
 .figures dd { font-size: 1.15rem; line-height: 1.25; }
 
-.shortcuts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--gap); }
+.shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+#next-check { grid-column: 1 / -1; }
 .shortcuts button { display: flex; align-items: center; gap: .7rem; min-height: 3.8rem; border-radius: 22px; text-align: left; line-height: 1.2; }
 .shortcuts b, .shortcuts small { display: block; }
 .shortcuts b { font-weight: 600; }
@@ -397,6 +398,17 @@ button[data-waiting], .segmented button[data-waiting] { background: var(--cautio
 .target input::-webkit-inner-spin-button { display: none; }
 .target button { min-width: 3rem; padding: 0 .8rem; }
 
+#talk-panel .note { margin: .6rem .3rem 0; }
+#talk-panel .note:empty { display: none; }
+#talk-panel details { margin-top: .8rem; }
+.talk-turn { display: grid; gap: .5rem; margin-top: .8rem; padding: .9rem 1.1rem; border-radius: 14px; background: var(--base); }
+.talk-turn > div { display: grid; grid-template-columns: 5rem 1fr; }
+.talk-turn dt { color: var(--dim); white-space: nowrap; }
+.talk-turn dd { overflow-wrap: anywhere; }
+.phrases { display: grid; gap: .5rem; margin-top: .6rem; padding: 0; color: var(--dim); list-style: none; }
+.phrases b { color: var(--ink); }
+#talk[aria-pressed="true"] { background: var(--engaged); color: var(--base); }
+
 /* --- Map ------------------------------------------------------------------ */
 
 .view-map { position: relative; }
@@ -475,7 +487,7 @@ small { color: var(--dim); font-size: .86rem; font-weight: 400; }
 .duties b, .duties small { display: block; }
 .duties .round { background: none; color: var(--dim); }
 #maker input[type="number"] { width: 6.5rem; }
-#maker .check { display: flex; flex-basis: 100%; min-height: 2.75rem; color: var(--ink); font-size: 1rem; }
+#maker .check, #voice-settings .check { display: flex; flex-basis: 100%; min-height: 2.75rem; color: var(--ink); font-size: 1rem; }
 #roster-message { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 #roster-message button { min-height: 2.5rem; background: var(--base); color: var(--ink); }
 .operation { margin-bottom: .5rem; color: var(--dim); font-size: .92rem; }

@@ -14,3 +14,4 @@
 | [0010](0010-pin-for-controls.md) | A PIN set on the PC protects the controls |
 | [0011](0011-own-certificate-authority.md) | An own certificate authority for HTTPS |
 | [0012](0012-single-exe.md) | A single .exe built with PyInstaller |
+| [0013](0013-offline-voice.md) | Offline voice commands with the speech engine of Windows |

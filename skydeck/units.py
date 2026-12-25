@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict
 
 LB_PER_KG = 2.2046226
 INHG_PER_HPA = 0.0295300
+KM_PER_NM = 1.852
 
 
 class Units(BaseModel):
@@ -28,6 +29,11 @@ class Units(BaseModel):
     def weight_text(self, kg: float) -> str:
         """Return a weight such as ``6,200 kg``."""
         return f"{kg * LB_PER_KG:,.0f} lb" if self.weight == "lb" else f"{kg:,.0f} kg"
+
+    def distance_text(self, nm: float) -> str:
+        """Return a distance such as ``42 NM``."""
+        value, name = (nm * KM_PER_NM, "km") if self.distance == "km" else (nm, "NM")
+        return f"{value:.1f} {name}" if value < 10 else f"{value:,.0f} {name}"
 
     def temperature_text(self, celsius: float) -> str:
         """Return a temperature such as ``15 °C``."""

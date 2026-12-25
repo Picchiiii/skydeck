@@ -5,6 +5,19 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-25
+
+### Added
+
+- Talk to the co-pilot. It moves gear, flaps, lights, parking brake and autopilot, runs checklists with you by question and answer, and
+  tells altitude, fuel, weather, arrival time and more. It answers aloud on the PC.
+- Speech is recognised by Windows on the PC, without internet. Turning the microphone on needs the PIN, and it is off after each start.
+- Settings for the accent, and for reacting only after "co-pilot".
+
+### Changed
+
+- While the PC listens, the Checklist page does not read items aloud, because the co-pilot does.
+
 ## [1.1.0] - 2026-12-25
 
 ### Added

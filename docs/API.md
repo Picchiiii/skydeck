@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "1.1.0"}
+{"name": "SkyDeck", "version": "1.2.0"}
 ```
 
 ### GET /api/status
@@ -92,6 +92,15 @@ allowed otherwise. The answer comes when the aircraft shows the effect, after 3 
 
 Status 401 means that the PIN is needed, 404 that the command does not exist, and 409 that it is not possible now;
 `detail` says why.
+
+### PUT /api/controls/voice
+
+Turns the voice co-pilot on or off. On needs the PIN session (status 401) and a working speech engine (409); off always works. Returns the
+[voice](#voice) object.
+
+```json
+{"on": true}
+```
 
 ### GET /api/checklist
 
@@ -207,6 +216,8 @@ Returns the path of the current flight as latitude and longitude.
   "checklists": {"DA40-NG Asobo": "c172"},
   "simbrief_user": "",
   "simbrief_auto": true,
+  "voice_language": "en-US",
+  "voice_name_first": false,
   "virtual_airlines": {"IGO": "IndiGo Virtual", "AIC": "Air India Virtual"}
 }
 ```
@@ -539,6 +550,15 @@ of the trip from 0 to 1. `departure` comes from the plan if SkyDeck joined the f
 ### simtest
 
 Sent when a result of the [test in the simulator](#get-apisimtest) changes. `data` is the same object as in the REST answer.
+
+### voice
+
+Sent after connecting and on every change. `state` is `off`, `starting` or `listening`. `turn` counts the answers. The PC speaks them
+itself, so browsers only show them.
+
+```json
+{"type": "voice", "data": {"state": "listening", "error": null, "heard": "gear up", "reply": "Gear up.", "turn": 4}}
+```
 
 ### checklist
 

@@ -47,6 +47,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/online.py` | The only module that uses the internet |
 | `skydeck/storage.py` | SQLite logbook and settings, on its own thread |
 | `skydeck/settings.py` | Settings model with defaults |
+| `skydeck/voice/` | Voice co-pilot: phrases, conversation and the speech engine |
 | `skydeck/simtest.py` | Guided test in the simulator and its report |
 | `skydeck/doctor.py` | `--check` and the firewall warning |
 | `skydeck/api/` | REST and WebSocket endpoints |
@@ -86,6 +87,9 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 its effect to `MockFlight.apply`, a button to `index.html` and a line to `docs/SIMVARS.md`.
 
 **An aircraft profile**: add a `.toml` file to `skydeck/data/aircraft/`. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md#aircraft-profiles).
+
+**A voice phrase**: add it to `COMMANDS` or `OTHER` in `skydeck/voice/phrases.py` and to the table in `docs/USER_GUIDE.md`. A new intent also needs an
+answer in `skydeck/voice/copilot.py`. Avoid phrases that air traffic control uses.
 
 **A step of the guided test**: add a `Step` to `STEPS` in `skydeck/simtest.py`. Values it shows need a name in `NAMES` in `simtest.js`.
 
@@ -134,6 +138,7 @@ lack it, so the replay must cope without.
 - `tests/conftest.py` blocks the internet. Pass a fake `fetch` to `Dispatcher` instead.
 - The clipboard API does not exist over plain HTTP; see `copy` in `logbook.js`.
 - The replay borrows the flight display from the Flight view (`replay.js`). Live telemetry is not drawn meanwhile.
+- Tests of the voice engine use a sound file (`-Wave`), never the microphone. PowerShell 5.1 runs `listener.ps1`, so keep it plain ASCII.
 - An empty `Roster` is falsy; compare with `None`.
 - A device gets its own checklist changes twice, as the REST answer and over the WebSocket.
 - SimConnect accepts an event even if the aircraft ignores it. Only the telemetry shows whether it worked.

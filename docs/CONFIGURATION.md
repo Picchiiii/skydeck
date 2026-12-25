@@ -15,6 +15,8 @@ Most settings are on the **Settings** page. Command line options and data files 
 | Air pressure | hPa | Or inHg, which also changes the spoken weather from "Q N H" to "Altimeter" |
 | V1, Rotate | empty | Takeoff speeds in knots, 20 to 250, stored for each aircraft. They replace the typical speeds of the [aircraft profile](#aircraft-profiles) |
 | Reserve fuel | empty | In the chosen unit. Used for the low fuel and arrival fuel alerts |
+| Accent to listen for | American English | Speech recognition for the [voice commands](USER_GUIDE.md#talk-to-the-co-pilot) |
+| Only react after "co-pilot" | off | Ignores voice commands without the name |
 | Bank angle | `35` | Limit for the bank alert in degrees, 10 to 90 |
 | Alerts | all on | Each alert can be switched off, for all devices |
 | Import new plans while parked | on | Checks SimBrief every 2 minutes while you are parked |

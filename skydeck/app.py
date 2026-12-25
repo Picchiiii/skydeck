@@ -30,6 +30,8 @@ from skydeck.sim.simvars import DATA_DIR, load_profiles, load_simvars
 from skydeck.sim.source import SampleCallback, SimSource, StatusCallback
 from skydeck.simtest import SimTest
 from skydeck.storage import Storage
+from skydeck.voice.copilot import StartEngine, VoiceCopilot
+from skydeck.voice.engine import start_engine
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 
@@ -63,6 +65,7 @@ def create_app(
     own_checklists: Path | None = None,
     https_port: int | None = None,
     certificate: Path | None = None,
+    start_voice: StartEngine = start_engine,
 ) -> FastAPI:
     """Create the application.
 
@@ -75,6 +78,7 @@ def create_app(
         own_checklists: Folder with the user's checklist files.
         https_port: Port for HTTPS, or None when it is off.
         certificate: Certificate that devices must trust for HTTPS.
+        start_voice: Starts the speech engine; tests pass a fake.
     """
     hub = Hub()
     airports = Airports()
@@ -114,6 +118,8 @@ def create_app(
     simulator = Controls(hub)
     simulator.on_result = hub.simtest.control_result
     dispatcher = Dispatcher(tracker, plan_changed, hub.broadcast)
+    voice = VoiceCopilot(hub, tracker, hub.checklists, simulator, dispatcher, start_voice)
+    hub.voice = voice
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -129,7 +135,7 @@ def create_app(
         background = asyncio.create_task(dispatcher.run())
         yield
         background.cancel()
-        await asyncio.to_thread(source.stop)
+        await asyncio.gather(voice.stop(), asyncio.to_thread(source.stop))
         tracker.save_progress()
         hub.simtest.save()
         plan_changed()
@@ -156,6 +162,7 @@ def create_app(
     app.state.own_checklists = own_checklists
     app.state.dispatcher = dispatcher
     app.state.simtest = hub.simtest
+    app.state.voice = voice
     app.state.plan_changed = plan_changed
     app.add_middleware(LanOnlyMiddleware)
     app.include_router(routes.router)

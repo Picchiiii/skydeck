@@ -104,8 +104,33 @@ async def change_pin(request: Request, body: NewPinBody) -> dict[str, Any]:
     if not _on_this_pc(request):
         raise HTTPException(403, f"Set the PIN on the PC itself, at {_pc_url(request)}")
     await _access(request).change_pin(body.pin)
+    # It was turned on with the old PIN.
+    await request.app.state.voice.stop()
     log.info("Controls: PIN %s", "changed" if body.pin else "removed")
     return _state(request)
+
+
+class VoiceBody(BaseModel):
+    """Request body for turning the voice co-pilot on or off."""
+
+    on: bool
+
+
+@router.put("/voice")
+async def switch_voice(request: Request, body: VoiceBody) -> dict[str, Any]:
+    """Turn the microphone of the PC on, which needs the PIN, or off."""
+    voice = request.app.state.voice
+    if not body.on:
+        await voice.stop()
+        return voice.snapshot()
+    if not _access(request).allows(request.cookies.get(_cookie(request))):
+        raise HTTPException(401, "Enter the PIN first.")
+    try:
+        await voice.start()
+    except OSError as error:
+        raise HTTPException(409, str(error)) from error
+    log.info("Controls: voice co-pilot turned on by %s", request.client.host)
+    return voice.snapshot()
 
 
 class CommandBody(BaseModel):
