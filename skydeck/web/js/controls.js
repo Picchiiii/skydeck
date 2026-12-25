@@ -11,6 +11,7 @@ const panel = document.getElementById("controls-panel");
 const pause = document.getElementById("pause");
 const buttons = [...panel.querySelectorAll("[data-command]:not(form), [data-toggle]")];
 const targets = [...panel.querySelectorAll("form.target")];
+const radios = [...panel.querySelectorAll("form.radio")];
 
 let telemetry = {};
 let status = "offline";
@@ -118,6 +119,18 @@ for (const form of targets) {
     event.preventDefault();
     await send(submit, command, Number(input.value));
     delete form.dataset.edited;
+  });
+}
+
+for (const form of radios) {
+  const submit = form.querySelector("button:not([type])");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const { command, scale = 1 } = form.dataset;
+    const value = Math.round(Number(form.value.value.replace(",", ".")) * scale);
+    if (Number.isNaN(value)) return say("Enter a number.");
+    await send(submit, command, value);
+    form.reset();
   });
 }
 

@@ -102,6 +102,8 @@ function readNext(finished) {
 export function updateChecklist(data) {
   const before = state;
   state = data;
+  // The fighter panel follows the checklist, so choosing that one brings it to any aircraft.
+  document.getElementById("fighter").hidden = data.id !== "fighter";
   draw();
   if (!visible() || !data.lists.length) return;
   const moved = before?.id !== data.id || before?.current !== data.current;

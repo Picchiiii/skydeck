@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "1.2.0"}
+{"name": "SkyDeck", "version": "1.3.0"}
 ```
 
 ### GET /api/status
@@ -182,11 +182,17 @@ most 5 minutes old. If the weather service fails, `error` has a message and `wea
     },
     "taf": {"raw": "TAF …", "periods": [
       {"from": 1798146000, "to": 1798174800, "label": "Changing to", "text": "Visibility 2.2 km. Mist.", "at_arrival": true, "cautions": []}
+    ]},
+    "landing": {"state": "dry", "runways": [
+      {"runway": "27", "length_ft": 9930, "hard": true, "headwind_kt": 4, "crosswind_kt": 1, "needed_ft": 5600, "long_enough": true, "planned": true, "best": true}
     ]}
   }],
   "error": null
 }
 ```
+
+`landing` ranks the runways, the best first. It is `null` for the departure and for airports without runway data. `state` is `dry`, `wet` or
+`snow`. `needed_ft` is `null` until an aircraft with a known stall speed is loaded.
 
 ### GET /api/airports?q=geneva
 
@@ -211,6 +217,9 @@ Returns the path of the current flight as latitude and longitude.
   "alerts": [{"id": "heights", "label": "Height callouts, 1,000 to 10 ft", "on": true}],
   "reserve_kg": 1500,
   "bank_limit_deg": 35,
+  "g_limit": 7,
+  "bingo_kg": {},
+  "cabin": "airline",
   "units": {"weight": "kg", "distance": "nm", "temperature": "c", "pressure": "hpa"},
   "v_speeds": {"Airbus A320 Neo Asobo": {"v1": 135, "vr": 140}},
   "checklists": {"DA40-NG Asobo": "c172"},
@@ -479,7 +488,15 @@ provide it.
     "oat_c": 6.9,
     "sim_rate": 1.0,
     "time_utc_s": 37670,
-    "time_local_s": 44870
+    "time_local_s": 44870,
+    "com1_active_mhz": 118.1,
+    "com1_standby_mhz": 121.5,
+    "nav1_active_mhz": 110.9,
+    "nav1_standby_mhz": 115.75,
+    "squawk": 1000,
+    "aoa_deg": 2.0,
+    "afterburner": false,
+    "stall_landing_kt": 104.0
   }
 }
 ```
@@ -527,6 +544,8 @@ Sent every second during a flight. Values that are unknown or make no sense in t
     "next_fix": "SDK06",
     "next_fix_nm": 12.4,
     "air_min": 16,
+    "g_max": 1.21,
+    "g_min": 0.84,
     "route_done": 0.66,
     "distance_nm": 42.3,
     "ete_min": 7.7,

@@ -114,6 +114,11 @@ STEPS = (
         ("fuel_kg", "fuel_pct"),
     ),
     Step(
+        "radios", GROUND, "Radios and transponder",
+        "Compare the first radio, the first navigation receiver and the transponder code.",
+        ("com1", "nav1", "squawk"),
+    ),
+    Step(
         "heading", GROUND, "Heading", "Compare with the compass or the flight display.",
         ("hdg_mag_deg",),
     ),

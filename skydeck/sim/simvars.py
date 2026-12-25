@@ -46,12 +46,24 @@ class SimEvent:
         event: SimConnect event name.
         value: Fixed parameter, or None to use the value of the command.
         use: What the event does.
+        form: How the event wants its value: ``hz`` for a value in kHz, ``bcd`` for digits.
     """
 
     key: str
     event: str
     value: int | None = None
     use: str = ""
+    form: str = ""
+
+    def data(self, value: int | None) -> int:
+        """Return the number to send for the value of a command."""
+        if self.value is not None:
+            return self.value
+        value = value or 0
+        if self.form == "hz":
+            return value * 1000
+        # 1200 becomes 0x1200: one hexadecimal digit for each digit.
+        return int(str(value), 16) if self.form == "bcd" else value
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,7 +121,10 @@ def load_events(path: Path = DATA_DIR / "events.toml") -> dict[str, SimEvent]:
         Events by command.
     """
     raw = tomllib.loads(path.read_text(encoding="utf-8"))
-    return {key: SimEvent(key, e["event"], e.get("value"), e["use"]) for key, e in raw.items()}
+    return {
+        key: SimEvent(key, e["event"], e.get("value"), e["use"], e.get("as", ""))
+        for key, e in raw.items()
+    }
 
 
 def load_profiles(

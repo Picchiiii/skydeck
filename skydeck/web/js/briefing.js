@@ -95,7 +95,7 @@ function runwayWind(wind) {
   return `${wind.headwind_kt < 0 ? "Tailwind" : "Headwind"} ${along} kt, crosswind ${across} kt`;
 }
 
-function drawStation({ role, icao, name, metar, taf }) {
+function drawStation({ role, icao, name, metar, taf, landing }) {
   const parts = [el("h2", { text: role }),
     el("p", { class: "station" }, el("b", { text: icao }), el("span", { text: name }))];
   if (metar) {
@@ -112,6 +112,7 @@ function drawStation({ role, icao, name, metar, taf }) {
   } else {
     parts.push(el("p", { class: "empty", text: "This airport publishes no current weather." }));
   }
+  if (landing) parts.push(...drawRunways(landing));
   if (taf) {
     parts.push(el("h3", { text: "Forecast, times in UTC" }), el("ul", { class: "forecast" }, ...taf.periods.map((p) =>
       el("li", p.at_arrival ? { class: "now" } : {},
@@ -124,6 +125,26 @@ function drawStation({ role, icao, name, metar, taf }) {
     parts.push(el("details", {}, el("summary", { text: "Original reports" }), ...raw.map((text) => el("p", { class: "note", text }))));
   }
   return el("section", { class: "panel" }, ...parts);
+}
+
+const SURFACES = { dry: "", wet: " on a wet runway", snow: " on snow or ice" };
+
+function drawRunways({ state, runways }) {
+  const needed = runways[0]?.needed_ft;
+  return [
+    el("h3", { text: "Runways for landing" }),
+    el("ul", { class: "rows runways" }, ...runways.map((r) => {
+      const labels = [r.best && "best choice", r.planned && "in your plan", r.hard === false && "not paved"].filter(Boolean);
+      const wind = r.headwind_kt === null ? "No steady wind direction" : runwayWind(r);
+      return el("li", r.best ? { class: "best" } : {},
+        el("span", { class: "main" }, el("b", { text: `${r.runway}${labels.length ? `, ${labels.join(", ")}` : ""}` }), el("small", { text: wind })),
+        el("span", { class: "num" }, el("b", { text: `${number(r.length_ft)} ft` }),
+          el("small", r.long_enough === false ? { class: "caution", text: "Too short" } : { text: "" })));
+    })),
+    el("p", { class: "note", text: needed
+      ? `Your aircraft needs about ${number(needed)} ft${SURFACES[state]}, estimated from its stall speed.`
+      : "Load your aircraft to see how much runway it needs." }),
+  ];
 }
 
 /** Load and draw the briefing. */

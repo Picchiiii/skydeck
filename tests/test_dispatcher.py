@@ -55,6 +55,35 @@ def park(tracker):
     assert tracker.phase is Phase.PARKED
 
 
+def test_runways_for_the_landing(setup):
+    tracker, dispatcher, _, _ = setup
+    assert asyncio.run(dispatcher.best_runway()) is None
+    tracker.set_destination(Airports().find("LSGG"))
+    park(tracker)
+    best = asyncio.run(dispatcher.best_runway())
+    assert (best["runway"], best["headwind_kt"], best["crosswind_kt"]) == ("22", 8, -1)
+    [station] = asyncio.run(dispatcher.briefing())["weather"]
+    assert [r["runway"] for r in station["landing"]["runways"]] == ["22", "04"]
+
+
+def test_the_voice_names_the_same_runway_as_the_briefing(setup, monkeypatch):
+    tracker, dispatcher, _, _ = setup
+    plan = mock_plan()
+    arrival = plan.destination.model_copy(update={"icao": "LSGG", "runway": "04"})
+    tracker.set_plan(plan.model_copy(update={"destination": arrival}))
+
+    async def light_wind(icaos):
+        report = {"icaoId": "LSGG", "wdir": "VRB", "wspd": 2, "visib": "6+", "altim": 1016}
+        return {icao: {"metar": report} for icao in icaos}
+
+    monkeypatch.setattr(dispatcher, "_reports", light_wind)
+    spoken = asyncio.run(dispatcher.best_runway())
+    stations = asyncio.run(dispatcher.briefing())["weather"]
+    [landing] = [s["landing"] for s in stations if s["role"] == "Destination"]
+    assert spoken["runway"] == landing["runways"][0]["runway"] == "04"
+    assert spoken["headwind_kt"] is None
+
+
 def test_import(setup):
     tracker, dispatcher, services, _ = setup
     asyncio.run(dispatcher.import_plan())

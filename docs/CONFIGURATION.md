@@ -18,6 +18,9 @@ Most settings are on the **Settings** page. Command line options and data files 
 | Accent to listen for | American English | Speech recognition for the [voice commands](USER_GUIDE.md#talk-to-the-co-pilot) |
 | Only react after "co-pilot" | off | Ignores voice commands without the name |
 | Bank angle | `35` | Limit for the bank alert in degrees, 10 to 90 |
+| G-force | `7` | Limit for the G alert, 1.5 to 12 |
+| Bingo fuel | empty | In the chosen unit, stored for each aircraft |
+| Cabin announcements | virtual airline flights | Or all flights, or none |
 | Alerts | all on | Each alert can be switched off, for all devices |
 | Import new plans while parked | on | Checks SimBrief every 2 minutes while you are parked |
 | Virtual airlines | IndiGo Virtual, Air India Virtual | Airline codes and names. Flights with that code in the plan count for it |

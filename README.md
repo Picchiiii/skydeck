@@ -1,6 +1,6 @@
 # SkyDeck
 
-![version](https://img.shields.io/badge/version-1.2.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-1.3.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 A co-pilot and live dashboard for Microsoft Flight Simulator 2020. SkyDeck runs on your gaming PC and shows
 your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing devices need only a browser.
@@ -23,15 +23,18 @@ your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing device
   fuel and parking brake
 - Voice commands: say "gear up" or "landing checklist, please", and the co-pilot does it and answers. Recognised on your PC, offline
 - Advice for every phase of flight, with descent rate and fuel on arrival
-- Remote controls for gear, flaps, lights, parking brake, autopilot and pause, protected by a PIN
+- Remote controls for gear, flaps, lights, parking brake, autopilot, radios, transponder and pause, protected by a PIN
 - Checklists for Airbus, Boeing, Cessna 172, fighters and any other aircraft. They follow the flight and tick what the
   simulator shows as done
+- Fighter panel with G-force, angle of attack and afterburner, and a call at bingo fuel
+- Cabin announcements on virtual airline flights
 - Live map with route, trail and destination
 
 **Before and after**
 
 - SimBrief import, automatic when you generate a new plan, or a plan entered by hand
 - Weather briefing in plain language for departure, destination and alternate
+- Best landing runway for the wind, with the estimated distance your aircraft needs
 - Roster with a roster maker, for virtual airlines and personal flights
 - Automatic logbook with landing scores, records, routes and CSV export
 - Replay of every flight, a check of the final approach, and export to Google Earth (KML) and GPX

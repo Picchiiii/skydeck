@@ -7,6 +7,7 @@ same units, same signs), so everything from here on is exercised by mock mode.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -74,6 +75,14 @@ class Telemetry:
     sim_rate: float | None
     time_utc_s: int | None
     time_local_s: int | None
+    com1_active_mhz: float | None
+    com1_standby_mhz: float | None
+    nav1_active_mhz: float | None
+    nav1_standby_mhz: float | None
+    squawk: int | None
+    aoa_deg: float | None
+    afterburner: bool | None
+    stall_landing_kt: float | None
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-ready dictionary."""
@@ -94,6 +103,14 @@ def wind_components(wind_dir: float, wind_kt: float, heading: float) -> tuple[fl
     """
     angle = math.radians(wind_dir - heading)
     return wind_kt * math.cos(angle), wind_kt * math.sin(angle)
+
+
+def _squawk(coded: int | None) -> int | None:
+    """Read a transponder code, in which 0x1200 stands for 1200."""
+    if coded is None:
+        return None
+    digits = f"{coded:x}"
+    return int(digits) if re.fullmatch("[0-7]{1,4}", digits) else None
 
 
 def build_telemetry(raw: RawValues) -> Telemetry:
@@ -185,4 +202,12 @@ def build_telemetry(raw: RawValues) -> Telemetry:
         sim_rate=num("sim_rate", 2),
         time_utc_s=whole("time_utc"),
         time_local_s=whole("time_local"),
+        com1_active_mhz=num("com1_active", 3),
+        com1_standby_mhz=num("com1_standby", 3),
+        nav1_active_mhz=num("nav1_active", 3),
+        nav1_standby_mhz=num("nav1_standby", 3),
+        squawk=_squawk(whole("transponder")),
+        aoa_deg=num("angle_of_attack"),
+        afterburner=flag("afterburner"),
+        stall_landing_kt=num("stall_speed_landing"),
     )

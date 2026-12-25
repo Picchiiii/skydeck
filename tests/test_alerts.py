@@ -39,6 +39,9 @@ def test_normal_cruise_is_silent():
         ("sink_rate", situation(Phase.APPROACH, 900.0, vertical_speed=-2_500.0, gear_handle=1.0)),
         ("low_fuel", situation(settings=Settings(reserve_kg=6_000))),
         ("low_fuel", situation(fuel_quantity=100.0)),
+        ("bingo", situation(settings=Settings(bingo_kg={"Test Jet": 5_000}))),
+        ("high_g", situation(g_force=7.5)),
+        ("high_g", situation(g_force=3.0, settings=Settings(g_limit=2.5))),
         (
             "arrival_fuel",
             situation(settings=Settings(reserve_kg=900), nav={"fuel_at_destination_kg": 500.0}),

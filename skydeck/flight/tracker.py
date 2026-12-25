@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from skydeck.flight.alerts import Alert, AlertEngine, Situation
+from skydeck.flight.cabin import Cabin, Passage
 from skydeck.flight.geo import Airport, Airports, distance_nm
 from skydeck.flight.landing import Landing, LandingAnalyzer
 from skydeck.flight.phases import Phase, PhaseDetector
@@ -78,6 +79,8 @@ class Trip:
     unsaved_s: float = 0.0
     landed: bool = False
     flown: bool = False
+    g_max: float | None = None  # in the air
+    g_min: float | None = None
 
 
 class FlightTracker:
@@ -124,9 +127,11 @@ class FlightTracker:
         self.session += 1
         self._phases = PhaseDetector()
         self._landings = LandingAnalyzer()
+        self._cabin = Cabin()
         self._alerts = AlertEngine()
         self._last: Telemetry | None = None
         self._trip: Trip | None = None
+        self._arrived = False  # parked after a flight
         self.track: list[tuple[float, float]] = []
         self._spacing = TRACK_SPACING_NM
 
@@ -175,6 +180,35 @@ class FlightTracker:
         situation = self._situation(t, phase, height)
         for alert in self._alerts.update(situation, dt):
             self._emit("alert", alert.to_dict())
+        self._announce(t, phase, dt)
+
+    def _announce(self, t: Telemetry, phase: Phase, dt: float) -> None:
+        """Make the announcement to the passengers that is due."""
+        wanted = self.settings.cabin
+        if wanted == "off":
+            return
+        record = self._trip.record if self._trip else None
+        if record or not self._arrived:
+            operation = self._operation(record)
+            self._cabin.airline = operation["name"] if operation["code"] else ""
+        if wanted == "airline" and not self._cabin.airline:
+            return
+        planned = self.plan if record is None or self._plan_in_use(record) else None
+        duty = self._duty(record)
+        passage = Passage(
+            phase=phase,
+            airline=self._cabin.airline,
+            callsign=planned.callsign if planned else duty.callsign if duty else "",
+            destination=(self.destination.city or self.destination.name)
+            if self.destination
+            else "",
+            altitude_ft=t.alt_msl_ft or 0.0,
+            ete_min=self._navigation(t, phase)["ete_min"],
+            local_time_s=t.time_local_s,
+            flown=bool(record.air_s) if record else self._arrived,
+        )
+        if alert := self._cabin.update(passage, dt):
+            self._emit("alert", alert.to_dict())
 
     def save_progress(self) -> None:
         """Save the current flight, so a crash or shutdown loses nothing."""
@@ -205,6 +239,13 @@ class FlightTracker:
                 self._plan_speeds = VSpeeds(v1=plan.takeoff.v1, vr=plan.takeoff.vr)
         if self._trip:
             self._trip.record = self._with_airline(self._trip.record)
+        if plan:
+            self._next_flight()
+
+    def _next_flight(self) -> None:
+        """Get ready for new passengers after a flight."""
+        if self._arrived:
+            self._arrived, self._cabin = False, Cabin()
 
     def change_settings(self, changes: Settings) -> None:
         """Apply changed settings."""
@@ -216,6 +257,15 @@ class FlightTracker:
     def phase(self) -> Phase | None:
         """Current phase of flight."""
         return self._phases.phase
+
+    def airport(self, icao: str) -> Airport | None:
+        """Return an airport by its code."""
+        return self._airports.find(icao)
+
+    @property
+    def stall_kt(self) -> float | None:
+        """Stall speed of the current aircraft in landing configuration."""
+        return self._last.stall_landing_kt if self._last else None
 
     @property
     def flight_id(self) -> str | None:
@@ -258,6 +308,7 @@ class FlightTracker:
                 if self.plan:
                     self.finished_plan_id = self.plan.id
                 self.set_plan(self._default_plan)
+                self._arrived = True
         elif self._trip is None:
             airport = self._airports.nearest(t.lat, t.lon) if t.on_ground else None
             record = FlightRecord(
@@ -267,6 +318,7 @@ class FlightTracker:
                 departure=airport.icao if airport else None,
             )
             self._trip = Trip(self._with_airline(record), flown=not t.on_ground)
+            self._next_flight()
             self.track = []
             self._spacing = TRACK_SPACING_NM
         if phase is Phase.TAKEOFF and self._trip:
@@ -304,6 +356,9 @@ class FlightTracker:
             fuel_used_kg=trip.burn.used_kg,
             max_alt_ft=max(record.max_alt_ft, t.alt_msl_ft or 0),
         )
+        if not t.on_ground and t.g_force is not None:
+            trip.g_max = max(t.g_force, t.g_force if trip.g_max is None else trip.g_max)
+            trip.g_min = min(t.g_force, t.g_force if trip.g_min is None else trip.g_min)
         trip.recording.add(t, height, dt)
         trip.unsaved_s += dt
         if trip.unsaved_s >= AUTOSAVE_S:
@@ -432,6 +487,8 @@ class FlightTracker:
             "next_fix": progress.next.ident if progress else None,
             "next_fix_nm": round(progress.next_nm, 1) if progress else None,
             "air_min": round(record.air_s / 60) if record else 0,
+            "g_max": self._trip.g_max if self._trip else None,
+            "g_min": self._trip.g_min if self._trip else None,
             "route_done": self._route_done(t, record, progress, nav["ete_min"]),
             **{k: None if v is None else round(v, 1) for k, v in nav.items()},
             "v_speeds": speeds.model_dump(),

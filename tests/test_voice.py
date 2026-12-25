@@ -56,6 +56,11 @@ def test_numbers_as_pilots_say_them(text, number):
         ("stop checklist", "list_stop", None, None),
         ("what's our altitude", "ask_altitude", None, None),
         ("check", "answer", None, None),
+        ("set com one two one decimal five", "com1_standby", 121_500, None),
+        ("set com one one eight decimal seven zero five", "com1_standby", 118_705, None),
+        ("set nav one one zero point nine", "nav1_standby", 110_900, None),
+        ("set squawk two two zero one", "squawk", 2201, None),
+        ("which runway should we use", "ask_runway", None, None),
     ],
 )
 def test_understanding(text, intent, number, name):
@@ -68,6 +73,8 @@ def test_air_traffic_control_is_not_a_command():
     for text in (
         "descend and maintain five thousand", "turn left heading two seven zero",
         "climb flight level three five zero", "gear", "set heading hundred", "",
+        "set com one one eight decimal hundred",
+        "squawk two two zero one",
     ):  # fmt: skip
         assert understand(text) is None
 
@@ -75,7 +82,7 @@ def test_air_traffic_control_is_not_a_command():
 def test_every_command_has_phrases_and_words():
     assert COMMANDS.keys() == CONTROLS.keys()
     for command, control in CONTROLS.items():
-        assert describe(command, 200 if control.limits else None).text
+        assert describe(command, 118_500 if control.limits else None).text
     assert DONE.keys() <= CONTROLS.keys()
 
 
@@ -84,7 +91,7 @@ def test_grammar_is_valid_and_has_the_lists():
     root = ET.fromstring(text.split("\n", 1)[1])
     assert "after landing taxi" in text and "before takeoff" in text
     names = {"{http://www.w3.org/2001/06/grammar}rule"}
-    assert {e.tag for e in root} == names and len(root) == 3
+    assert {e.tag for e in root} == names and len(root) == 4
 
 
 def test_examples_on_the_page_are_understood():
@@ -126,6 +133,10 @@ class Obeys:
             self.raw["flaps_index"] += 1 if command == "flaps_more" else -1
         elif command in ("gear_up", "gear_down"):
             self.raw["gear_handle"] = float(command == "gear_down")
+        elif command == "com1_standby":
+            self.raw[command] = value / 1000
+        elif command == "squawk":
+            self.raw["transponder"] = float(int(str(value), 16))
         elif command.startswith("ap_") and value is not None:
             self.raw[f"{command}_target"] = float(value)
         self.hub.on_sample(self.raw)
@@ -195,6 +206,20 @@ def test_orders_are_done_and_answered(cockpit):
         assert (await c.ask("set parking brake")).startswith("Unable. Stop before")
 
     cockpit(talk)
+
+
+def test_radios(cockpit):
+    async def talk(c):
+        assert await c.ask("set com one one eight decimal seven zero five") == (
+            "Com standby 118.705."
+        )
+        assert c.voice._engine.said[-1] == "Com standby 1 1 8 decimal 7 0 5"
+        assert await c.ask("set squawk zero four two one") == "Squawk 0421."
+        assert c.hub.telemetry.squawk == 421
+        assert "only the digits 0 to 7" in await c.ask("set squawk one two nine zero")
+        assert "118.000 to 136.990 MHz" in await c.ask("set com one four one decimal five")
+
+    cockpit(talk, com1_active=121.5, com1_standby=122.8, transponder=float(0x1200))
 
 
 def test_the_rules_of_the_controls_apply(cockpit):

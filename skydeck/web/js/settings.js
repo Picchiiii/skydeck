@@ -14,6 +14,8 @@ const voice = document.getElementById("voice-settings");
 let aircraft = null;
 let messageTimer;
 let reserveShown = "";
+let bingoShown = "";
+const cabin = document.getElementById("cabin");
 
 function say(text) {
   message.textContent = text;
@@ -74,6 +76,12 @@ export async function openSettings() {
     limits.reserve.value = reserveShown;
     for (const [kind, unit] of Object.entries(settings.units)) units.elements[kind].value = unit;
     limits.bank_limit_deg.value = settings.bank_limit_deg;
+    limits.g_limit.value = settings.g_limit;
+    const bingo = settings.bingo_kg[aircraft];
+    bingoShown = bingo ? String(Math.round(toUnit("weight", bingo))) : "";
+    limits.bingo.value = bingoShown;
+    limits.bingo.disabled = !aircraft;
+    cabin.value = settings.cabin;
     document.getElementById("alert-toggles").replaceChildren(...settings.alerts.map(toggle));
     drawConnection(connection);
     drawDevice(connection);
@@ -178,12 +186,16 @@ voice.addEventListener("change", async ({ target }) => {
 });
 limits.addEventListener("submit", (event) => {
   event.preventDefault();
-  const changes = { bank_limit_deg: valueOf(limits.bank_limit_deg) };
+  const changes = { bank_limit_deg: valueOf(limits.bank_limit_deg), g_limit: valueOf(limits.g_limit) };
+  if (aircraft && limits.bingo.value !== bingoShown) changes.bingo_kg = { [aircraft]: toKg(valueOf(limits.bingo) ?? 0) };
   // Only when edited, so converting back and forth never shifts the stored value.
   if (limits.reserve.value !== reserveShown) {
     const reserve = valueOf(limits.reserve);
     changes.reserve_kg = reserve === null ? null : toKg(reserve);
   }
   save(changes, "Limits saved");
+});
+cabin.addEventListener("change", async () => {
+  if (!(await save({ cabin: cabin.value }, "Cabin announcements saved"))) openSettings();
 });
 document.getElementById("test-voice").addEventListener("click", testVoice);

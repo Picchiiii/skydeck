@@ -69,6 +69,27 @@ def _less_flaps(t: Telemetry) -> str | None:
     return "The flaps are up." if t.flaps_index == 0 else None
 
 
+def _frequency(field: str) -> Reached:
+    def reached(t: Telemetry, value: int) -> bool | None:
+        now = getattr(t, field)
+        return None if now is None else abs(now * 1000 - value) < 3
+
+    return reached
+
+
+def _com_channel(khz: int) -> str | None:
+    # Channels end in 00, 05, 10 or 15 within each 25 kHz; 20 does not exist.
+    return None if khz % 25 in (0, 5, 10, 15) else "There is no such radio channel."
+
+
+def _nav_channel(khz: int) -> str | None:
+    return None if khz % 50 == 0 else "Navigation frequencies end in .00 or .05."
+
+
+def _code(value: int) -> str | None:
+    return None if set(str(value)) <= set("01234567") else "A code has only the digits 0 to 7."
+
+
 @dataclass(frozen=True)
 class Control:
     """Rules for one command."""
@@ -76,13 +97,16 @@ class Control:
     reached: Reached | None = None
     refuse: Callable[[Telemetry], str | None] | None = None
     limits: tuple[int, int] | None = None  # only for commands with a value
+    valid: Callable[[int], str | None] | None = None  # why a value within the limits is wrong
+    moves: str | None = None  # value that changes, if the wanted one is not known before
+    unit: str = ""  # unit of the limits, for the message
 
 
 CONTROLS: dict[str, Control] = {
     "gear_up": Control(_state("gear_down", False), _gear_up),
     "gear_down": Control(_state("gear_down", True), _gear_down),
-    "flaps_more": Control(None, _more_flaps),
-    "flaps_less": Control(None, _less_flaps),
+    "flaps_more": Control(None, _more_flaps, moves="flaps_index"),
+    "flaps_less": Control(None, _less_flaps, moves="flaps_index"),
     "parking_brake_on": Control(_state("parking_brake", True), _brake),
     "parking_brake_off": Control(_state("parking_brake", False)),
     **{
@@ -98,6 +122,15 @@ CONTROLS: dict[str, Control] = {
     "ap_heading": Control(_target("ap_heading_target_deg", 1, 360), limits=(0, 360)),
     "ap_altitude": Control(_target("ap_altitude_target_ft", 50), limits=(0, 60_000)),
     "ap_speed": Control(_target("ap_speed_target_kt", 1), limits=(40, 600)),
+    "com1_standby": Control(
+        _frequency("com1_standby_mhz"), limits=(118_000, 136_990), valid=_com_channel, unit="kHz"
+    ),
+    "com1_swap": Control(moves="com1_active_mhz"),
+    "nav1_standby": Control(
+        _frequency("nav1_standby_mhz"), limits=(108_000, 117_950), valid=_nav_channel, unit="kHz"
+    ),
+    "nav1_swap": Control(moves="nav1_active_mhz"),
+    "squawk": Control(_target("squawk", 0), limits=(0, 7777), valid=_code),
     "pause": Control(),
     "resume": Control(),
 }
@@ -129,7 +162,11 @@ class Controls:
         if control.limits:
             low, high = control.limits
             if value is None or not low <= value <= high:
+                if control.unit == "kHz":
+                    raise ControlError(f"Enter {low / 1000:.3f} to {high / 1000:.3f} MHz.")
                 raise ControlError(f"Enter a number from {low:,} to {high:,}.")
+            if control.valid and (reason := control.valid(value)):
+                raise ControlError(reason)
         elif value is not None:
             raise ControlError("This command takes no number.")
         check = self._check_for(command, control, value or 0)
@@ -162,7 +199,7 @@ class Controls:
             raise ControlError("No flight is active.")
         if control.refuse and (reason := control.refuse(before)):
             raise ControlError(reason)
-        if control.reached is None:  # flaps move by steps
-            start = before.flaps_index
-            return lambda: start is not None and (hub.telemetry or before).flaps_index != start
+        if field := control.moves:
+            start = getattr(before, field)
+            return lambda: start is not None and getattr(hub.telemetry or before, field) != start
         return lambda: control.reached(hub.telemetry or before, value)

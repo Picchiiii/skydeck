@@ -31,13 +31,18 @@ clouds below 500 ft, thunderstorms, icing or snow, gusts of 25 kt or more, 20 kt
 the planned runway. In the forecast, the periods that cover your arrival are highlighted. **Original reports** shows the
 METAR and TAF as published.
 
+**Runways for landing** lists up to four runways for the destination and the alternate, the best choice for the wind, your plan and the length in green, and always the
+one in your plan. The length counts from the landing threshold. The distance your aircraft needs is an estimate from its stall speed, with
+medium braking, the wind and a margin of 15%. It is longer on wet or snowy runways. It does not know your weight or your
+aircraft's tables, so treat it as a hint. Real airports choose runways for other reasons too, such as noise.
+
 This is real-world weather. It matches the simulator only if MSFS uses live weather.
 
 ## Controls
 
 <img src="images/controls-phone.webp" width="280" alt="Controls on a phone">
 
-Use your phone to move the gear, flaps, lights, parking brake and autopilot, and to pause the simulator.
+Use your phone to move the gear, flaps, lights, parking brake and autopilot, to tune the radios, and to pause the simulator.
 
 1. On the PC, open `http://localhost:8420`, then **Settings**, and set a PIN under **Remote controls**. Do not use one
    that protects something important.
@@ -46,6 +51,9 @@ Use your phone to move the gear, flaps, lights, parking brake and autopilot, and
 
 Green buttons and switches show what the aircraft reports as on, and amber ones wait for a second tap or an answer. Gear, parking brake and switching the autopilot off need a second
 tap. For heading, altitude and speed, choose a value with **−** and **+** or type it, then tap **Set**.
+
+Under **Radios**, type a frequency and tap **Set** to put it on standby, then **Swap** to use it. This covers the first radio, the first
+navigation receiver and the transponder code. Airliner add-ons with their own radio panels may ignore it.
 
 SkyDeck refuses some commands: gear up on the ground, the parking brake while moving, and everything but **Continue**
 while the simulator is paused.
@@ -82,10 +90,11 @@ Say what you want, and the co-pilot does it and answers aloud:
 | Autopilot on, autopilot off, heading mode, follow the route, arm the approach | Autopilot |
 | Set heading two seven zero, set speed two five zero | Heading and speed |
 | Set altitude five thousand, set flight level three five zero | Altitude |
+| Set com one two one decimal five, swap com, set nav one one zero decimal nine, set squawk two two zero one | Radios and transponder |
 | Before takeoff checklist, landing checklist, next checklist | Starts a checklist by its name, or the open one |
 | Checked, set, done, on, off | Answers a checklist item. Also: skip, say again, stop checklist |
 | What's our altitude, speed, heading, fuel, wind | Flight data |
-| When do we land, when do we descend, next waypoint, what's the weather, what should I do | The trip |
+| When do we land, when do we descend, next waypoint, what's the weather, which runway, what should I do | The trip |
 | Pause the simulator, continue the simulator | Pause |
 | Radio check, say again, stop listening | The co-pilot itself |
 
@@ -184,6 +193,8 @@ turn voice on in the browser there and leave the page open behind MSFS.
 | Bank angle | Above the limit in Settings, normally 35° |
 | Over 250 kt | Above 255 kt below 10,000 ft for 4 seconds |
 | Low fuel | Below your reserve or the final reserve of the plan, whichever is higher. Without either, below 8% |
+| Bingo fuel | Below the bingo fuel you set for this aircraft in Settings |
+| G-force | Above the limit in Settings, normally 7 g |
 | Arrival below reserve | In cruise, when the fuel on arrival will be below your reserve, or below the plan's final reserve plus the fuel to the alternate |
 | Parking brake | Set while moving |
 | New SimBrief plan | When a plan was loaded automatically |
@@ -191,6 +202,21 @@ turn voice on in the browser there and leave the page open behind MSFS.
 
 The top of descent uses the distance along the planned route and the airport's elevation. Without a plan it uses the
 direct distance, so with detours you can start down a little later. For aerobatics or fighter jets, switch off Bank angle and Over 250 kt in Settings.
+
+## Cabin announcements
+
+On flights for a virtual airline, SkyDeck speaks to the passengers: welcome, safety, after takeoff, cruise with the arrival time,
+descent, seats for landing, arrival and goodbye. The welcome comes after 45 seconds at the stand with a destination set. You hear them on
+devices with **Voice** turned on. Alerts and height callouts interrupt them. Under **Settings**, **Cabin announcements** choose between
+virtual airline flights, all flights and none. The texts are SkyDeck's own, not those of the real airlines.
+
+## Fighter jets
+
+The **Fighter** panel appears in the Flight view with a fighter jet: current, highest and lowest G of the flight, angle of attack, Mach,
+afterburner and how long the fuel lasts. It belongs to the fighter checklist, so choosing that checklist shows the panel for any aircraft.
+
+Set your **Bingo fuel** under **Settings**, **Limits**, to be told when it is time to fly home. You may want to switch off the
+alerts for bank angle and 250 kt.
 
 ## Flight display
 

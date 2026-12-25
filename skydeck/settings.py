@@ -34,6 +34,9 @@ class Settings(BaseModel):
     reserve_kg: float | None = Field(None, ge=0, le=200_000)
     bank_limit_deg: float = Field(35, ge=10, le=90)
     v_speeds: dict[str, VSpeeds] = {}  # by aircraft title
+    g_limit: float = Field(7, ge=1.5, le=12)
+    bingo_kg: dict[str, Annotated[float, Field(ge=0, le=200_000)]] = {}  # by title; 0 is off
+    cabin: Literal["off", "airline", "all"] = "airline"  # flights with cabin announcements
     checklists: dict[str, str] = {}  # aircraft title to checklist id; "" is automatic
     simbrief_user: str = Field("", max_length=64, pattern=r"^[\w .@-]*$")  # name or pilot ID
     simbrief_auto: bool = True  # import new plans while parked
@@ -48,7 +51,7 @@ class Settings(BaseModel):
         devices can change different ones without undoing each other.
         """
         update = {name: getattr(changes, name) for name in changes.model_fields_set}
-        for name in ("alerts", "v_speeds", "checklists"):
+        for name in ("alerts", "v_speeds", "bingo_kg", "checklists"):
             if name in update:
                 update[name] = {**getattr(self, name), **update[name]}
         if "units" in update:

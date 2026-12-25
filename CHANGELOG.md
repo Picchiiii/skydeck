@@ -5,6 +5,18 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-25
+
+### Added
+
+- The briefing compares the runways at destination and alternate: wind, length, the best one for the wind, and an estimate of the
+  distance your aircraft needs on a dry, wet or snowy runway.
+- First radio, first navigation receiver and transponder on the Controls page and by voice.
+- Fighter panel with current, highest and lowest G, angle of attack, Mach, afterburner and remaining fuel time. New alerts for
+  the G limit and for bingo fuel, which you set for each aircraft.
+- Cabin announcements on flights for a virtual airline, from the welcome to the goodbye. Settings choose the flights.
+- "Which runway?" for the voice co-pilot.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added

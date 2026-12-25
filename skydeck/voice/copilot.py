@@ -48,6 +48,7 @@ DONE = {
     "parking_brake_off": "Parking brake released", "ap_on": "Autopilot on",
     "ap_off": "Autopilot off", "ap_heading_mode": "Heading mode",
     "ap_nav_mode": "Following the route", "ap_approach_mode": "Approach mode",
+    "com1_swap": "Radio swapped", "nav1_swap": "Nav swapped",
     "pause": "Simulator paused", "resume": "Simulator running",
     **{
         f"light_{key}_{state}": f"{name} {state}"
@@ -79,6 +80,16 @@ def describe(command: str, value: int | None) -> Reply:
             return Reply(f"Altitude {value:,} ft", f"Altitude {value:,} feet")
         case "ap_speed":
             return Reply(f"Speed {value} kt", f"Speed {digits(value)}")
+        case "com1_standby" | "nav1_standby":
+            name = "Com" if command == "com1_standby" else "Nav"
+            whole, part = divmod(value or 0, 1000)
+            part_text = f"{part:03d}".rstrip("0") or "0"
+            return Reply(
+                f"{name} standby {whole}.{part:03d}",
+                f"{name} standby {digits(whole)} decimal {' '.join(part_text)}",
+            )
+        case "squawk":
+            return Reply(f"Squawk {value:04d}", f"Squawk {digits(value or 0, 4)}")
     return Reply(DONE[command])
 
 
@@ -433,6 +444,21 @@ class VoiceCopilot:
             case "ask_weather":
                 spoken = await self._dispatcher.arrival_weather()
                 return Reply(*spoken) if spoken else Reply("I have no weather for the destination.")
+            case "ask_runway":
+                best = await self._dispatcher.best_runway()
+                if not best:
+                    return Reply("I can't tell. I need a destination with weather.")
+                name = best["runway"]
+                side = {"L": " left", "C": " center", "R": " right"}.get(name[2:], "")
+                along, across = best["headwind_kt"], best["crosswind_kt"]
+                if along is None:
+                    wind = "the wind is light and variable"
+                else:
+                    wind = f"{abs(along)} knots {'headwind' if along >= 0 else 'tailwind'}"
+                    wind += f", {abs(across)} knots crosswind"
+                return Reply(
+                    f"Runway {name}: {wind}.", f"Runway {' '.join(name[:2])}{side}. {wind}"
+                )
         t = self._hub.telemetry
         if t is None:
             return Reply("No flight is active.")

@@ -48,6 +48,8 @@ flowchart LR
 - **`SimTest`** (`skydeck/simtest.py`) watches the telemetry of a real flight for the guided test and collects the report.
 - **`VoiceCopilot`** (`skydeck/voice/`) turns recognised words into commands, checklist answers and spoken replies. The speech engine
   of Windows runs in a process of its own; see [the decision record](adr/0013-offline-voice.md).
+- **`Runways`** (`skydeck/flight/runways.py`) ranks landing runways for the briefing and the voice co-pilot. Its data ships with SkyDeck.
+- **`Cabin`** (`skydeck/flight/cabin.py`) decides when the tracker speaks to the passengers.
 - **`Storage`** runs all SQLite work on one worker thread. Writes return at once.
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
 - **`DualServer`** (`skydeck/server.py`) serves the application on a second port when HTTPS is on. `certificates.py` makes the

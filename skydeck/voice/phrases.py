@@ -8,6 +8,7 @@ for the speech engine and the pattern that reads its result:
     (set|raise)        one of these
     {number}           a spoken number, such as "two seven zero" or "two fifty"
     {list}             the name of a checklist
+    {fraction}         digits after the decimal point
 """
 
 from __future__ import annotations
@@ -64,6 +65,11 @@ COMMANDS: dict[str, tuple[str, ...]] = {
     "ap_heading": ("set heading {number} [degrees]",),
     "ap_altitude": ("set altitude {number} [feet]",),
     "ap_speed": ("set speed {number} [knots]",),
+    "com1_standby": ("set (com|radio) {number} (decimal|point) {fraction}",),
+    "com1_swap": ("swap [the] (com|radio|radios)",),
+    "nav1_standby": ("set nav {number} (decimal|point) {fraction}",),
+    "nav1_swap": ("swap [the] nav",),
+    "squawk": ("set squawk {number}",),
     "pause": ("pause [the] (simulator|game|flight)",),
     "resume": ("(continue|resume) [the] (simulator|game|flight)",),
 }  # fmt: skip
@@ -101,6 +107,10 @@ OTHER: dict[str, tuple[str, ...]] = {
     "ask_weather": (
         f"{QUESTION} [destination|arrival] weather",
         "how is the weather [at [the] destination]",
+    ),
+    "ask_runway": (
+        "(which|what) runway [is best|(do|should) we use]",
+        f"{QUESTION} best runway",
     ),
     "ask_state": ("(are you there|radio check|hello)",),
     "thanks": ("(thanks|thank you)",),
@@ -166,6 +176,22 @@ def spoken_number(text: str) -> int | None:
         else:
             return None
     return total + (value() or 0)
+
+
+def spoken_digits(text: str) -> str | None:
+    """Read digits one after the other, such as "seven zero five" or "seventy five"."""
+    result, tens_open = "", False
+    for word in text.split():
+        if word in DIGITS:
+            digit = str(DIGITS[word])
+            result = result[:-1] + digit if tens_open and digit != "0" else result + digit
+            tens_open = False
+        elif word in TEENS or word in TENS:
+            result += str(TEENS.get(word) or TENS[word])
+            tens_open = word in TENS
+        else:
+            return None
+    return result or None
 
 
 # --- Notation -----------------------------------------------------------------
@@ -249,6 +275,11 @@ def understand(text: str) -> Heard | None:
             number = spoken_number(found["number"])
             if number is None:
                 continue
+            if "fraction" in found:
+                digits = spoken_digits(found["fraction"])
+                if digits is None or len(digits) > 3:
+                    continue
+                number = number * 1000 + int(digits.ljust(3, "0"))  # kHz
         name = found.get("list")
         return Heard(intent, number, name and name.strip(), bool(_NAMED.match(words)))
     return None
@@ -268,6 +299,7 @@ def grammar(lists: Iterable[str], language: str) -> str:
     )
     names = sorted({plain(name) for name in lists} - {""}) or ["landing"]
     numbers = "".join(f"<item>{word}</item>" for word in NUMBER_WORDS)
+    digits = "".join(f"<item>{word}</item>" for word in [*DIGITS, *TENS])
     choices = "".join(f"<item>{escape(name)}</item>" for name in names)
     name = _srgs(_parse(f"[{NAME}]"))
     return (
@@ -276,5 +308,7 @@ def grammar(lists: Iterable[str], language: str) -> str:
         f'<rule id="command" scope="public">{name}<one-of>{items}</one-of>'
         '<item repeat="0-1">please</item></rule>'
         f'<rule id="number"><item repeat="1-{MAX_NUMBER_WORDS}"><one-of>{numbers}</one-of></item>'
-        f'</rule><rule id="list"><one-of>{choices}</one-of></rule></grammar>\n'
+        f'</rule><rule id="list"><one-of>{choices}</one-of></rule>'
+        f'<rule id="fraction"><item repeat="1-3"><one-of>{digits}</one-of></item></rule>'
+        "</grammar>\n"
     )

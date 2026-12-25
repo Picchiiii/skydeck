@@ -4,6 +4,7 @@ import { api, el } from "./api.js";
 import { FIELDS, weight } from "./format.js";
 
 const NAMES = {
+  com1: "Com 1", nav1: "Nav 1", squawk: "Transponder",
   fuel_kg: "Fuel", fuel_pct: "Of capacity", hdg_mag_deg: "Heading", ias_kt: "Speed", alt_msl_ft: "Altitude",
   vs_fpm: "V/S", pitch_deg: "Pitch", bank_deg: "Bank", gear: "Gear", flaps: "Flaps", parking_brake: "Parking brake",
   ap_altitude_target_ft: "Selected altitude", ap_speed_target_kt: "Selected speed", wind: "Wind", wind_components: "Relative",

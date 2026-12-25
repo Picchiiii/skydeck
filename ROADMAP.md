@@ -16,6 +16,7 @@
 - **1.0.0** Documentation review and screenshots
 - **1.1.0** Guided test in the simulator, with a report
 - **1.2.0** Voice commands with spoken answers, offline
+- **1.3.0** Landing runways, radios and transponder, fighter panel, cabin announcements
 
 ## Next
 
@@ -25,7 +26,6 @@ collects the results. What they find is fixed in the next version.
 
 Planned features:
 
-- **1.3.0** Landing runway helper, radios and transponder, fighter mode, cabin announcements
 - **1.4.0** Pilot career, landing trends, flight report image, logbook backup
 
 ## Open questions
@@ -38,6 +38,7 @@ Planned features:
 - Start the .exe on a PC where Python was never installed.
 - Decide on the license of a public .exe: the SimConnect package inside it is AGPL-3.0.
 - Test the certificate setup and the installed app on a real iPhone and Android phone.
+- Compare the estimated landing distance with real landings.
 - Test the voice commands with a real voice, and with an Indian accent above all.
 
 ## Ideas

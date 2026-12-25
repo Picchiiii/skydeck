@@ -144,6 +144,14 @@ def test_result_is_confirmed(fly):
     assert fly("light_nav_on")[0] == "unconfirmed"  # the aircraft does not report it
 
 
+def test_radio_values_are_sent_as_simconnect_wants_them():
+    events = load_events()
+    assert events["com1_standby"].data(118_705) == 118_705_000
+    assert events["squawk"].data(1200) == 0x1200 and events["squawk"].data(21) == 0x21
+    assert events["parking_brake_on"].data(None) == 1 and events["ap_speed"].data(250) == 250
+    assert [telemetry(transponder=float(v)).squawk for v in (0x7000, 0, 0x1299)] == [7000, 0, None]
+
+
 @pytest.mark.parametrize(
     ("command", "value", "raw", "reason"),
     [
@@ -157,6 +165,10 @@ def test_result_is_confirmed(fly):
         ("ap_altitude", 99_000, {}, "from 0 to 60,000"),
         ("ap_speed", None, {}, "Enter a number"),
         ("gear_down", 5, {}, "no number"),
+        ("com1_standby", 117_000, {}, "118.000 to 136.990"),
+        ("com1_standby", 118_020, {}, "no such radio channel"),
+        ("nav1_standby", 110_330, {}, "end in"),
+        ("squawk", 1280, {}, "digits 0 to 7"),
         ("gear_down", None, {"status": SimStatus.MENU}, "No flight"),
         ("gear_down", None, {"status": SimStatus.PAUSED}, "paused"),
         ("pause", None, {"status": SimStatus.WAITING}, "No flight"),
@@ -169,11 +181,13 @@ def test_dangerous_or_impossible_commands_are_refused(fly, command, value, raw, 
 
 def test_the_mock_obeys_every_command():
     flight = MockFlight()
+    values = {"com1_standby": 118_705, "nav1_standby": 110_350, "squawk": 4321}
     for command in CONTROLS:
-        flight.apply(command, 200 if CONTROLS[command].limits else None)
+        value = values.get(command, 200)
+        flight.apply(command, value if CONTROLS[command].limits else None)
         assert flight.raw().keys() == load_simvars().keys()
         if CONTROLS[command].reached:
-            assert CONTROLS[command].reached(build_telemetry(flight.raw()), 200), command
+            assert CONTROLS[command].reached(build_telemetry(flight.raw()), value), command
 
 
 # --- API ------------------------------------------------------------------------

@@ -56,6 +56,14 @@ checks that this page lists all of them.
 | `sim_rate` | `SIMULATION RATE` | number | Time acceleration |
 | `time_utc` | `ZULU TIME` | seconds | Simulator UTC clock, seconds since midnight |
 | `time_local` | `LOCAL TIME` | seconds | Simulator local clock, seconds since midnight |
+| `com1_active` | `COM ACTIVE FREQUENCY:1` | MHz | Active frequency of the first radio |
+| `com1_standby` | `COM STANDBY FREQUENCY:1` | MHz | Standby frequency of the first radio |
+| `nav1_active` | `NAV ACTIVE FREQUENCY:1` | MHz | Active frequency of the first navigation receiver |
+| `nav1_standby` | `NAV STANDBY FREQUENCY:1` | MHz | Standby frequency of the first navigation receiver |
+| `transponder` | `TRANSPONDER CODE:1` | Bco16 | Transponder code; each hexadecimal digit is one digit of the code |
+| `angle_of_attack` | `INCIDENCE ALPHA` | degrees | Angle of attack in the fighter panel |
+| `afterburner` | `TURB ENG AFTERBURNER:1` | bool | Afterburner of the first engine |
+| `stall_speed_landing` | `DESIGN SPEED VS0` | knots | Stall speed with full flaps, for the estimated landing distance |
 
 ## Aircraft overrides
 
@@ -113,6 +121,11 @@ SkyDeck sends these when someone uses the [remote controls](USER_GUIDE.md#contro
 | `ap_heading` | `HEADING_BUG_SET` | Selected heading, degrees |
 | `ap_altitude` | `AP_ALT_VAR_SET_ENGLISH` | Selected altitude, feet |
 | `ap_speed` | `AP_SPD_VAR_SET` | Selected speed, knots |
+| `com1_standby` | `COM_STBY_RADIO_SET_HZ` | Standby frequency of the first radio |
+| `com1_swap` | `COM1_RADIO_SWAP` | Swap the frequencies of the first radio |
+| `nav1_standby` | `NAV1_STBY_SET_HZ` | Standby frequency of the first navigation receiver |
+| `nav1_swap` | `NAV1_RADIO_SWAP` | Swap the frequencies of the first navigation receiver |
+| `squawk` | `XPNDR_SET` | Transponder code |
 | `pause` | `PAUSE_ON` | Pause the simulator |
 | `resume` | `PAUSE_OFF` | Continue the simulator |
 

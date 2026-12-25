@@ -32,8 +32,20 @@ function components(t) {
   return `${t.headwind_kt < 0 ? "Tail" : "Head"} ${along}, ${t.crosswind_kt < 0 ? "left" : "right"} ${across} kt`;
 }
 
+const pair = (active, standby, digits) =>
+  known(active) ? `${active.toFixed(digits)}, standby ${known(standby) ? standby.toFixed(digits) : EMPTY}` : EMPTY;
+
 /** Formatters by data-field name. */
 export const FIELDS = {
+  com1: (t) => pair(t.com1_active_mhz, t.com1_standby_mhz, 3),
+  com1_active: (t) => orEmpty(t.com1_active_mhz, (v) => v.toFixed(3)),
+  com1_standby: (t) => orEmpty(t.com1_standby_mhz, (v) => v.toFixed(3)),
+  nav1: (t) => pair(t.nav1_active_mhz, t.nav1_standby_mhz, 2),
+  nav1_active: (t) => orEmpty(t.nav1_active_mhz, (v) => v.toFixed(2)),
+  nav1_standby: (t) => orEmpty(t.nav1_standby_mhz, (v) => v.toFixed(2)),
+  squawk: (t) => orEmpty(t.squawk, (v) => pad(v, 4)),
+  aoa_deg: (t) => orEmpty(t.aoa_deg, (v) => `${signed(v, 1)}°`),
+  afterburner: (t) => orEmpty(t.afterburner, (v) => (v ? "On" : "Off")),
   ias_kt: (t) => orEmpty(t.ias_kt, integer),
   gs_kt: (t) => orEmpty(t.gs_kt, integer),
   mach: (t) => orEmpty(t.mach, (v) => v.toFixed(2)),
@@ -64,6 +76,7 @@ export const FIELDS = {
 
 /** Colour class by data-field name; fields not listed stay white. */
 export const TONES = {
+  afterburner: (t) => (t.afterburner ? "engaged" : ""),
   gear: (t) => ({ Down: "engaged", Moving: "caution" })[gear(t)] ?? "",
   parking_brake: (t) => (t.parking_brake ? "caution" : ""),
   sim_rate: (t) => (known(t.sim_rate) && t.sim_rate !== 1 ? "caution" : ""),
@@ -112,5 +125,7 @@ export const TRIP = {
   path: descentPath,
   burn: (c) => orEmpty(c.burn_kgh, (v) => `${weight(v)}/h`),
   arrival_fuel: (c) => orEmpty(c.fuel_at_destination_kg, (v) => weight(Math.max(0, v))),
+  g_max: (c) => orEmpty(c.g_max, (v) => minus(v.toFixed(1))),
+  g_min: (c) => orEmpty(c.g_min, (v) => minus(v.toFixed(1))),
   endurance: (c) => orEmpty(c.endurance_min, duration),
 };

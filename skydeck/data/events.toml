@@ -3,6 +3,7 @@
 #
 # event = SimConnect event name
 # value = fixed parameter; commands without one send 0 or the value from the user
+# as    = how SimConnect wants the value: "hz" for a value in kHz, "bcd" for digits
 # use   = what it does
 
 [gear_up]
@@ -111,3 +112,26 @@ use = "Pause the simulator"
 [resume]
 event = "PAUSE_OFF"
 use = "Continue the simulator"
+
+[com1_standby]
+event = "COM_STBY_RADIO_SET_HZ"
+as = "hz"
+use = "Standby frequency of the first radio"
+
+[com1_swap]
+event = "COM1_RADIO_SWAP"
+use = "Swap the frequencies of the first radio"
+
+[nav1_standby]
+event = "NAV1_STBY_SET_HZ"
+as = "hz"
+use = "Standby frequency of the first navigation receiver"
+
+[nav1_swap]
+event = "NAV1_RADIO_SWAP"
+use = "Swap the frequencies of the first navigation receiver"
+
+[squawk]
+event = "XPNDR_SET"
+as = "bcd"
+use = "Transponder code"

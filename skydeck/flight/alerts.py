@@ -134,6 +134,11 @@ RULES = (
          "Speed. Two fifty below ten thousand",
          lambda s: above(s.t.ias_kt, 255) and above(9_900 - (s.t.alt_msl_ft or 10_000), 0), 4, 45),
     Rule("low_fuel", "Low fuel", "warning", "Low fuel", "Low fuel", _low_fuel, 5, 300),
+    Rule("bingo", "Bingo fuel, set for each aircraft", "warning", "Bingo fuel", "Bingo fuel, bingo",
+         lambda s: s.t.fuel_kg is not None
+         and s.t.fuel_kg < s.settings.bingo_kg.get(s.t.aircraft or "", 0), 2),
+    Rule("high_g", "G-force above your limit", "caution", "Over the G limit", "Over G",
+         lambda s: above(s.t.g_force, s.settings.g_limit), 0.2, 4),
     Rule("arrival_fuel", "Arriving below reserve fuel", "caution",
          "You will arrive below reserve fuel", "Fuel. Arrival below reserve",
          _arrival_fuel, 60, 600),

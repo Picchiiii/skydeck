@@ -58,6 +58,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/data/checklists/` | One checklist file per aircraft type |
 | `skydeck/web/` | Frontend: plain HTML, CSS and ES modules, no build step |
 | `packaging/` | Recipe and smoke test for `SkyDeck.exe` |
+| `tools/runways.py` | Makes `skydeck/data/runways.csv` from the OurAirports list |
 | `tools/screenshots.py` | Takes the pictures in `docs/images` |
 | `tests/` | pytest suite |
 | `docs/` | Documentation; `docs/adr/` holds design decisions |
@@ -139,6 +140,7 @@ lack it, so the replay must cope without.
 - The clipboard API does not exist over plain HTTP; see `copy` in `logbook.js`.
 - The replay borrows the flight display from the Flight view (`replay.js`). Live telemetry is not drawn meanwhile.
 - Tests of the voice engine use a sound file (`-Wave`), never the microphone. PowerShell 5.1 runs `listener.ps1`, so keep it plain ASCII.
+- `TRANSPONDER CODE` and `XPNDR_SET` use one hexadecimal digit for each digit of the code: 1200 is 0x1200.
 - An empty `Roster` is falsy; compare with `None`.
 - A device gets its own checklist changes twice, as the REST answer and over the WebSocket.
 - SimConnect accepts an event even if the aircraft ignores it. Only the telemetry shows whether it worked.

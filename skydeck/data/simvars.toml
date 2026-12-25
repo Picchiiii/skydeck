@@ -260,3 +260,45 @@ use = "Simulator UTC clock, seconds since midnight"
 var = "LOCAL TIME"
 unit = "seconds"
 use = "Simulator local clock, seconds since midnight"
+
+# --- Radios -----------------------------------------------------------------
+[com1_active]
+var = "COM ACTIVE FREQUENCY:1"
+unit = "MHz"
+use = "Active frequency of the first radio"
+
+[com1_standby]
+var = "COM STANDBY FREQUENCY:1"
+unit = "MHz"
+use = "Standby frequency of the first radio"
+
+[nav1_active]
+var = "NAV ACTIVE FREQUENCY:1"
+unit = "MHz"
+use = "Active frequency of the first navigation receiver"
+
+[nav1_standby]
+var = "NAV STANDBY FREQUENCY:1"
+unit = "MHz"
+use = "Standby frequency of the first navigation receiver"
+
+[transponder]
+var = "TRANSPONDER CODE:1"
+unit = "Bco16"
+use = "Transponder code; each hexadecimal digit is one digit of the code"
+
+# --- Performance --------------------------------------------------------------
+[angle_of_attack]
+var = "INCIDENCE ALPHA"
+unit = "degrees"
+use = "Angle of attack in the fighter panel"
+
+[afterburner]
+var = "TURB ENG AFTERBURNER:1"
+unit = "bool"
+use = "Afterburner of the first engine"
+
+[stall_speed_landing]
+var = "DESIGN SPEED VS0"
+unit = "knots"
+use = "Stall speed with full flaps, for the estimated landing distance"

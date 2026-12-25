@@ -64,6 +64,15 @@ Mock mode cannot prove that MSFS behaves as expected. With MSFS running, go thro
 This flies a simulated flight in a hidden browser and replaces every picture in `docs/images` in about a minute. Run it after a visible
 change and look at the result. The logbook in the pictures is made up, and the address is an example.
 
+## Runway data
+
+`skydeck/data/runways.csv` is made from the public list of OurAirports. To update it, download
+[runways.csv](https://davidmegginson.github.io/ourairports-data/runways.csv) and run:
+
+```powershell
+.\.venv\Scripts\python tools\runways.py runways.csv
+```
+
 ## Build the .exe
 
 ```powershell

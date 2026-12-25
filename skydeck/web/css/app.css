@@ -351,6 +351,8 @@ details { margin-top: .3rem; }
 .when { color: var(--dim); font-size: .88rem; }
 .now .when { color: var(--ink); font-weight: 650; }
 
+.runways .best b { color: var(--engaged); }
+
 /* --- Checklist ------------------------------------------------------------ */
 
 #checklist-parts { position: relative; display: flex; gap: .4rem; overflow-x: auto; padding: .2rem 0; scrollbar-width: none; }
@@ -397,6 +399,14 @@ button[data-waiting], .segmented button[data-waiting] { background: var(--cautio
 .target input { width: 100%; color: var(--selected); font-size: 1.3rem; font-weight: 700; font-stretch: 90%; font-variant-numeric: tabular-nums; appearance: textfield; }
 .target input::-webkit-inner-spin-button { display: none; }
 .target button { min-width: 3rem; padding: 0 .8rem; }
+
+.frequencies { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1rem; }
+.frequencies p { display: grid; grid-template-columns: auto 1fr; gap: 0 .8rem; align-items: baseline; }
+.frequencies span { color: var(--dim); font-size: .88rem; }
+.frequencies b { font-size: 1.2rem; }
+.radio { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .4rem; margin-top: .5rem; }
+.radio label { display: grid; gap: .3rem; color: var(--dim); font-size: .88rem; }
+.radio input { width: 100%; color: var(--ink); }
 
 #talk-panel .note { margin: .6rem .3rem 0; }
 #talk-panel .note:empty { display: none; }

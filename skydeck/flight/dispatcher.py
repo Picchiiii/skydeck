@@ -16,6 +16,7 @@ from typing import Any
 from skydeck.flight.alerts import Alert
 from skydeck.flight.phases import Phase
 from skydeck.flight.plan import FlightPlan, parse_simbrief
+from skydeck.flight.runways import Runways, compare
 from skydeck.flight.tracker import FlightTracker
 from skydeck.flight.weather import decode_metar, decode_taf, now, spoken_weather
 from skydeck.online import OnlineError, get_json
@@ -57,6 +58,7 @@ class Dispatcher:
         self._emit = emit
         self._fetch = fetch
         self._next_sync = 0.0
+        self._runways = Runways()
         self._briefed: str | None = None
         self._known = self._plan_state()
         self._weather: dict[str, tuple[float, dict[str, Any]]] = {}
@@ -189,8 +191,10 @@ class Dispatcher:
         arrival = None if ete is None else now() + round(ete * 60)
         for role, icao, name, runway in stops:
             metar, taf = reports[icao].get("metar"), reports[icao].get("taf")
+            landing = None if role == "Departure" else self.landing_runways(icao, metar, runway)
             result["weather"].append(
                 {
+                    "landing": landing,
                     "role": role,
                     "icao": icao,
                     "name": name,
@@ -201,6 +205,33 @@ class Dispatcher:
                 }
             )
         return result
+
+    def landing_runways(
+        self, icao: str, metar: dict[str, Any] | None, planned: str = ""
+    ) -> dict[str, Any] | None:
+        """Compare the runways of an airport, or return None if none are known."""
+        ends = self._runways.at(icao)
+        if not ends:
+            return None
+        airport = self._tracker.airport(icao)
+        elevation = airport.elevation_ft if airport else 0
+        return compare(ends, elevation, metar, self._tracker.stall_kt, planned)
+
+    async def best_runway(self) -> dict[str, Any] | None:
+        """Return the best runway at the destination for the current wind, if known."""
+        tracker = self._tracker
+        destination = tracker.destination
+        if not destination:
+            return None
+        try:
+            metar = (await self._reports([destination.icao]))[destination.icao].get("metar")
+        except OnlineError as error:
+            log.info("Best runway: %s", error)
+            return None
+        filed = tracker.plan.destination if tracker.plan else None
+        planned = filed.runway if filed and filed.icao == destination.icao else ""
+        landing = self.landing_runways(destination.icao, metar, planned)
+        return next((r for r in landing["runways"] if r["best"]), None) if landing else None
 
     async def arrival_weather(self) -> tuple[str, str] | None:
         """Return the weather at the destination to show and to speak, if known."""

@@ -252,7 +252,7 @@ class SimConnectSource(SimSource):
                 packet = wintypes.DWORD()
                 self._dll.GetLastSentPacketID(self._handle, ctypes.byref(packet))
                 self._event_packets[packet.value] = name
-            data = event.value if event.value is not None else value or 0
+            data = event.data(value)
             log.debug("Sending %s %d", name, data)
             self._dll.TransmitClientEvent(
                 self._handle,

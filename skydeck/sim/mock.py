@@ -142,6 +142,13 @@ class MockFlight:
         self._gear = 1.0
         # Raw values set by remote control, until the next stage of the flight.
         self._set: dict[str, float] = {}
+        self._radios = {
+            "com1_active": 118.1,
+            "com1_standby": 121.5,
+            "nav1_active": 110.9,
+            "nav1_standby": 115.75,
+            "transponder": float(0x1000),
+        }
 
     # --- Derived values -------------------------------------------------------
 
@@ -357,6 +364,13 @@ class MockFlight:
                     self._set[f"ap_{mode}_hold"] = float(command == f"ap_{mode}_mode")
             case "ap_heading" | "ap_altitude" | "ap_speed":
                 self._set[f"{command}_target"] = float(value or 0)
+            case "com1_standby" | "nav1_standby":
+                self._radios[command] = (value or 0) / 1000
+            case "com1_swap" | "nav1_swap":
+                pair = [f"{name}_active", f"{name}_standby"]
+                self._radios.update(zip(pair, [now[p] for p in reversed(pair)], strict=True))
+            case "squawk":
+                self._radios["transponder"] = float(int(str(value or 0), 16))
             case _ if word in ("on", "off"):  # lights and parking brake
                 self._set[name] = float(word == "on")
 
@@ -423,6 +437,10 @@ class MockFlight:
             "sim_rate": self.rate,
             "time_utc": clock % 86_400,
             "time_local": (clock + 7_200) % 86_400,
+            **self._radios,
+            "angle_of_attack": 0.0 if self.on_ground else max(2.0, 8 - (self._ias - 130) * 0.05),
+            "afterburner": 0.0,
+            "stall_speed_landing": 104.0,
         }
 
 
