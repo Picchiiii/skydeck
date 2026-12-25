@@ -33,7 +33,8 @@ few samples.
 
 ## Checks in the simulator
 
-Mock mode cannot prove that MSFS behaves as expected. With MSFS running, check that:
+Mock mode cannot prove that MSFS behaves as expected. With MSFS running, go through the
+[guided test](USER_GUIDE.md#test-in-the-simulator) with each aircraft and keep its report. Then check that:
 
 - [ ] SkyDeck connects when started before MSFS, and when started during a flight
 - [ ] The log has no "MSFS rejected" lines

@@ -47,6 +47,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/online.py` | The only module that uses the internet |
 | `skydeck/storage.py` | SQLite logbook and settings, on its own thread |
 | `skydeck/settings.py` | Settings model with defaults |
+| `skydeck/simtest.py` | Guided test in the simulator and its report |
 | `skydeck/doctor.py` | `--check` and the firewall warning |
 | `skydeck/api/` | REST and WebSocket endpoints |
 | `skydeck/data/simvars.toml` | Every SimVar name |
@@ -85,6 +86,8 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 its effect to `MockFlight.apply`, a button to `index.html` and a line to `docs/SIMVARS.md`.
 
 **An aircraft profile**: add a `.toml` file to `skydeck/data/aircraft/`. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md#aircraft-profiles).
+
+**A step of the guided test**: add a `Step` to `STEPS` in `skydeck/simtest.py`. Values it shows need a name in `NAMES` in `simtest.js`.
 
 **An alert**: add a `Rule` to `RULES` in `skydeck/flight/alerts.py` and a case to `tests/test_alerts.py`. The settings
 page picks it up by itself. Describe it in `docs/USER_GUIDE.md`. `test_a_normal_flight_has_only_the_expected_calls`

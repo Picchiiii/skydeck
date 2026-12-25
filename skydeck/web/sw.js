@@ -27,6 +27,7 @@ const FILES = [
   "/js/replay.js",
   "/js/roster.js",
   "/js/settings.js",
+  "/js/simtest.js",
   "/js/speech.js",
   "/js/tape.js",
   "/js/units.js",

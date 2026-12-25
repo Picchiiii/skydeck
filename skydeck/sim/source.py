@@ -74,6 +74,8 @@ class SimSource(ABC):
         self._on_sample = on_sample
         self._on_status = on_status
         self._status: SimStatus | None = None
+        # Names the simulator refused. Replaced as a whole, so any thread can read it.
+        self.problems: tuple[str, ...] = ()
         self._stop = threading.Event()
         self._commands: queue.SimpleQueue[tuple[float, str, int | None]] = queue.SimpleQueue()
         self._thread = threading.Thread(target=self._run, name=type(self).__name__, daemon=True)

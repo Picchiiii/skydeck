@@ -12,6 +12,7 @@ import { openMap, reloadTrail, updatePosition, updateRoute } from "./map.js";
 import { closeReplay, openReplay } from "./replay.js";
 import { openRoster, updateRoster } from "./roster.js";
 import { openSettings, updateAircraft, updateSpeeds } from "./settings.js";
+import { openTest, updateTest, updateTestValues } from "./simtest.js";
 import { setUnits } from "./units.js";
 
 const NOTICES = {
@@ -60,6 +61,7 @@ const handlers = {
     updatePosition(data);
     updateAircraft(data);
     updateControls(data);
+    updateTestValues(data);
   },
   units(data) {
     if (!setUnits(data)) return;
@@ -76,6 +78,7 @@ const handlers = {
     updateSpeeds(data);
   },
   checklist: updateChecklist,
+  simtest: updateTest,
   alert: showAlert,
   landing(data) {
     showLanding(data);
@@ -83,9 +86,9 @@ const handlers = {
   },
 };
 
-const OPENED = { flight() {}, controls: openControls, briefing: openBriefing, checklist: openChecklist, map: openMap, logbook: openLogbook, replay: openReplay, roster: openRoster, settings: openSettings };
+const OPENED = { flight() {}, controls: openControls, briefing: openBriefing, checklist: openChecklist, map: openMap, logbook: openLogbook, replay: openReplay, roster: openRoster, settings: openSettings, test: openTest };
 // These are reached from another view, so its tab stays marked.
-const PARENT = { controls: "flight", replay: "logbook" };
+const PARENT = { controls: "flight", replay: "logbook", test: "settings" };
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const tabs = [...document.querySelectorAll("[data-open]")];
 

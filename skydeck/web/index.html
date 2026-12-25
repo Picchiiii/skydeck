@@ -405,6 +405,38 @@
       </div>
     </div>
 
+    <div class="view view-page" id="view-test" hidden>
+      <div class="page-head">
+        <button type="button" class="round" data-open="settings" aria-label="Back to Settings" title="Back to Settings"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <div><h1>Test in the simulator</h1><p class="note" id="test-aircraft"></p></div>
+      </div>
+      <p id="test-message" class="toast" role="status"></p>
+      <p class="note">Fly one short flight and work through the list. SkyDeck ticks off what it sees moving. If you moved something and nothing happens here, choose Problem.</p>
+      <div class="columns flow" id="test-steps"></div>
+      <div class="columns">
+        <section class="panel">
+          <h2>Remote controls</h2>
+          <p class="note">Use each button on the Controls page once. The result appears here.</p>
+          <ul class="rows" id="test-controls"></ul>
+          <div class="fields"><button type="button" data-open="controls">Open Controls</button></div>
+        </section>
+        <div class="stack">
+          <section class="panel" id="test-problems-section" hidden>
+            <h2>Found by SkyDeck</h2>
+            <ul class="test-problems" id="test-problems"></ul>
+          </section>
+          <section class="panel">
+            <h2>Report</h2>
+            <p class="note">The report covers every aircraft you tested. It has no positions, names or addresses. Your own notes are included as you typed them.</p>
+            <div class="fields">
+              <a class="button primary" href="/api/simtest/report" download>Download report</a>
+              <button type="button" id="test-reset">Clear this aircraft</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
     <div class="view view-page" id="view-settings" hidden>
       <h1>Settings</h1>
       <div class="columns flow">
@@ -488,6 +520,11 @@
           <p class="note">These apply to all devices. Turn on Voice at the top to hear them on this one.</p>
           <div id="alert-toggles"></div>
           <button type="button" id="test-voice">Test voice</button>
+        </section>
+        <section class="panel">
+          <h2>Test in the simulator</h2>
+          <p class="note">Find out what works in your aircraft. SkyDeck watches a short flight, asks you about the rest and writes a report.</p>
+          <div class="fields"><button type="button" data-open="test">Open the test</button></div>
         </section>
       </div>
       <p id="settings-message" class="toast" role="status"></p>

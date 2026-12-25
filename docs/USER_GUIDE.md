@@ -267,6 +267,20 @@ Flights from before version 0.7.0 have no recording. A long-haul flight takes ab
 "Stable from 1,000 ft" means that every limit was kept from there down to 50 ft. These are common airline rules, simplified.
 Some airports need steeper or curved approaches, and fighters fly differently.
 
+## Test in the simulator
+
+Add-ons differ in what they report. To find out what works in your aircraft, open **Settings**, then **Test in the simulator**, and fly
+one short flight:
+
+1. Follow the list. SkyDeck ticks off what it sees moving, such as gear, flaps and lights.
+2. For the rest, compare the value on the page with the cockpit and tap **Works** or **Problem**. If you moved something and nothing
+   happens on the page, that is a problem too.
+3. Use each button on the Controls page once. The test page shows which ones the aircraft confirmed.
+4. Tap **Download report**. It covers every aircraft you tested and contains no positions, names or addresses.
+
+Results are kept for each aircraft, so you can continue on another day. **Clear this aircraft** starts again. The report is the best
+thing to send along when something does not work.
+
 ## Messages
 
 | Message | What to do |
@@ -286,4 +300,4 @@ Some airports need steeper or curved approaches, and fighters fly differently.
 | Fenix A320 | Flight data should work. Autopilot labels, flaps and parking brake can be wrong |
 | Other add-ons | Flight data should work. Autopilot and system states depend on the add-on |
 
-None of this has been confirmed in the simulator yet; 1.0.0 was tested in mock mode.
+None of this has been confirmed in the simulator yet. The [test in the simulator](#test-in-the-simulator) shows what works on your PC.

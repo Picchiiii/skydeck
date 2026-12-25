@@ -81,7 +81,7 @@ button {
 }
 button:active { scale: .97; }
 button:disabled { opacity: .5; cursor: default; }
-.primary { background: var(--ink); color: var(--base); }
+.primary, a.button.primary { background: var(--ink); color: var(--base); }
 .round { flex: none; display: grid; place-items: center; width: 2.75rem; min-height: 2.75rem; padding: 0; border-radius: 50%; }
 .round .icon { width: 1.2rem; height: 1.2rem; }
 input, select { min-height: 3rem; min-width: 0; padding: 0 .9rem; border: 1px solid var(--line); border-radius: 14px; background: var(--base); font-size: 1rem; font-weight: 550; }
@@ -505,6 +505,24 @@ small { color: var(--dim); font-size: .86rem; font-weight: 400; }
 #scrub::-webkit-slider-thumb { appearance: none; width: 3px; height: 4rem; border-radius: 2px; background: var(--caution); }
 #scrub::-moz-range-thumb { width: 3px; height: 4rem; border: 0; border-radius: 2px; background: var(--caution); }
 #approach .verdict b { font-size: 1.5rem; }
+
+/* --- Test in the simulator --- */
+.test-steps { padding: 0; list-style: none; }
+.test-step { display: flex; flex-wrap: wrap; align-items: start; gap: .8rem; padding: .9rem 0; }
+.test-step + .test-step { border-top: 1px solid var(--line); }
+.test-step b, .test-step small { display: block; }
+.test-step small { color: var(--dim); font-size: .88rem; }
+.test-step .main { flex: 1 1 14rem; }
+.test-values { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin-top: .4rem; }
+.test-values b { display: inline; }
+#test-steps [aria-pressed="true"] { background: var(--ink); color: var(--base); }
+.test-answer .segmented { margin: 0; }
+#view-test .note + .fields, #test-controls + .fields { margin-top: .8rem; }
+.test-answer { flex: 1 0 15rem; display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.test-state { color: var(--dim); font-size: .88rem; }
+[data-result="ok"] .test-state { color: var(--engaged); }
+[data-result="bad"] .test-state { color: var(--caution); }
+.test-problems { padding-left: 1.2rem; overflow-wrap: anywhere; }
 
 /* --- Settings ------------------------------------------------------------- */
 

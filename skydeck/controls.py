@@ -109,6 +109,7 @@ class Controls:
     def __init__(self, hub: Hub) -> None:
         self._hub = hub
         self.source: SimSource | None = None  # set when the source starts
+        self.on_result: Callable[[str, str], None] = lambda _command, _result: None
 
     async def run(self, command: str, value: int | None = None) -> str:
         """Send a command and wait until the aircraft shows its effect.
@@ -140,8 +141,10 @@ class Controls:
         for _ in range(round(CONFIRM_S / CHECK_EVERY_S)):
             await asyncio.sleep(CHECK_EVERY_S)
             if check():
+                self.on_result(command, "done")
                 return "done"
         log.info("The aircraft did not confirm %s", command)
+        self.on_result(command, "unconfirmed")
         return "unconfirmed"
 
     def _check_for(self, command: str, control: Control, value: int) -> Callable[[], bool | None]:

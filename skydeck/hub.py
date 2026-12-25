@@ -10,12 +10,16 @@ import asyncio
 import logging
 import time
 from collections import deque
-from typing import Any
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING, Any
 
 from skydeck.flight.checklists import ChecklistRunner
 from skydeck.flight.tracker import FlightTracker
 from skydeck.sim.source import SimStatus
 from skydeck.sim.telemetry import RawValues, Telemetry, build_telemetry
+
+if TYPE_CHECKING:  # The test needs the list of controls, which need the hub.
+    from skydeck.simtest import SimTest
 
 log = logging.getLogger(__name__)
 
@@ -69,6 +73,8 @@ class Hub:
         self.telemetry: Telemetry | None = None
         self.tracker: FlightTracker | None = None
         self.checklists: ChecklistRunner | None = None
+        self.simtest: SimTest | None = None
+        self.problems: Callable[[], Sequence[str]] = tuple  # what the simulator refused
         self._clients: set[Client] = set()
         self._last_sample = 0.0
         self._last_copilot = 0.0
@@ -126,6 +132,8 @@ class Hub:
             self.tracker.update(self.telemetry, gap * (self.telemetry.sim_rate or 1.0))
             if self.checklists:
                 self.checklists.update(self.telemetry)
+            if self.simtest:
+                self.simtest.update(self.telemetry, gap, self.problems())
         except Exception:
             # A fault in the co-pilot must not take the instruments down with it.
             log.exception("Flight tracking failed for one sample")

@@ -24,6 +24,7 @@ from skydeck.flight.recording import Columns, pack
 from skydeck.flight.roster import Duty, operation, operation_name
 from skydeck.flight.tracker import FlightRecord
 from skydeck.settings import Settings
+from skydeck.simtest import Results
 
 log = logging.getLogger(__name__)
 
@@ -58,6 +59,7 @@ CREATE TABLE recordings (
 CREATE TABLE roster (id TEXT PRIMARY KEY, value TEXT NOT NULL);
 ALTER TABLE flights ADD COLUMN virtual_airline TEXT;
 """,
+    "CREATE TABLE simtest (id INTEGER PRIMARY KEY CHECK (id = 1), value TEXT NOT NULL);",
 )
 
 CSV_COLUMNS = (
@@ -189,6 +191,10 @@ class Storage:
         """Store the hash of the control PIN."""
         self._write("INSERT OR REPLACE INTO access VALUES (1, ?)", (pin_hash,))
 
+    def save_simtest(self, results: Results) -> None:
+        """Replace the results of the test in the simulator."""
+        self._write("INSERT OR REPLACE INTO simtest VALUES (1, ?)", (results.model_dump_json(),))
+
     # --- Reading (call through ``submit``) ------------------------------------
 
     def load_settings(self) -> Settings:
@@ -213,6 +219,15 @@ class Storage:
             log.exception("The saved plan is not valid; ignoring it")
             plan = None
         return plan, row["finished_id"]
+
+    def load_simtest(self) -> Results:
+        """Return the results of the test in the simulator."""
+        row = self._db.execute("SELECT value FROM simtest").fetchone()
+        try:
+            return Results.model_validate_json(row["value"]) if row else Results()
+        except ValueError:
+            log.exception("The saved test results are not valid; starting again")
+            return Results()
 
     def load_pin(self) -> str | None:
         """Return the hash of the control PIN."""

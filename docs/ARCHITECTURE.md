@@ -42,6 +42,7 @@ flowchart LR
 - **`Recording`** collects samples during a flight: every 0.5 s below 500 ft, every second below 3,000 ft and on the ground, and
   every 5 s otherwise. It is saved every 5 minutes, after landing and at the end.
 - **`Controls`** checks commands and passes them to the source. **`Access`** decides who may send them.
+- **`SimTest`** (`skydeck/simtest.py`) watches the telemetry of a real flight for the guided test and collects the report.
 - **`Storage`** runs all SQLite work on one worker thread. Writes return at once.
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
 - **`DualServer`** (`skydeck/server.py`) serves the application on a second port when HTTPS is on. `certificates.py` makes the
@@ -208,7 +209,7 @@ within 1.5 seconds of each contact is kept. The result is final after 4 seconds 
 
 ## Database
 
-`PRAGMA user_version` holds the schema version, now 4. `MIGRATIONS` in `storage.py` upgrades older files; SkyDeck refuses to
+`PRAGMA user_version` holds the schema version, now 5. `MIGRATIONS` in `storage.py` upgrades older files; SkyDeck refuses to
 open a newer one.
 
 ```mermaid
@@ -256,6 +257,10 @@ erDiagram
         int bounces
         int score
         text label
+    }
+    simtest {
+        int id PK "always 1, since version 5"
+        text value "JSON"
     }
     plan {
         int id PK "always 1"

@@ -141,6 +141,7 @@ class SimConnectSource(SimSource):
         self._rates = RatePolicy()
         self._rate_hz = RATE_PARKED
         self._last_data = time.monotonic()
+        self.problems = ()
 
     def _run(self) -> None:
         if self._dll is None:
@@ -299,6 +300,7 @@ class SimConnectSource(SimSource):
     def _handle_exception(self, code: int, send_id: int) -> None:
         if name := self._event_packets.get(send_id):
             log.warning("MSFS does not know the event '%s'", name)
+            self.problems += (f"event {name}",)
             return
         var = self._send_ids.get(send_id)
         if var is None:
@@ -309,6 +311,7 @@ class SimConnectSource(SimSource):
         # A rejected variable is missing from the reply and shifts all later
         # values, so the definition has to be rebuilt without it.
         self._rejected.add(var.var)
+        self.problems += (f"variable {var.var} ({reason})",)
         self._define()
 
     def _handle_data(self, message: bytes) -> None:

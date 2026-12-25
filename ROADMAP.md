@@ -14,11 +14,19 @@
 - **0.8.0** Choice of units, typical takeoff speeds in aircraft profiles, optional HTTPS with an installable app
 - **0.9.0** Single `SkyDeck.exe` that needs no Python
 - **1.0.0** Documentation review and screenshots
+- **1.1.0** Guided test in the simulator, with a report
 
 ## Next
 
 The first thing after 1.0.0 is to confirm SkyDeck in the simulator, following the
-[checks in the simulator](docs/DEVELOPMENT.md#checks-in-the-simulator). What they find goes into 1.0.x versions.
+[checks in the simulator](docs/DEVELOPMENT.md#checks-in-the-simulator). The guided test
+collects the results. What they find is fixed in the next version.
+
+Planned features:
+
+- **1.2.0** Voice co-pilot: speak commands and checklist answers, and get spoken replies
+- **1.3.0** Landing runway helper, radios and transponder, fighter mode, cabin announcements
+- **1.4.0** Pilot career, landing trends, flight report image, logbook backup
 
 ## Open questions
 

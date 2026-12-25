@@ -16,6 +16,7 @@ from starlette.types import Scope
 from skydeck import __version__
 from skydeck.access import Access
 from skydeck.api import controls, flights, routes, ws
+from skydeck.api import simtest as simtest_api
 from skydeck.controls import Controls
 from skydeck.flight.checklists import ChecklistRunner, load_library
 from skydeck.flight.dispatcher import Dispatcher
@@ -27,6 +28,7 @@ from skydeck.hub import Hub
 from skydeck.network import LanOnlyMiddleware
 from skydeck.sim.simvars import DATA_DIR, load_profiles, load_simvars
 from skydeck.sim.source import SampleCallback, SimSource, StatusCallback
+from skydeck.simtest import SimTest
 from skydeck.storage import Storage
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
@@ -80,13 +82,14 @@ def create_app(
     roster = Roster(
         storage.submit(storage.load_roster).result(), storage.save_duty, storage.delete_duty
     )
+    profiles = load_profiles(load_simvars())
     hub.tracker = FlightTracker(
         airports,
         storage,
         hub.broadcast,
         mock_plan() if mock else None,
         roster,
-        load_profiles(load_simvars()),
+        profiles,
     )
     tracker = hub.tracker
     tracker.settings = storage.submit(storage.load_settings).result()
@@ -101,7 +104,15 @@ def create_app(
             storage.save_plan(tracker.plan, tracker.finished_plan_id)
         hub.send_copilot()
 
+    hub.simtest = SimTest(
+        profiles,
+        hub.broadcast,
+        storage.save_simtest,
+        storage.submit(storage.load_simtest).result(),
+        mock,
+    )
     simulator = Controls(hub)
+    simulator.on_result = hub.simtest.control_result
     dispatcher = Dispatcher(tracker, plan_changed, hub.broadcast)
 
     @asynccontextmanager
@@ -113,12 +124,14 @@ def create_app(
             lambda status: loop.call_soon_threadsafe(hub.on_status, status),
         )
         simulator.source = source
+        hub.problems = lambda: source.problems
         source.start()
         background = asyncio.create_task(dispatcher.run())
         yield
         background.cancel()
         await asyncio.to_thread(source.stop)
         tracker.save_progress()
+        hub.simtest.save()
         plan_changed()
         await asyncio.to_thread(storage.close)
 
@@ -142,11 +155,13 @@ def create_app(
     app.state.access = Access(storage.submit(storage.load_pin).result(), storage.save_pin)
     app.state.own_checklists = own_checklists
     app.state.dispatcher = dispatcher
+    app.state.simtest = hub.simtest
     app.state.plan_changed = plan_changed
     app.add_middleware(LanOnlyMiddleware)
     app.include_router(routes.router)
     app.include_router(flights.router)
     app.include_router(controls.router)
+    app.include_router(simtest_api.router)
     app.include_router(ws.router)
     # Last, because it matches every remaining path.
     app.mount("/", WebFiles(directory=WEB_DIR, html=True), name="web")

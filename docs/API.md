@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "1.0.0"}
+{"name": "SkyDeck", "version": "1.1.0"}
 ```
 
 ### GET /api/status
@@ -337,6 +337,41 @@ Returns the addresses for other devices and a QR code for the first one, or `nul
 
 Returns the certificate that a device must trust to use HTTPS, as `application/x-x509-ca-cert`. 404 when HTTPS is off.
 
+### GET /api/simtest
+
+Returns the test results of the current aircraft. `state` is `ok`, `bad` or `open`. `auto` marks steps that SkyDeck can tick off by itself,
+and `answered` those with the user's judgement. `shown` names the values to compare. `missing` lists telemetry fields that never
+arrived, `problems` the names that MSFS rejected.
+
+```json
+{
+  "aircraft": "Airbus A320 Neo Asobo", "profile": null,
+  "steps": [{
+    "id": "gear", "group": "In flight", "title": "Landing gear", "how": "Raise the gear after takeoff and lower it to land.",
+    "shown": ["gear"], "auto": true, "answered": false, "state": "ok", "note": ""
+  }],
+  "controls": [{"command": "gear_up", "label": "Gear lever up", "state": "ok"}],
+  "missing": [], "problems": []
+}
+```
+
+### PUT /api/simtest
+
+Stores the user's judgement: `ok`, `bad`, or `null` to take it back. Returns the same as GET, or status 404 for an unknown step and 409
+without an aircraft.
+
+```json
+{"step": "gear", "answer": "bad", "note": "stays Down"}
+```
+
+### DELETE /api/simtest
+
+Clears the results of the current aircraft. Returns the same as GET.
+
+### GET /api/simtest/report
+
+Returns the results of all aircraft as a text file.
+
 ## WebSocket
 
 Connect to `ws://<PC address>:8420/ws`. Every message is an object with `type` and `data`. Ignore types you do not
@@ -500,6 +535,10 @@ Sent every second during a flight. Values that are unknown or make no sense in t
 `phase` is `parked`, `taxi`, `takeoff`, `climb`, `cruise`, `descent`, `approach`, `landed` or `null`. `plan_id` changes when another plan
 is loaded. `next_fix` is `null` on the ground, without a plan and away from its route. `route_done` is the finished share
 of the trip from 0 to 1. `departure` comes from the plan if SkyDeck joined the flight in the air.
+
+### simtest
+
+Sent when a result of the [test in the simulator](#get-apisimtest) changes. `data` is the same object as in the REST answer.
 
 ### checklist
 

@@ -5,6 +5,18 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-25
+
+### Added
+
+- **Test in the simulator** under Settings: a guided list for one short flight. SkyDeck ticks off what it sees moving, asks about the
+  rest and notes which remote controls the aircraft confirms.
+- A report of all tested aircraft as a text file, without positions or personal data.
+
+### Changed
+
+- The database moves to version 5 by itself. Older versions of SkyDeck cannot open it afterwards.
+
 ## [1.0.0] - 2026-12-25
 
 All planned features are in place. SkyDeck was tested with simulated flights, not inside MSFS yet.
