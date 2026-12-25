@@ -8,7 +8,7 @@ foreign `Host` or `Origin` header, get status 403. An interactive page is at `/a
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "0.8.0"}
+{"name": "SkyDeck", "version": "0.9.0"}
 ```
 
 ### GET /api/status
@@ -330,7 +330,7 @@ Removes the entries in `{"ids": ["9b1c…"]}`, and returns the whole roster.
 Returns the addresses for other devices and a QR code for the first one, or `null` without a network.
 
 ```json
-{"urls": ["http://192.168.1.20:8420"], "secure_urls": ["https://192.168.1.20:8443"], "qr_svg": "<svg …>"}
+{"urls": ["http://192.168.1.20:8420"], "secure_urls": ["https://192.168.1.20:8443"], "https_start": "SkyDeck.exe --https", "qr_svg": "<svg …>"}
 ```
 
 ### GET /api/certificate
@@ -347,7 +347,7 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "0.8.0", "mock": false}}
+{"type": "hello", "data": {"version": "0.9.0", "mock": false}}
 ```
 
 ### units

@@ -53,6 +53,19 @@ Mock mode cannot prove that MSFS behaves as expected. With MSFS running, check t
 - <http://localhost:8420/api/docs> lists the REST API. This page alone loads files from the internet.
 - MSFS developer mode has a SimVar inspector for looking up variable names.
 
+## Build the .exe
+
+```powershell
+.\.venv\Scripts\python -m pip install -e .[dev,build]
+.\.venv\Scripts\python -m PyInstaller --noconfirm packaging\skydeck.spec
+.\.venv\Scripts\python packaging\smoke_test.py
+```
+
+This takes about two minutes and creates `dist\SkyDeck.exe`. The smoke test runs it without Python in the search path. Git does not
+track the file. New files in `skydeck/data` and `skydeck/web` are included by themselves. A module that is only imported by name at run
+time has to be added to `hiddenimports` in the recipe. See [the decision record](adr/0012-single-exe.md) for
+the license conditions when you pass the .exe on.
+
 ## Release
 
 Follow [RELEASE_CHECKLIST.md](../RELEASE_CHECKLIST.md). The version lives only in `skydeck/__init__.py`;

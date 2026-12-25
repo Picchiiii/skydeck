@@ -5,6 +5,7 @@ from dataclasses import fields
 from pathlib import Path
 
 from skydeck import __version__
+from skydeck.doctor import firewall_command
 from skydeck.sim.simvars import load_events, load_profiles, load_simvars
 from skydeck.sim.telemetry import Telemetry
 
@@ -41,6 +42,10 @@ def test_simvars_page_lists_every_event():
 def test_api_page_lists_every_telemetry_field():
     page = read("docs/API.md")
     assert [f.name for f in fields(Telemetry) if f'"{f.name}"' not in page] == []
+
+
+def test_setup_guide_has_the_firewall_command_of_the_check():
+    assert firewall_command([8420, 8443]) in read("docs/SETUP.md")
 
 
 def test_version_is_documented():

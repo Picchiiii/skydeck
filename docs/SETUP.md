@@ -2,6 +2,10 @@
 
 This guide assumes no Python experience. It takes about 10 minutes.
 
+**If you have `SkyDeck.exe`,** skip steps 1 and 2. Put the file in any folder and double-click it. It needs neither Python nor internet
+to start. Wherever this guide says `start.bat`, use `SkyDeck.exe`, with the same options. Both share one logbook and
+the same settings.
+
 ## 1. Install Python
 
 1. Download Python 3.11 or newer from [python.org](https://www.python.org/downloads/windows/).
@@ -87,7 +91,8 @@ Without any setup you can put a shortcut on the home screen:
 With HTTPS, SkyDeck becomes a real app. It opens at once, even while the PC is off, keeps the screen on during a flight, and
 nobody on the Wi-Fi can read along. Each device needs this setup once:
 
-1. On the PC, start SkyDeck with `start-https.bat` instead of `start.bat`.
+1. On the PC, start SkyDeck with `start-https.bat` instead of `start.bat`. For the .exe, create a shortcut to it, open the
+   shortcut's **Properties** and add ` --https` at the end of **Target**.
 2. On the phone, open the usual address from step 7, then **Settings**. Look for **This device**.
 3. Tap **Download the certificate** and trust it as described there:
    - **iPhone and iPad:** use Safari. Install the profile in the Settings app, then turn on SkyDeck under **General > About >
@@ -110,6 +115,8 @@ To undo it, delete the certificate on the phone and the folder `%LOCALAPPDATA%\S
 
 1. Press Win+R, type `shell:startup` and press Enter.
 2. Right-click in the folder and choose **New > Shortcut**.
-3. Choose the `start.bat` or `start-https.bat` file and name the shortcut SkyDeck.
+3. Choose `SkyDeck.exe`, `start.bat` or `start-https.bat` and name the shortcut SkyDeck.
+
+To keep the browser closed at start, add ` --no-open` at the end of the shortcut's **Target**.
 
 While MSFS is closed, SkyDeck only checks for it every 5 seconds.

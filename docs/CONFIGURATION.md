@@ -32,20 +32,22 @@ Mock mode uses `skydeck-mock.sqlite3`.
 ## Command line options
 
 Usage: `.\start.bat [options]`, or `.\.venv\Scripts\python -m skydeck [options]`. `start.bat` always adds `--open`.
+`SkyDeck.exe [options]` takes the same options.
 
 | Option | Default | Purpose |
 | --- | --- | --- |
 | `--port` | `8420` | Port of the web page. If you change it, change the firewall rule too |
 | `--host` | `0.0.0.0` | Address to listen on. `127.0.0.1` allows this PC only |
-| `--https` | off | Also serve HTTPS. `start-https.bat` adds this option |
+| `--https` | off | Also serve HTTPS. `start-https.bat` adds this option. For the .exe, add it to a [shortcut](SETUP.md#8-install-it-as-an-app) |
 | `--https-port` | `8443` | Port for HTTPS. If you change it, change the firewall rule too |
 | `--lan-ip` | detected | Address shown in the QR code |
 | `--no-qr` | off | Do not print the QR code |
-| `--open` | off | Open the page in the default browser |
+| `--open`, `--no-open` | on for the .exe | Open the page in the default browser, or do not |
 | `--check` | | Check this PC for common problems and exit |
 | `--data-dir` | `%LOCALAPPDATA%\SkyDeck` | Folder for settings, logbook, own checklists and HTTPS certificates |
 | `--log-level` | `info` | `debug`, `info`, `warning` or `error` |
 | `--version` | | Print the version and exit |
+| `--licenses` | | Print the licenses of the software inside the .exe and exit |
 | `--mock` | off | Simulate a flight instead of reading MSFS |
 | `--mock-speed` | `1` | Time multiplier for the simulated flight |
 | `--mock-start` | `parked` | `parked`, `takeoff`, `cruise`, `descent` or `approach` |

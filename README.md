@@ -1,6 +1,6 @@
 # SkyDeck
 
-![version](https://img.shields.io/badge/version-0.8.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-0.9.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 A co-pilot and live dashboard for Microsoft Flight Simulator 2020. SkyDeck runs on your gaming PC and shows
 your flight on any phone, tablet or laptop on the same Wi-Fi. The viewing devices need only a browser.
@@ -28,21 +28,26 @@ Available now:
 - Live flight display: airspeed, altitude, vertical speed, heading, attitude, Mach, autopilot modes
 - Fuel, wind with headwind and crosswind, gear, flaps, parking brake, G-force, temperature, sim clocks
 - Choice of units: kg or lb, NM or km, °C or °F, hPa or inHg
+- Runs from a single `SkyDeck.exe` without Python
 - Optional HTTPS: install SkyDeck as an app that opens offline and keeps the screen on
 - Reconnects by itself when MSFS starts, stops or crashes
 - Mock mode: a complete simulated flight, no MSFS needed
 - Reachable only from your local network
 
-Planned: a single .exe file. See the [roadmap](ROADMAP.md).
+See what comes next in the [roadmap](ROADMAP.md).
 
 ## Quick start
+
+**With `SkyDeck.exe`:** double-click it. Your browser opens the dashboard.
+
+**From this folder:**
 
 1. Install [Python 3.11+](https://www.python.org/downloads/) and tick **Add python.exe to PATH**
 2. Double-click `start.bat`. The first start takes a few minutes
 3. Your browser opens the dashboard. Start MSFS whenever you like
 4. Tap **Voice off** to turn the co-pilot's voice on
 
-To try it without MSFS, run `.\start.bat --mock` in PowerShell. To check your PC, run `.\start.bat --check`.
+The .exe is not in this folder; [build it](docs/DEVELOPMENT.md#build-the-exe) with one command. To try SkyDeck without MSFS, run `.\start.bat --mock` in PowerShell. To check your PC, run `.\start.bat --check`.
 The [setup guide](docs/SETUP.md) explains each step.
 
 ## Connect a phone
@@ -66,7 +71,8 @@ To install SkyDeck as an app on the phone, see [the HTTPS step](docs/SETUP.md#8-
 
 ## License
 
-[MIT](LICENSE). The bundled Mona Sans font has its own [license](skydeck/web/fonts/LICENSE-MonaSans.txt), as
+[MIT](LICENSE). `SkyDeck.exe` also contains the SimConnect package, which has the AGPL-3.0 license. If you pass the .exe on,
+offer the source code with it. `SkyDeck.exe --licenses` prints all licenses. The bundled Mona Sans font has its own [license](skydeck/web/fonts/LICENSE-MonaSans.txt), as
 has [Leaflet](skydeck/web/vendor/leaflet/LICENSE). Airport data comes from [OurAirports](https://ourairports.com/data/)
 (public domain), map tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright),
 weather from [aviationweather.gov](https://aviationweather.gov/). Flight plans come from your own

@@ -46,6 +46,8 @@ flowchart LR
 - **`LanOnlyMiddleware`** checks every HTTP and WebSocket request before anything else.
 - **`DualServer`** (`skydeck/server.py`) serves the application on a second port when HTTPS is on. `certificates.py` makes the
   certificates; see [the decision record](adr/0011-own-certificate-authority.md).
+- **`standalone.py`** holds what differs in `SkyDeck.exe`. Its window stays open after an error.
+- Closing the console window stops the server first, so the current flight is saved (`stop_when_window_closes` in `server.py`).
 - **Frontend** (`skydeck/web/`) is static and has no build step.
 
 ## Units

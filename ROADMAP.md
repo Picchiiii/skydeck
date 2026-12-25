@@ -12,12 +12,12 @@
 - **0.6.0** New design for every page
 - **0.7.0** Recording, replay, KML and GPX export, approach check, roster, virtual airlines, records and route map
 - **0.8.0** Choice of units, typical takeoff speeds in aircraft profiles, optional HTTPS with an installable app
+- **0.9.0** Single `SkyDeck.exe` that needs no Python
 
 ## Planned
 
 | Version | Content |
 | --- | --- |
-| 0.9.0 | Single .exe built with PyInstaller |
 | 1.0.0 | Documentation review, screenshots, release |
 
 ## Open questions
@@ -27,6 +27,8 @@
 - Check the limits of the approach check with real landings, add-ons above all.
 - Compare the automatic checklist ticks with the real aircraft state in the simulator, add-ons above all.
 - Test the control events in the simulator, with default aircraft, A32NX and Fenix.
+- Start the .exe on a PC where Python was never installed.
+- Decide on the license of a public .exe: the SimConnect package inside it is AGPL-3.0.
 - Test the certificate setup and the installed app on a real iPhone and Android phone.
 
 ## Ideas

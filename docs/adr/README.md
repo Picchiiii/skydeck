@@ -13,3 +13,4 @@
 | [0009](0009-standard-library-http.md) | SimBrief and weather through the PC, with the standard library |
 | [0010](0010-pin-for-controls.md) | A PIN set on the PC protects the controls |
 | [0011](0011-own-certificate-authority.md) | An own certificate authority for HTTPS |
+| [0012](0012-single-exe.md) | A single .exe built with PyInstaller |

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-First run `.\start.bat --check`. It finds the most common problems. For more detail in the log, start SkyDeck with
+First run `.\start.bat --check` or `.\SkyDeck.exe --check`. It finds the most common problems. For more detail in the log, start SkyDeck with
 `--log-level debug`.
 
 ## My phone cannot open the page
@@ -85,6 +85,14 @@ the weather, not the phone.
 - Check that MSFS runs on the same PC and has reached the main menu.
 - Run SkyDeck and MSFS as the same user, both as administrator or neither.
 - Restart MSFS. SimConnect sometimes stops accepting connections after a crash.
+
+## Windows or the antivirus program blocks SkyDeck.exe
+
+- **"Windows protected your PC":** the file has no paid signature, so Windows does not know its publisher. If you got it from someone you
+  trust, click **More info > Run anyway**.
+- **The antivirus program removes it:** single-file Python programs are sometimes reported by mistake. Run SkyDeck with `start.bat`
+  instead, or [build the .exe yourself](DEVELOPMENT.md#build-the-exe).
+- **"SimConnect library" fails in the check:** the file may be damaged. Get it again.
 
 ## "No module named SimConnect"
 

@@ -3,6 +3,12 @@
 **Do I have to install anything on my phone?**
 No. It needs only a browser.
 
+**Do I need Python on the PC?**
+Not with `SkyDeck.exe`. Only `start.bat` needs it.
+
+**Does the .exe have its own logbook?**
+No. It uses the same data as `start.bat`, so you can switch at any time. Do not run both at once.
+
 **Does it lower my frame rate?**
 It should not be noticeable. In mock mode, with three devices connected, SkyDeck used 1 to 3% of one CPU
 core. SkyDeck also runs at a lower priority, so MSFS always comes first. The effect inside MSFS has not been measured

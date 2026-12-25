@@ -266,4 +266,4 @@ Some airports need steeper or curved approaches, and fighters fly differently.
 | Fenix A320 | Flight data should work. Autopilot labels, flaps and parking brake can be wrong |
 | Other add-ons | Flight data should work. Autopilot and system states depend on the add-on |
 
-None of this has been confirmed in the simulator yet; 0.8.0 was tested in mock mode.
+None of this has been confirmed in the simulator yet; 0.9.0 was tested in mock mode.

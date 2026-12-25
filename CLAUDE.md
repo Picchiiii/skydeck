@@ -16,7 +16,8 @@ the current one.
 .\.venv\Scripts\ruff format . ; .\.venv\Scripts\ruff check .
 ```
 
-`start.bat` does the same for users. The .exe build arrives in 0.9.0.
+`start.bat` does the same for users. `SkyDeck.exe` is built with `packaging/skydeck.spec`; see
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#build-the-exe).
 
 ## Architecture
 
@@ -32,6 +33,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/access.py` | PIN, sessions and lockout for the controls |
 | `skydeck/controls.py` | Rules for commands, and confirmation from telemetry |
 | `skydeck/server.py` | Runs uvicorn on one port, or two with HTTPS |
+| `skydeck/standalone.py` | What differs in the .exe |
 | `skydeck/certificates.py` | Own certificate authority for HTTPS |
 | `skydeck/units.py` | Units in sentences; `web/js/units.js` does the same for numbers |
 | `skydeck/hub.py` | Latest state, distribution to clients |
@@ -53,6 +55,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/data/aircraft/` | One profile per aircraft |
 | `skydeck/data/checklists/` | One checklist file per aircraft type |
 | `skydeck/web/` | Frontend: plain HTML, CSS and ES modules, no build step |
+| `packaging/` | Recipe and smoke test for `SkyDeck.exe` |
 | `tests/` | pytest suite |
 | `docs/` | Documentation; `docs/adr/` holds design decisions |
 
@@ -119,6 +122,8 @@ lack it, so the replay must cope without.
 - Browsers allow service workers and the wake lock only over HTTPS or on localhost.
 - Never convert units in telemetry, the tracker's numbers, the API or the database. Use `weight()` and `distance()` from `format.js`,
   or `settings.units` in Python texts. Altitudes, speeds and flex temperatures are never converted.
+- In the .exe, `sys.executable` is SkyDeck.exe, not Python: never start a Python subprocess with it. Find data files relative to `__file__`.
+- After closing the window, Windows gives 5 seconds. Shutdown in the lifespan has to stay faster than that.
 - Cookies ignore the port, so the HTTP and HTTPS sessions have different cookie names.
 - SimBrief sends numbers as text and empty elements as `{}` or `[]`. Read them only through the helpers in `plan.py`.
 - Never edit an entry of `MIGRATIONS` in `storage.py`; add a new one.

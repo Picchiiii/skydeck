@@ -5,6 +5,20 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-25
+
+### Added
+
+- `SkyDeck.exe`: a single file that needs no Python. It shares logbook and settings with `start.bat`, opens the page by itself and keeps
+  its window open after an error.
+- A build recipe and a smoke test for the .exe in `packaging/`.
+- `--no-open` starts SkyDeck without opening the browser. `--licenses` prints the licenses of the software inside the .exe.
+- `--check` prints the exact firewall command when other devices cannot connect.
+
+### Fixed
+
+- Closing the window during a flight no longer loses the last minutes of it.
+
 ## [0.8.0] - 2026-12-25
 
 ### Added
