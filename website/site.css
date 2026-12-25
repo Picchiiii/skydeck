@@ -1,0 +1,222 @@
+/* The look of SkyDeck itself: same colours, typeface and sky. Green is engaged,
+   cyan is selected, amber is the aircraft. */
+
+@font-face {
+  font-family: "Mona Sans";
+  font-weight: 200 900;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url(/fonts/mona-sans-latin.woff2) format("woff2");
+}
+@property --high { syntax: "<color>"; inherits: true; initial-value: #0a1a3a; }
+@property --low { syntax: "<color>"; inherits: true; initial-value: #28457c; }
+@property --land { syntax: "<color>"; inherits: true; initial-value: #17212b; }
+@property --land-far { syntax: "<color>"; inherits: true; initial-value: #263543; }
+
+:root {
+  --base: #0b1728;
+  --panel: #13243a;
+  --raised: #1e3552;
+  --line: #2a4362;
+  --ink: #f3f8fd;
+  --dim: #a4bad1;
+  --engaged: #46e08c;
+  --selected: #5fd0ff;
+  --caution: #ffb938;
+  --side: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  color-scheme: dark;
+  scroll-padding-top: 5.5rem;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  overflow-x: clip;
+  background: var(--base);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 "Mona Sans", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  transition: --high 1.4s, --low 1.4s, --land 1.4s, --land-far 1.4s;
+}
+body[data-sky="dawn"] { --high: #26406f; --low: #a65d4b; --land: #22282d; --land-far: #4a4440; }
+body[data-sky="day"] { --high: #125aa6; --low: #6fb1df; --land: #3b3a28; --land-far: #6c6a48; }
+body[data-sky="high"] { --high: #0a3a7c; --low: #5a9fd6; --land: #33413f; --land-far: #5f7f86; }
+body[data-sky="dusk"] { --high: #1d2a5c; --low: #c8697a; --land: #1f2029; --land-far: #453744; }
+
+h1, h2 { font-stretch: 112%; letter-spacing: -.015em; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 1.35rem + 4.6vw, 4.6rem); font-weight: 780; }
+h2 { font-size: clamp(1.75rem, 1.35rem + 1.9vw, 2.8rem); font-weight: 750; }
+p { text-wrap: pretty; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--selected); }
+:focus-visible { outline: 3px solid var(--selected); outline-offset: 3px; }
+.skip { position: fixed; z-index: 9; left: 1rem; top: -5rem; padding: .8rem 1.2rem; border-radius: 14px; background: var(--ink); color: var(--base); }
+.skip:focus { top: 1rem; }
+
+/* --- The world outside ---------------------------------------------------- */
+
+.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.world {
+  position: absolute;
+  /* Large enough that no corner shows while banking. */
+  inset: -100vmax;
+  background:
+    linear-gradient(var(--high) calc(50% - 70vh), var(--low) 50%, transparent 50%),
+    linear-gradient(var(--land-far) 50%, var(--land) calc(50% + 45vh));
+  transform: translateY(35.6vh);
+  will-change: transform;
+}
+.world::after { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: rgb(255 255 255 / .75); }
+
+/* --- Instruments ----------------------------------------------------------- */
+
+.strip-bar {
+  position: fixed;
+  z-index: 5;
+  top: max(.6rem, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: min(44rem, calc(100% - 2 * var(--side)));
+  min-height: 3.2rem;
+  padding: .5rem 1.2rem;
+  border-radius: 20px;
+  background: var(--base);
+  box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgb(5 12 22 / .45);
+  font-size: .97rem;
+  line-height: 1.3;
+}
+.strip-bar span, .height { color: var(--dim); }
+.strip-bar span { margin-left: .3rem; }
+.height { flex: none; font-variant-numeric: tabular-nums; }
+.height b { color: var(--ink); font-stretch: 85%; }
+
+.tape { display: none; position: fixed; z-index: 1; top: 0; bottom: 0; width: 7.5rem; background: rgb(9 20 36 / .62); }
+.speed { left: 0; }
+.altitude { right: 0; }
+.scale { position: absolute; inset: 0; overflow: hidden; mask-image: linear-gradient(transparent, #000 22% 78%, transparent); }
+.strip { position: absolute; left: 0; right: 0; top: 50%; will-change: transform; }
+.strip i { position: absolute; left: 0; right: 0; color: rgb(255 255 255 / .8); font-style: normal; font-weight: 550; font-stretch: 80%; font-variant-numeric: tabular-nums; line-height: 0; }
+.strip i::after { content: ""; position: absolute; top: 0; width: .7rem; height: 1px; background: rgb(255 255 255 / .6); }
+.speed i { padding-right: 1.3rem; text-align: right; }
+.speed i::after { right: 0; }
+.altitude i { padding-left: 1.3rem; }
+.altitude i::after { left: 0; }
+.tape > b { position: absolute; top: 50%; left: 0; right: 0; translate: 0 -50%; padding: .7rem .8rem; background: var(--base); font-size: 1.9rem; font-weight: 700; font-stretch: 82%; font-variant-numeric: tabular-nums; line-height: 1; }
+.speed > b { border-radius: 0 14px 14px 0; }
+.altitude > b { border-radius: 14px 0 0 14px; text-align: right; }
+
+/* --- Buttons --------------------------------------------------------------- */
+
+.button, .phrases button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.2rem;
+  padding: .5rem 1.4rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--raised);
+  color: var(--ink);
+  font: 600 1.05rem/1.25 "Mona Sans", system-ui, sans-serif;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms, color 150ms, scale 120ms;
+}
+.button:active, .phrases button:active { scale: .97; }
+.primary { background: var(--ink); color: var(--base); }
+
+/* --- Sections -------------------------------------------------------------- */
+
+main { width: min(66rem, 100% - 2 * var(--side)); margin: 0 auto; }
+.phone { width: min(17.5rem, 72vw); border: 6px solid var(--base); border-radius: 34px; background: var(--base); box-shadow: 0 0 0 1px var(--line); }
+
+.hero { display: grid; justify-items: center; gap: 2.5rem; padding: 6.5rem 0 4rem; }
+.hero-text { display: grid; gap: 1.1rem; max-width: 34rem; }
+.name { font-size: 1.25rem; font-weight: 750; font-stretch: 112%; }
+.lead { font-size: 1.2rem; line-height: 1.5; }
+.small { font-size: .95rem; }
+
+.leg, .facts { margin-top: clamp(4rem, 14vh, 9rem); border-radius: 32px; background: var(--panel); }
+.leg { display: grid; justify-items: center; gap: 2rem; padding: 2rem 1.35rem; }
+.copy { display: grid; gap: 1rem; align-content: center; width: 100%; max-width: 33rem; }
+.copy p { color: #cfdcea; }
+/* Always shown whole: a picture cut by its panel looks like a mistake. */
+.sheet { width: min(23rem, 100%); padding: .9rem; border: 1px solid var(--line); border-radius: 26px; }
+.pair { display: flex; justify-content: center; gap: .9rem; width: 100%; }
+.pair .phone { width: min(15rem, 47%); border-width: 4px; border-radius: 24px; }
+
+.cockpit { display: grid; gap: 1.1rem; width: 100%; max-width: 33rem; }
+.hint { color: var(--dim); }
+.phrases { display: flex; flex-wrap: wrap; gap: .6rem; }
+.phrases button { min-height: 3rem; padding: .5rem 1.1rem; font-size: 1rem; }
+.phrases button[aria-pressed="true"] { background: var(--engaged); color: #04250f; }
+.reply { padding: 1.1rem 1.3rem; border-radius: 20px; background: var(--selected); color: var(--base); font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+.states { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: .5rem; }
+.states dt { color: var(--dim); font-size: .9rem; }
+.states dd { font-size: 1.2rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.states .new { color: var(--engaged); }
+.switch { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3rem; font-weight: 600; cursor: pointer; }
+.switch input { appearance: none; flex: none; position: relative; width: 3.6rem; height: 2.1rem; border-radius: 2rem; background: var(--raised); cursor: pointer; transition: background-color 150ms; }
+.switch input::after { content: ""; position: absolute; inset: .28rem auto .28rem .3rem; aspect-ratio: 1; border-radius: 50%; background: var(--ink); transition: translate 150ms; }
+.switch input:checked { background: var(--engaged); }
+.switch input:checked::after { translate: 1.45rem 0; background: var(--base); }
+
+.score { font-size: 1.35rem; font-weight: 600; }
+.score b { color: var(--engaged); font-size: clamp(5rem, 22vw, 8.5rem); font-weight: 780; font-stretch: 95%; line-height: .9; letter-spacing: -.03em; }
+
+.shots { display: grid; justify-items: center; gap: 1rem; width: 100%; }
+.screen { border-radius: 18px; }
+.card { width: min(20rem, 100%); border: 1px solid var(--line); border-radius: 18px; }
+
+.facts { padding: 2rem 1.35rem; }
+.facts dl { display: grid; gap: 1.3rem 3rem; margin-top: 1.5rem; }
+.facts dt { font-size: 1.15rem; font-weight: 650; }
+.facts dd { color: #cfdcea; }
+.maker { display: flex; align-items: center; gap: 1.3rem; margin-top: 2.5rem; padding-top: 2.2rem; border-top: 1px solid var(--line); }
+.maker > div { display: grid; gap: .7rem; }
+.maker img { width: 5.5rem; border-radius: 22px; }
+
+footer { width: min(66rem, 100% - 2 * var(--side)); margin: 0 auto; padding: 2.2rem 0 max(2.5rem, env(safe-area-inset-bottom)); font-size: .92rem; }
+footer p { max-width: 46rem; }
+footer a { color: inherit; }
+footer p + p { margin-top: .4rem; }
+
+@media (max-width: 26rem) {
+  .maker { align-items: flex-start; flex-direction: column; }
+}
+/* Also phones held sideways. */
+@media (min-width: 40rem) {
+  .hero { grid-template-columns: 1.25fr 1fr; align-items: center; min-height: 100svh; }
+  .leg { grid-template-columns: 1fr 1fr; align-items: center; gap: 2.5rem; padding: 2.5rem; }
+  .after { grid-template-columns: 1fr; justify-items: start; }
+  .shots { grid-template-columns: 2.1fr 1fr; align-items: center; }
+  .facts { padding: 2.5rem; }
+  .facts dl { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 60rem) {
+  .leg { padding: 3.5rem; }
+  .facts { padding: 3.5rem; }
+  .hero .phone { width: 19rem; }
+}
+/* Room for the tapes beside the text. */
+@media (min-width: 84rem) {
+  .tape { display: block; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body, .button, .phrases button { transition: none; }
+}
+/* Short screens: a phone held sideways, or a preview of the link. */
+@media (min-width: 40rem) and (max-height: 42rem) {
+  h1 { font-size: clamp(2rem, 9vh, 3.4rem); }
+  .hero { gap: 1.5rem; padding: 5.5rem 0 2rem; }
+  .hero-text { gap: .8rem; }
+  .lead { font-size: 1.08rem; }
+}

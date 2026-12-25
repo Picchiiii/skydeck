@@ -62,6 +62,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `packaging/` | Recipe and smoke test for `SkyDeck.exe` |
 | `tools/runways.py` | Makes `skydeck/data/runways.csv` from the OurAirports list |
 | `tools/screenshots.py` | Takes the pictures in `docs/images` |
+| `website/` | Public page on Vercel; `publish.py` turns its download on or off |
 | `tests/` | pytest suite |
 | `docs/` | Documentation; `docs/adr/` holds design decisions |
 

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SkyDeck, a co-pilot for Microsoft Flight Simulator 2020</title>
+  <meta name="description" content="SkyDeck shows your flight on your phone, reads checklists with you, answers when you talk to it and scores your landings.">
+  <meta name="theme-color" content="#0b1728">
+  <meta property="og:title" content="SkyDeck, a co-pilot for Microsoft Flight Simulator 2020">
+  <meta property="og:description" content="Your flight on your phone, a co-pilot that answers, and a score for every landing.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{{url}}/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/img/icon.png">
+  <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/site.js"></script>
+</head>
+<body data-sky="dawn">
+  <a class="skip" href="#briefing">Skip to the features</a>
+  <div class="sky" aria-hidden="true"><div class="world" id="world"></div></div>
+  <div class="tape speed" aria-hidden="true"><div class="scale"><div class="strip" id="speed-strip"></div></div><b id="speed">0</b></div>
+  <div class="tape altitude" aria-hidden="true"><div class="scale"><div class="strip" id="altitude-strip"></div></div><b id="altitude">1,411</b></div>
+
+  <div class="strip-bar" aria-hidden="true">
+    <p><b id="phase">Parked</b> <span id="line">Ready for departure.</span></p>
+    <p class="height"><b id="height">1,411</b> ft</p>
+  </div>
+
+  <main>
+    <header class="hero" data-phase="Parked" data-line="Ready for departure." data-alt="1411" data-speed="0" data-sky="dawn" data-pitch="11" data-bank="0">
+      <div class="hero-text">
+        <p class="name">SkyDeck</p>
+        <h1>A co-pilot for your flight simulator</h1>
+        <p class="lead">SkyDeck runs next to Microsoft Flight Simulator 2020. Open it on your phone to see your flight, run checklists and move the controls.</p>
+        <!--download:on-->
+        <p><a class="button primary" href="/SkyDeck.exe" download>Download for Windows</a></p>
+        <p class="small">Version {{version}}, {{size}} MB. The file is not signed, so Windows may ask you to confirm.</p>
+        <!--/download-->
+        <!--download:off-->
+        <p><a class="button primary" href="#briefing">Take the flight</a></p>
+        <p class="small">The download is not open yet.</p>
+        <!--/download-->
+      </div>
+      <img class="phone" src="/img/flight-phone.webp" width="780" height="1688" alt="SkyDeck on a phone during an approach to Geneva: horizon, speed, altitude and the trip" fetchpriority="high">
+    </header>
+
+    <section class="leg" id="briefing" data-phase="Parked" data-line="Plan and weather loaded." data-alt="1411" data-speed="0" data-sky="dawn" data-pitch="0" data-bank="0">
+      <div class="copy">
+        <h2>Before you start the engines</h2>
+        <p>Your SimBrief plan loads by itself while you are parked. SkyDeck turns the weather reports into plain sentences.</p>
+        <p>It also compares the runways: which one suits the wind, how long it is, and roughly how much of it your aircraft needs.</p>
+        <p>Flying for virtual airlines? Keep a roster for each, or let SkyDeck make one for the week.</p>
+      </div>
+      <img class="sheet" src="/img/briefing.webp" width="700" height="930" loading="lazy" alt="Briefing for Geneva with weather and the runways 22 and 04">
+    </section>
+
+    <section class="leg talk" id="talk" data-phase="Climb" data-line="Positive rate, gear up." data-alt="6000" data-speed="220" data-sky="day" data-pitch="14" data-bank="-7">
+      <div class="copy">
+        <h2>Say it, and it is done</h2>
+        <p>Talk to SkyDeck like you would to a first officer. It moves the gear, flaps, lights, autopilot and radios, then answers out loud. Windows recognises your voice on your own PC, so nothing you say goes online.</p>
+      </div>
+      <div class="cockpit">
+        <p class="hint">Try a few. These are its real answers.</p>
+        <div class="phrases" id="phrases">
+          <button type="button" data-reply="Gear down." data-set="gear=Down">“Gear down”</button>
+          <button type="button" data-reply="Flaps 2." data-set="flaps=2 of 4">“Flaps two”</button>
+          <button type="button" data-reply="Heading 270." data-spoken="Heading 2 7 0" data-set="heading=270°">“Set heading two seven zero”</button>
+          <button type="button" data-reply="Squawk 2201." data-spoken="Squawk 2 2 0 1" data-set="squawk=2201">“Set squawk two two zero one”</button>
+          <button type="button" data-reply="4,540 kg of fuel." data-spoken="4,540 kilograms of fuel.">“How much fuel do we have?”</button>
+          <button type="button" data-reply="Landing checklist. Landing gear?">“Landing checklist please”</button>
+        </div>
+        <p class="reply" id="reply" role="status">Ready when you are.</p>
+        <dl class="states">
+          <div><dt>Gear</dt><dd id="gear">Up</dd></div>
+          <div><dt>Flaps</dt><dd id="flaps">Up</dd></div>
+          <div><dt>Heading</dt><dd id="heading">227°</dd></div>
+          <div><dt>Squawk</dt><dd id="squawk">1000</dd></div>
+        </dl>
+        <label class="switch" id="aloud-label" hidden>Read the answers aloud <input type="checkbox" id="aloud"></label>
+      </div>
+    </section>
+
+    <section class="leg wide" id="cruise" data-phase="Cruise" data-line="Top of descent in 6 min." data-alt="36000" data-speed="280" data-sky="high" data-pitch="3" data-bank="0">
+      <div class="copy">
+        <h2>Put your feet up</h2>
+        <p>Follow your route on the map from the sofa. SkyDeck knows how far you have to go, how much fuel you will land with, and when to start down.</p>
+        <p>On virtual airline flights it speaks to your passengers too, from the welcome to the goodbye.</p>
+        <p>In a fighter you get G-force, angle of attack and a call when it is time to head home.</p>
+      </div>
+      <img class="phone" src="/img/map-phone.webp" width="780" height="1688" loading="lazy" alt="Map with the route from Zurich to Geneva and the aircraft near Bern">
+    </section>
+
+    <section class="leg" id="approach" data-phase="Approach" data-line="Set for landing." data-alt="3300" data-speed="160" data-sky="dusk" data-pitch="-4" data-bank="6">
+      <div class="copy">
+        <h2>Both hands free for the approach</h2>
+        <p>Checklists open when you need them, and many items tick themselves. Real switches, gear and flaps are read from the aircraft.</p>
+        <p>The controls on your phone need your PIN. SkyDeck confirms each one only when the aircraft has really done it.</p>
+        <p>If something is off, such as the gear, the speed or the sink rate, it tells you.</p>
+      </div>
+      <div class="pair">
+        <img class="phone" src="/img/checklist-phone.webp" width="780" height="1688" loading="lazy" alt="Approach preparation checklist on a phone">
+        <img class="phone" src="/img/controls-phone.webp" width="780" height="1688" loading="lazy" alt="Controls for gear, flaps and autopilot on a phone">
+      </div>
+    </section>
+
+    <section class="leg landing" id="landing" data-phase="Landing" data-line="Smooth landing, 160 ft/min." data-alt="1411" data-speed="109" data-sky="dusk" data-pitch="4" data-bank="0">
+      <div class="copy">
+        <h2>So, how was that landing?</h2>
+        <p class="score"><b>81</b> of 100. Smooth.</p>
+        <p>You get the touchdown rate, G-force, crosswind and bounces seconds after the wheels touch. SkyDeck also checks whether your last 1,000 ft were stable.</p>
+      </div>
+      <img class="phone" src="/img/landing-phone.webp" width="780" height="1688" loading="lazy" alt="Landing result: smooth, 81 of 100, 160 feet per minute">
+    </section>
+
+    <section class="leg after" id="logbook" data-phase="Parked" data-line="Flight saved to your logbook." data-alt="1411" data-speed="0" data-sky="night" data-pitch="0" data-bank="0">
+      <div class="copy">
+        <h2>Fly it again from the armchair</h2>
+        <p>Every flight goes into your logbook by itself. Replay it on the map, see whether your landings get better, and work your way up from cadet to fleet captain.</p>
+        <p>One tap turns a flight into a picture for your friends.</p>
+      </div>
+      <div class="shots">
+        <img class="screen" src="/img/replay.webp" width="1162" height="680" loading="lazy" alt="Replay of a flight with map, flight display and altitude profile">
+        <img class="card" src="/img/picture.webp" width="1080" height="1350" loading="lazy" alt="Picture of a flight from Zurich to Geneva with route, times, fuel and a landing score of 81">
+      </div>
+    </section>
+
+    <section class="facts" data-phase="Parked" data-line="See you on the next flight." data-alt="1411" data-speed="0" data-sky="night" data-pitch="0" data-bank="0">
+      <h2>What you need</h2>
+      <dl>
+        <div><dt>On the PC</dt><dd>Windows and Microsoft Flight Simulator 2020. SkyDeck is one file, with nothing to install.</dd></div>
+        <div><dt>In your hand</dt><dd>Any phone, tablet or laptop on the same Wi-Fi. Scan the code and it opens in the browser.</dd></div>
+        <div><dt>Your data</dt><dd>It stays on your PC, without an account. SkyDeck goes online only for SimBrief plans, weather and map images.</dd></div>
+        <div><dt>Your aircraft</dt><dd>Airliners, small aircraft and fighters. SkyDeck is new, and some add-on aircraft may not answer every control yet.</dd></div>
+      </dl>
+      <div class="maker">
+        <img src="/img/icon.png" width="192" height="192" alt="" loading="lazy">
+        <div>
+          <h2>Made by {{maker}}</h2>
+          <!--download:on-->
+          <p>Come fly with it. Version {{version}} is ready.</p>
+          <p><a class="button primary" href="/SkyDeck.exe" download>Download for Windows</a></p>
+          <!--/download-->
+          <!--download:off-->
+          <p>The download will appear on this page when it is ready.</p>
+          <!--/download-->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>For flight simulation only. Pictures show a simulated flight. Not connected to Microsoft, Asobo Studio, SimBrief or any airline.</p>
+    <p>Map in the pictures © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Typeface: <a href="/fonts/LICENSE-MonaSans.txt">Mona Sans</a>.</p>
+  </footer>
+</body>
+</html>

@@ -5,6 +5,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+### Added
+
+- A website that shows what SkyDeck does, with a download that can be turned on and off.
+
 ## [1.4.0] - 2026-12-25
 
 ### Added

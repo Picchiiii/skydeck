@@ -73,6 +73,21 @@ change and look at the result. The logbook in the pictures is made up, and the a
 .\.venv\Scripts\python tools\runways.py runways.csv
 ```
 
+## Website
+
+`website/` holds the public page about SkyDeck. It is static, uses the design of the app and runs on Vercel, apart from the app itself.
+The download is off until you turn it on:
+
+```powershell
+.\.venv\Scripts\python website\publish.py on    # publish with the download of dist\SkyDeck.exe
+.\.venv\Scripts\python website\publish.py off   # publish without it
+.\.venv\Scripts\python website\publish.py       # publish changes, download as before
+```
+
+`download-on.bat` and `download-off.bat` in the same folder do the first two with a double click. When the download is off, the file is not
+on the server at all. After a new version, build the .exe first and then publish again. The name of the maker and the address are in `site.toml`.
+Look at it at phone sizes from 320 px before publishing.
+
 ## Build the .exe
 
 ```powershell

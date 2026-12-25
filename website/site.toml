@@ -1,0 +1,5 @@
+# Settings of the website. "publish.py on" and "publish.py off" change `download`.
+download = false
+maker = "Picchi"
+project = "skydeck-copilot"
+url = "https://skydeck-copilot.vercel.app"
