@@ -22,7 +22,21 @@ Go through these in order:
 
 ## "SkyDeck only accepts local connections"
 
-You opened SkyDeck through a domain name or from outside the local network. Use the address SkyDeck prints.
+You opened SkyDeck through a domain name or from outside the local network. Use the address SkyDeck prints. To watch
+from away, follow [the Tailscale step](SETUP.md#10-watch-from-anywhere-optional).
+
+## I cannot watch from away
+
+1. Is the PC on, awake, and SkyDeck running? The app shows its stored copy otherwise.
+2. Is Tailscale connected on both devices, with the same account?
+3. Does **Settings**, **Away from home** on the PC say "Ready"?
+4. Did the app connect at home once after you turned it on? It learns the address there.
+5. Did you add the [firewall rule](SETUP.md#10-watch-from-anywhere-optional)?
+
+## The Android app does not find my PC
+
+The phone must be on the same Wi-Fi. The app looks for port 8420, so type the address with its port if you use another one. If a
+browser on the phone cannot open the page either, start with [My phone cannot open the page](#my-phone-cannot-open-the-page).
 
 ## It worked before, but now my phone cannot connect
 

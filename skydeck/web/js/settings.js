@@ -86,6 +86,7 @@ export async function openSettings() {
     document.getElementById("alert-toggles").replaceChildren(...settings.alerts.map(toggle));
     drawConnection(connection);
     drawDevice(connection);
+    drawAway(connection);
     drawAirlines(settings.virtual_airlines);
   } catch (error) {
     say(error.message);
@@ -114,6 +115,22 @@ function drawConnection({ urls, qr_svg: code }) {
   target.innerHTML = code; // Drawn by SkyDeck itself, not by outside input.
   target.append(el("div", {}, text, ...others));
 }
+
+const awaySwitch = document.getElementById("away");
+
+function drawAway({ away, can_change_away: here }) {
+  awaySwitch.checked = away.on;
+  awaySwitch.disabled = !here;
+  let text = "Watch your flight and logbook from anywhere through Tailscale, a free private network between your own devices.";
+  if (away.url) text = `Ready. The SkyDeck app finds it by itself. In a browser on your own devices, open ${away.url}.`;
+  else if (away.on) text = away.installed ? "Tailscale is not connected. Open it on this PC and sign in." : "Install Tailscale on this PC and on your phone, and sign in to both with the same account.";
+  document.getElementById("away-note").textContent = here ? text : `${text} Turn this on or off on the PC that runs SkyDeck.`;
+}
+
+awaySwitch.addEventListener("change", async () => {
+  await save({ away: awaySwitch.checked }, `Away from home: ${awaySwitch.checked ? "on" : "off"}`);
+  openSettings();
+});
 
 const airlineForm = document.getElementById("airline-form");
 let airlines = {};

@@ -1,6 +1,7 @@
 /** What belongs to this device only: offline start, installing, the screen and trusting the certificate. */
 
 import { api, el } from "./api.js";
+import { native } from "./native.js";
 
 const KEY = "skydeck.awake";
 
@@ -16,7 +17,7 @@ let asking = false; // one tap can ask twice, and a second lock would never be r
 let installPrompt = null;
 
 // Browsers offer all of this only over HTTPS or on the PC itself.
-const canLock = window.isSecureContext && "wakeLock" in navigator;
+const canLock = native || (window.isSecureContext && "wakeLock" in navigator);
 if (window.isSecureContext && "serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch((error) => console.warn("No offline start:", error));
 }
@@ -25,7 +26,9 @@ if (window.isSecureContext && "serviceWorker" in navigator) {
 
 async function updateLock() {
   const wanted = canLock && flying && awake.checked && !document.hidden;
-  if (!wanted) {
+  if (native) {
+    native.keepAwake(wanted);
+  } else if (!wanted) {
     lock?.release();
     lock = null;
   } else if (!asking && (!lock || lock.released)) {
@@ -76,8 +79,18 @@ install.addEventListener("click", async () => {
   install.hidden = true;
 });
 
+byId("change-pc").addEventListener("click", () => native.changePc());
+
 /** Draw the panel in the settings. */
-export function drawDevice({ secure_urls: secure, https_start: start }) {
+export function drawDevice({ secure_urls: secure, https_start: start, away }) {
+  byId("change-pc").hidden = !native;
+  if (native) {
+    steps.hidden = true;
+    note.textContent = away.url
+      ? "This is the SkyDeck app. It also finds your PC away from home, as long as Tailscale is on."
+      : "This is the SkyDeck app. It works on your home Wi-Fi. To watch from anywhere, turn on “Away from home”.";
+    return;
+  }
   const installed = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone;
   steps.hidden = window.isSecureContext || !secure.length;
   if (window.isSecureContext) {

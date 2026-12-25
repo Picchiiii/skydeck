@@ -12,3 +12,11 @@ site/
 *.sqlite3
 *.sqlite3-*
 /userdata/
+
+# Android
+android/.gradle/
+android/local.properties
+*.apk
+*.aab
+*.jks
+*.keystore

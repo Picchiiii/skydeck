@@ -46,7 +46,7 @@ def test_websocket_streams_live_data(client):
     with client.websocket_connect(f"ws://{HOST}/ws") as socket:
         assert socket.receive_json() == {
             "type": "hello",
-            "data": {"version": __version__, "mock": True},
+            "data": {"version": __version__, "mock": True, "away": False},
         }
         assert read_until(socket, "status")["status"] in ("waiting", "live")
         first = read_until(socket, "telemetry")

@@ -11,6 +11,7 @@ import io
 import logging
 import os
 import sqlite3
+import uuid
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import closing
@@ -66,12 +67,13 @@ ALTER TABLE flights ADD COLUMN virtual_airline TEXT;
     """
 CREATE TABLE approaches (flight_id TEXT PRIMARY KEY REFERENCES flights(id), stable_ft INTEGER);
 """,
+    "CREATE TABLE pc (id INTEGER PRIMARY KEY CHECK (id = 1), name TEXT NOT NULL);",
 )
 
 # What a backup contains, in an order that respects references. The PIN is left out on
-# purpose, and so are the plan and the results of the guided test.
+# purpose, and so are the plan, the results of the guided test and the id of the PC.
 BACKED_UP = ("flights", "landings", "recordings", "approaches", "roster", "settings")
-NOT_BACKED_UP = ("access", "plan", "simtest")
+NOT_BACKED_UP = ("access", "plan", "simtest", "pc")
 
 LANDINGS_SHOWN = 1_000
 
@@ -275,6 +277,12 @@ class Storage:
         """Return the hash of the control PIN."""
         row = self._db.execute("SELECT pin_hash FROM access").fetchone()
         return row["pin_hash"] if row else None
+
+    def pc_id(self) -> str:
+        """Return a random id, by which the app recognises this PC at any address."""
+        with self._db:
+            self._db.execute("INSERT OR IGNORE INTO pc VALUES (1, ?)", (uuid.uuid4().hex,))
+        return self._db.execute("SELECT name FROM pc").fetchone()["name"]
 
     def load_roster(self) -> list[Duty]:
         """Return all roster entries in the order they were added."""

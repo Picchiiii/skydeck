@@ -3,12 +3,17 @@
 Base address: `http://<PC address>:8420`. All responses are JSON. Requests from outside the local network, or with a
 foreign `Host` or `Origin` header, get status 403. An interactive page is at `/api/docs`.
 
+## Away from home
+
+Devices in the user's own Tailscale network may only read, and only if `away` is on. Everything except GET, HEAD and the WebSocket
+returns 403, and so do `/api/backup` and `/api/backups`. `hello` says `"away": true` to them. `away` can be changed only on the PC itself.
+
 ## REST
 
 ### GET /api/version
 
 ```json
-{"name": "SkyDeck", "version": "1.4.0"}
+{"name": "SkyDeck", "version": "1.5.0"}
 ```
 
 ### GET /api/status
@@ -226,6 +231,7 @@ Returns the path of the current flight as latitude and longitude.
   "simbrief_user": "",
   "simbrief_auto": true,
   "voice_language": "en-US",
+  "away": false,
   "voice_name_first": false,
   "virtual_airlines": {"IGO": "IndiGo Virtual", "AIC": "Air India Virtual"}
 }
@@ -391,8 +397,11 @@ Removes the entries in `{"ids": ["9b1c…"]}`, and returns the whole roster.
 Returns the addresses for other devices and a QR code for the first one, or `null` without a network.
 
 ```json
-{"urls": ["http://192.168.1.20:8420"], "secure_urls": ["https://192.168.1.20:8443"], "https_start": "SkyDeck.exe --https", "qr_svg": "<svg …>"}
+{"urls": ["http://192.168.1.20:8420"], "secure_urls": ["https://192.168.1.20:8443"], "https_start": "SkyDeck.exe --https", "qr_svg": "<svg …>", "id": "5f0c…", "version": "1.5.0", "away": {"on": true, "installed": true, "url": "http://100.101.102.103:8420"}, "can_change_away": false}
 ```
+
+`id` is random and stays the same, so that the Android app recognises the PC at another address. `away.url` is `null` while watching from
+away is off or Tailscale is not connected. `can_change_away` is true on the PC itself.
 
 ### GET /api/certificate
 
@@ -443,7 +452,7 @@ know. The server ignores anything the client sends.
 Sent once, first.
 
 ```json
-{"type": "hello", "data": {"version": "1.0.0", "mock": false}}
+{"type": "hello", "data": {"version": "1.5.0", "mock": false, "away": false}}
 ```
 
 ### units

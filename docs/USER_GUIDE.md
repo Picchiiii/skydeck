@@ -350,6 +350,14 @@ To restore, open the settings on the PC that runs SkyDeck and choose an automati
 logbook, roster and settings. The state from before is kept as a backup too, so you can go back. Your PIN, the flight plan and the test results are
 not part of a backup.
 
+## Away from home
+
+In the [Android app](SETUP.md#android-app), a yellow bar says when the PC does not answer. Logbook, replays, roster and plan then come from the phone, as
+they were at the last connection. The app connects again by itself.
+
+With [Tailscale](SETUP.md#10-watch-from-anywhere-optional) you can also watch live from anywhere. The first line then says "away from home",
+and the controls are hidden. To use another PC, tap **Connect to another PC** under **Settings**, **This device**.
+
 ## Test in the simulator
 
 Add-ons differ in what they report. To find out what works in your aircraft, open **Settings**, then **Test in the simulator**, and fly

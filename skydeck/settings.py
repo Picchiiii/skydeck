@@ -29,6 +29,7 @@ class Settings(BaseModel):
 
     units: Units = Units()
     voice_language: Literal["en-US", "en-GB"] = "en-US"  # accent the co-pilot listens for
+    away: bool = False  # own Tailscale devices may watch; can be changed on the PC only
     voice_name_first: bool = False  # react only after "co-pilot"
     alerts: dict[str, bool] = {}  # alert id to on/off; missing ids are on
     reserve_kg: float | None = Field(None, ge=0, le=200_000)

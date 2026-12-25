@@ -31,6 +31,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/__main__.py` | Command line, start-up banner |
 | `skydeck/app.py` | Creates the FastAPI app and connects its parts |
 | `skydeck/access.py` | PIN, sessions and lockout for the controls |
+| `skydeck/away.py` | Watching from away through Tailscale: who gets in, and what is refused |
 | `skydeck/controls.py` | Rules for commands, and confirmation from telemetry |
 | `skydeck/server.py` | Runs uvicorn on one port, or two with HTTPS |
 | `skydeck/standalone.py` | What differs in the .exe |
@@ -62,6 +63,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `packaging/` | Recipe and smoke test for `SkyDeck.exe` |
 | `tools/runways.py` | Makes `skydeck/data/runways.csv` from the OurAirports list |
 | `tools/screenshots.py` | Takes the pictures in `docs/images` |
+| `android/` | Android app: a web view around the pages, with a copy for when the PC is off |
 | `website/` | Public page on Vercel; `publish.py` turns its download on or off |
 | `tests/` | pytest suite |
 | `docs/` | Documentation; `docs/adr/` holds design decisions |
@@ -119,6 +121,9 @@ tick is worse than none.
 **A recorded value**: add the telemetry field and its decimals to `FIELDS` in `skydeck/flight/recording.py`. Older recordings
 lack it, so the replay must cope without.
 
+**A method for the page in the Android app**: add it to `Bridge.java` with `@JavascriptInterface` and call it through `native` in `native.js`.
+A new GET endpoint that should open while the PC is off goes into `KEPT` and `ALWAYS` in `Sync.java`.
+
 ## Gotchas
 
 - `PLANE PITCH DEGREES` is negative nose up and `PLANE BANK DEGREES` is negative to the right.
@@ -166,6 +171,8 @@ lack it, so the replay must cope without.
 - Don't contact another internet service without listing it in `docs/CONFIGURATION.md`, and never send personal data
   other than the SimBrief username.
 - Don't weaken `LanOnlyMiddleware`. It also protects the simulator controls.
+- Don't change anything in a GET endpoint: devices away from home may call them all, except `HOME_ONLY` in `away.py`.
+- Don't commit the Android signing key. It is in `%USERPROFILE%\.skydeck-signing`.
 - Don't send anything to the simulator except through `Controls.run`, behind the PIN check in `api/controls.py`.
 - Don't serve or log anything from the `https` data folder except `authority.crt`.
 - Don't log PINs or tokens, or return the PIN hash from any endpoint.

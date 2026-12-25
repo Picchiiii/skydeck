@@ -18,6 +18,7 @@ from skydeck.access import Access
 from skydeck.api import backup as backup_api
 from skydeck.api import controls, flights, routes, ws
 from skydeck.api import simtest as simtest_api
+from skydeck.away import Away
 from skydeck.backup import Backups
 from skydeck.controls import Controls
 from skydeck.flight.checklists import ChecklistRunner, load_library
@@ -126,12 +127,15 @@ def create_app(
     hub.voice = voice
 
     saved = Backups(storage, backups)
+    away = Away(lambda: tracker.settings.away)
 
     async def content_replaced() -> None:
         """Use the restored settings and roster at once."""
         settings = await asyncio.wrap_future(storage.submit(storage.load_settings))
         roster.reload(await asyncio.wrap_future(storage.submit(storage.load_roster)))
-        tracker.settings = settings
+        # A backup must not open SkyDeck to other networks by surprise.
+        tracker.settings = settings.model_copy(update={"away": tracker.settings.away})
+        storage.save_settings(tracker.settings)
         hub.send_units()  # Before the texts that use them.
         hub.checklists.settings_changed()
         hub.send_copilot()
@@ -149,9 +153,10 @@ def create_app(
         source.start()
         storage.submit(storage.judge_approaches)
         storage.submit(saved.make_daily)
-        background = asyncio.create_task(dispatcher.run())
+        background = [asyncio.create_task(job.run()) for job in (dispatcher, away)]
         yield
-        background.cancel()
+        for task in background:
+            task.cancel()
         await asyncio.gather(voice.stop(), asyncio.to_thread(source.stop))
         tracker.save_progress()
         hub.simtest.save()
@@ -181,9 +186,11 @@ def create_app(
     app.state.simtest = hub.simtest
     app.state.voice = voice
     app.state.backups = saved
+    app.state.away = away
+    app.state.pc_id = storage.submit(storage.pc_id).result()
     app.state.content_replaced = content_replaced
     app.state.plan_changed = plan_changed
-    app.add_middleware(LanOnlyMiddleware)
+    app.add_middleware(LanOnlyMiddleware, away=away)
     app.include_router(routes.router)
     app.include_router(flights.router)
     app.include_router(controls.router)

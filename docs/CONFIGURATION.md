@@ -24,8 +24,9 @@ Most settings are on the **Settings** page. Command line options and data files 
 | Alerts | all on | Each alert can be switched off, for all devices |
 | Import new plans while parked | on | Checks SimBrief every 2 minutes while you are parked |
 | Virtual airlines | IndiGo Virtual, Air India Virtual | Airline codes and names. Flights with that code in the plan count for it |
+| Away from home | off | Lets your own Tailscale devices watch. Can be changed on the PC only. See [setup](SETUP.md#10-watch-from-anywhere-optional) |
 | Voice | off | Stored on each device |
-| Keep the screen on during a flight | on | Stored on each device. Needs [HTTPS](SETUP.md#8-install-it-as-an-app) |
+| Keep the screen on during a flight | on | Stored on each device. Needs the Android app or [HTTPS](SETUP.md#8-install-it-as-an-app) |
 
 Units apply to all devices. Altitudes stay in feet and speeds in knots, like the instruments. The logbook export and the API
 always use kg and NM. Visibility follows the country: miles in the USA and Canada, kilometers elsewhere.
@@ -119,6 +120,9 @@ SkyDeck contacts these services and no others:
 
 The **Plan in SimBrief** button on the Roster page opens SimBrief in your browser, with the airports, airline, flight number and
 aircraft type in the address. SkyDeck itself does not contact it then.
+
+If **Away from home** is on, SkyDeck asks the Tailscale program on your PC for its address. Tailscale, not SkyDeck, then connects your
+devices and has its own [privacy policy](https://tailscale.com/privacy-policy). The Android app talks to your PC and to no other service, except for map tiles.
 
 Without a SimBrief username, SkyDeck never contacts SimBrief.
 

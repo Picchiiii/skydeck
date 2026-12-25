@@ -9,6 +9,7 @@ import { render } from "./dashboard.js";
 import { updateAwake } from "./device.js";
 import { openLogbook } from "./logbook.js";
 import { openMap, reloadTrail, updatePosition, updateRoute } from "./map.js";
+import { native } from "./native.js";
 import { closeReplay, openReplay } from "./replay.js";
 import { openRoster, updateRoster } from "./roster.js";
 import { openSettings, updateAircraft, updateSpeeds } from "./settings.js";
@@ -19,6 +20,7 @@ import { updateVoice } from "./voice.js";
 const NOTICES = {
   offline: ["Can’t reach SkyDeck", "Check that SkyDeck is running on your PC and that this device is on the same Wi-Fi. Trying again…"],
   waiting: ["Waiting for MSFS…", "Start Microsoft Flight Simulator on your PC. This page connects by itself."],
+  stored: ["Your PC is not connected", "Your logbook, replays and roster are stored on this phone. Live data appears when SkyDeck runs on your PC."],
   loading: ["Waiting for flight data…", "MSFS is running. Data appears when your flight has loaded."],
   menu: ["No flight active", "Start a flight in MSFS to see live data."],
   paused: ["Paused", ""],
@@ -27,6 +29,7 @@ const NOTICES = {
 const LINKS = { offline: "Not connected", waiting: "Waiting for MSFS", loading: "MSFS connected", menu: "MSFS connected", paused: "Paused", live: "Live" };
 
 let mock = false;
+let away = false; // connected through Tailscale, where SkyDeck only shows
 let trip = {}; // newest co-pilot message
 let live = {}; // newest telemetry, also while a replay uses the flight display
 
@@ -36,13 +39,13 @@ function show(telemetry) {
 }
 
 function showState(state) {
-  const [title, text] = NOTICES[state];
+  const [title, text] = NOTICES[state === "offline" && native ? "stored" : state];
   document.body.dataset.state = state;
   updateStatus(state);
   updateAwake(state);
   document.getElementById("notice-title").textContent = title;
   document.getElementById("notice-text").textContent = text;
-  document.getElementById("link").textContent = LINKS[state] + (mock && state !== "offline" ? " (mock flight)" : "");
+  document.getElementById("link").textContent = LINKS[state] + (mock && state !== "offline" ? " (mock flight)" : "") + (away && state !== "offline" ? ", away from home" : "");
   if (state === "offline" || state === "waiting") {
     show({});
     trip = {};
@@ -53,6 +56,8 @@ function showState(state) {
 const handlers = {
   hello(data) {
     mock = data.mock;
+    away = data.away;
+    document.body.toggleAttribute("data-away", away);
     document.getElementById("version").textContent = data.version;
     reloadTrail();
   },

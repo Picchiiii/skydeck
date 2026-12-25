@@ -14,6 +14,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from skydeck import __version__
+from skydeck.access import is_this_pc
 from skydeck.flight.alerts import ALERT_LABELS
 from skydeck.flight.checklists import ChecklistRunner, load_library
 from skydeck.flight.plan import manual_plan
@@ -239,6 +240,11 @@ async def change_settings(request: Request, changes: Settings) -> dict[str, Any]
     if unknown:
         raise HTTPException(422, f"Unknown alerts: {', '.join(sorted(unknown))}")
     hub = _hub(request)
+    if "away" in changes.model_fields_set and changes.away != hub.tracker.settings.away:
+        if not (request.client and is_this_pc(request.client.host)):
+            raise HTTPException(403, "Turn this on or off on the PC that runs SkyDeck")
+        hub.tracker.change_settings(Settings(away=changes.away))
+        await request.app.state.away.refresh()
     hub.tracker.change_settings(changes)
     request.app.state.storage.save_settings(hub.tracker.settings)
     if changes.model_fields_set & {"units"}:
@@ -286,7 +292,16 @@ async def connect(request: Request) -> dict[str, Any]:
     if urls:
         code = qrcode.make(urls[0], image_factory=qrcode.image.svg.SvgPathImage, border=2)
         image = code.to_string(encoding="unicode")
-    return {"urls": urls, "secure_urls": secure, "https_start": HTTPS_START, "qr_svg": image}
+    return {
+        "urls": urls,
+        "secure_urls": secure,
+        "https_start": HTTPS_START,
+        "qr_svg": image,
+        "id": state.pc_id,
+        "version": __version__,
+        "away": state.away.snapshot(state.port),
+        "can_change_away": request.client is not None and is_this_pc(request.client.host),
+    }
 
 
 @router.get("/certificate")

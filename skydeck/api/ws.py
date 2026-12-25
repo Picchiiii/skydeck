@@ -7,14 +7,20 @@ import asyncio
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from skydeck import __version__
+from skydeck.away import is_away_address
 from skydeck.hub import Client, Hub
 
 router = APIRouter()
 
 
-async def _send_all(socket: WebSocket, client: Client) -> None:
+async def _send_all(socket: WebSocket, client: Client, from_away: bool) -> None:
     while True:
-        await socket.send_json(await client.next())
+        message = await client.next()
+        # The middleware checks only new connections; turning it off ends the others too.
+        if from_away and not socket.app.state.away.open:
+            await socket.close(1008)
+            return
+        await socket.send_json(message)
 
 
 async def _wait_for_close(socket: WebSocket) -> None:
@@ -27,13 +33,21 @@ async def _wait_for_close(socket: WebSocket) -> None:
 async def live(socket: WebSocket) -> None:
     """Stream status changes and telemetry to one browser."""
     hub: Hub = socket.app.state.hub
+    from_away = socket.client is not None and is_away_address(socket.client.host)
     await socket.accept()
     await socket.send_json(
-        {"type": "hello", "data": {"version": __version__, "mock": socket.app.state.mock}}
+        {
+            "type": "hello",
+            "data": {
+                "version": __version__,
+                "mock": socket.app.state.mock,
+                "away": from_away,
+            },
+        }
     )
     client = hub.add_client()
     tasks = [
-        asyncio.create_task(_send_all(socket, client)),
+        asyncio.create_task(_send_all(socket, client, from_away)),
         asyncio.create_task(_wait_for_close(socket)),
     ]
     try:

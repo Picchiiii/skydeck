@@ -1,12 +1,14 @@
 /** Speaks alerts on this device. The choice is stored per device. */
 
+import { native } from "./native.js";
+
 const button = document.getElementById("voice");
 const supported = "speechSynthesis" in window;
 const KEY = "skydeck-voice";
 
 let wanted = supported && localStorage.getItem(KEY) === "on";
 // Browsers stay silent until the page has been touched once after loading.
-let unlocked = false;
+let unlocked = Boolean(native);
 
 function show() {
   button.hidden = !supported;

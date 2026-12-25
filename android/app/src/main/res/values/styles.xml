@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="base">#0B1728</color>
+    <style name="SkyDeck" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/base</item>
+        <item name="android:colorBackground">@color/base</item>
+        <item name="android:colorAccent">#5FD0FF</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

@@ -18,6 +18,7 @@
 - **1.2.0** Voice commands with spoken answers, offline
 - **1.3.0** Landing runways, radios and transponder, fighter panel, cabin announcements
 - **1.4.0** Pilot career, landing trends, flight picture, backups
+- **1.5.0** Android app, watching from away through Tailscale
 
 ## Next
 
@@ -34,6 +35,7 @@ collects the results. What they find is fixed in the next version.
 - Test the control events in the simulator, with default aircraft, A32NX and Fenix.
 - Start the .exe on a PC where Python was never installed.
 - Decide on the license of a public .exe: the SimConnect package inside it is AGPL-3.0.
+- Test the Android app on a real phone, and watching from away over a real Tailscale network.
 - Test the certificate setup and the installed app on a real iPhone and Android phone.
 - Compare the estimated landing distance with real landings.
 - Test the voice commands with a real voice, and with an Indian accent above all.

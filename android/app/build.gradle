@@ -1,0 +1,44 @@
+plugins { id 'com.android.application' }
+
+// One version for the PC program and the app.
+def version = (file('../../skydeck/__init__.py').text =~ /__version__ = "(.+)"/)[0][1]
+def parts = version.tokenize('.')*.toInteger()
+
+// The key that signs releases never enters the repository. See docs/DEVELOPMENT.md.
+def signing = new Properties()
+def signingFile = new File(System.getProperty('user.home'), '.skydeck-signing/signing.properties')
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace 'io.github.picchiiii.skydeck'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.picchiiii.skydeck'
+        minSdk 29
+        targetSdk 35
+        versionName version
+        versionCode parts[0] * 10000 + parts[1] * 100 + parts[2]
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile new File(signingFile.parentFile, signing['file'])
+                storePassword signing['password']
+                keyAlias signing['alias']
+                keyPassword signing['password']
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.test' }
+        release {
+            minifyEnabled false
+            signingConfig signingFile.exists() ? signingConfigs.release : null
+        }
+    }
+}

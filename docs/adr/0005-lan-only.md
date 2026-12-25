@@ -1,6 +1,6 @@
 # 0005: Enforce local network access in the app
 
-Status: accepted, 2026-12-25
+Status: accepted, 2026-12-25. [0014](0014-away-through-tailscale.md) allows Tailscale devices to watch, if turned on.
 
 ## Context
 

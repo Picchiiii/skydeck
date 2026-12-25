@@ -36,6 +36,7 @@
 
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
+[data-away] .home-only { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sprite { position: absolute; width: 0; height: 0; }
 

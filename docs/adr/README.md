@@ -15,3 +15,4 @@
 | [0011](0011-own-certificate-authority.md) | An own certificate authority for HTTPS |
 | [0012](0012-single-exe.md) | A single .exe built with PyInstaller |
 | [0013](0013-offline-voice.md) | Offline voice commands with the speech engine of Windows |
+| [0014](0014-away-through-tailscale.md) | Watch from away through Tailscale, and an Android app |

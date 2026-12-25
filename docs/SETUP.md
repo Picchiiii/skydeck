@@ -88,6 +88,16 @@ Without any setup you can put a shortcut on the home screen:
 - **iPhone and iPad (Safari):** Share > **Add to Home Screen**. SkyDeck then opens without browser bars.
 - **Android (Chrome):** menu > **Add to Home screen**. Over plain HTTP this creates a shortcut, not a full app.
 
+### Android app
+
+The SkyDeck app needs no certificate, keeps the screen on, and stores the logbook and replays on the phone, so they open while the PC is off.
+It needs Android 10 or newer. [Build it](DEVELOPMENT.md#build-the-android-app), copy the `.apk` to the phone and open it. Android asks
+whether to allow apps from this source. Then start SkyDeck on the PC and tap **Find my PC** while the phone is on the same Wi-Fi.
+
+Replays are copied on Wi-Fi only, unless you open one.
+
+### With HTTPS, in the browser
+
 With HTTPS, SkyDeck becomes a real app. It opens at once, even while the PC is off, keeps the screen on during a flight, and
 nobody on the Wi-Fi can read along. Each device needs this setup once:
 
@@ -120,3 +130,21 @@ To undo it, delete the certificate on the phone and the folder `%LOCALAPPDATA%\S
 To keep the browser closed at start, add ` --no-open` at the end of the shortcut's **Target**.
 
 While MSFS is closed, SkyDeck only checks for it every 5 seconds.
+
+## 10. Watch from anywhere (optional)
+
+[Tailscale](https://tailscale.com/download) connects your own devices privately, wherever they are. Nothing is opened to the internet.
+From away you can see the flight, map, alerts, logbook and replays. Controls, checklist ticks, settings and all other changes work only at home.
+
+1. Install Tailscale on the PC and on the phone, and sign in to both with the same account.
+2. On the PC, open **Settings** in SkyDeck and turn on **Let my own devices watch from anywhere**. It should say "Ready".
+3. Open the SkyDeck app once at home, so that it learns the new address. From then on it switches by itself.
+   Without the app, open the address shown in the settings in the browser of your phone.
+
+If it works at home but not from away, let Tailscale devices through the firewall. Open **PowerShell as administrator** and run:
+
+```powershell
+New-NetFirewallRule -DisplayName "SkyDeck away" -Direction Inbound -Protocol TCP -LocalPort 8420 -RemoteAddress 100.64.0.0/10 -Action Allow
+```
+
+If you share your Tailscale network with other people, they can watch too.

@@ -6,6 +6,7 @@ import { render } from "./dashboard.js";
 import { distance, duration, number, weight } from "./format.js";
 import { rows } from "./logbook.js";
 import { baseMap, planeMarker, turnPlane } from "./map.js";
+import { handOver, native } from "./native.js";
 import { drawPicture } from "./picture.js";
 import { day } from "./trends.js";
 
@@ -298,7 +299,7 @@ async function makePicture() {
   byId("picture-image").alt = report().replaceAll("\n", ", ");
   Object.assign(byId("save-picture"), { href: url, download: file.name });
   // Browsers share files only over HTTPS or on the PC itself.
-  byId("share-picture").hidden = !navigator.canShare?.({ files: [file] });
+  byId("share-picture").hidden = !native && !navigator.canShare?.({ files: [file] });
   picture.hidden = false;
   picture.scrollIntoView({ block: "nearest" });
 }
@@ -331,7 +332,13 @@ byId("copy-report").addEventListener("click", async () => {
   say((await copy(report())) ? "Report copied" : "This browser does not allow copying.");
 });
 byId("make-picture").addEventListener("click", () => makePicture().catch((error) => say(error.message)));
+byId("save-picture").addEventListener("click", (event) => {
+  if (!native) return;
+  event.preventDefault();
+  handOver(file, file.name, false);
+});
 byId("share-picture").addEventListener("click", async () => {
+  if (native) return handOver(file, file.name, true);
   try {
     await navigator.share({ files: [file] });
   } catch (error) {

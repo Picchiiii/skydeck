@@ -8,12 +8,16 @@ import socket
 from urllib.parse import urlsplit
 
 from starlette.datastructures import Headers
-from starlette.responses import PlainTextResponse
+from starlette.responses import JSONResponse, PlainTextResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
+
+from skydeck.away import Away, is_away_address, refusal
 
 
 def is_local_address(address: str) -> bool:
-    """Whether an IP address belongs to this PC or a private network."""
+    """Whether an IP address belongs to this PC or a private network at home."""
+    if is_away_address(address):
+        return False
     try:
         ip = ipaddress.ip_address(address)
     except ValueError:
@@ -63,10 +67,14 @@ class LanOnlyMiddleware:
       website from reaching SkyDeck through DNS rebinding;
     * the ``Origin`` header, when present, must be SkyDeck itself, which stops a
       website open in a browser on the LAN from opening the WebSocket.
+
+    Devices in the user's own Tailscale network are let in if the user has turned that
+    on, and may only read. This is checked here, so that no endpoint can forget it.
     """
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, away: Away | None = None) -> None:
         self._app = app
+        self._away = away
         name = socket.gethostname().lower()
         self._names = {"localhost", name, f"{name}.local"}
 
@@ -74,23 +82,41 @@ class LanOnlyMiddleware:
         """Handle one connection."""
         if scope["type"] not in ("http", "websocket") or self._allowed(scope):
             await self._app(scope, receive, send)
+        elif self._watches(scope):
+            # The WebSocket only sends; whatever a client says is ignored.
+            reading = scope["type"] == "websocket"
+            reason = None if reading else refusal(scope["method"], scope["path"])
+            if reason is None:
+                await self._app(scope, receive, send)
+            else:
+                await JSONResponse({"detail": reason}, 403)(scope, receive, send)
         elif scope["type"] == "websocket":
             await send({"type": "websocket.close", "code": 1008})
         else:
             response = PlainTextResponse("SkyDeck only accepts local connections", 403)
             await response(scope, receive, send)
 
-    def _allowed(self, scope: Scope) -> bool:
-        client = scope.get("client")
-        if not client or not is_local_address(client[0]):
-            return False
+    @staticmethod
+    def _hostname(scope: Scope) -> str | None:
+        """Return the name in the Host header, or None if the request is suspicious."""
         headers = Headers(scope=scope)
         host = headers.get("host", "")
-        try:
-            hostname = urlsplit(f"//{host}").hostname or ""
-        except ValueError:
-            return False
-        if hostname not in self._names and not is_local_address(hostname):
-            return False
         origin = headers.get("origin")
-        return origin is None or urlsplit(origin).netloc == host
+        try:
+            if origin is not None and urlsplit(origin).netloc != host:
+                return None
+            return urlsplit(f"//{host}").hostname
+        except ValueError:
+            return None
+
+    def _allowed(self, scope: Scope) -> bool:
+        client, hostname = scope.get("client"), self._hostname(scope)
+        if not client or not hostname or not is_local_address(client[0]):
+            return False
+        return hostname in self._names or is_local_address(hostname)
+
+    def _watches(self, scope: Scope) -> bool:
+        client, hostname = scope.get("client"), self._hostname(scope)
+        if not self._away or not client or not hostname or not is_away_address(client[0]):
+            return False
+        return self._away.accepts((scope.get("server") or (None,))[0], hostname)

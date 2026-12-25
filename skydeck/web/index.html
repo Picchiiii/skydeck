@@ -114,8 +114,8 @@
         </section>
 
         <div class="shortcuts">
-          <button type="button" data-open="controls"><svg class="icon" aria-hidden="true"><use href="#i-controls"/></svg><span>Controls</span></button>
-          <button type="button" id="talk" aria-pressed="false" title="Talk to the co-pilot"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg><span id="talk-text">Talk</span></button>
+          <button type="button" class="home-only" data-open="controls"><svg class="icon" aria-hidden="true"><use href="#i-controls"/></svg><span>Controls</span></button>
+          <button type="button" class="home-only" id="talk" aria-pressed="false" title="Talk to the co-pilot"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg><span id="talk-text">Talk</span></button>
           <button type="button" id="next-check" data-open="checklist" hidden><svg class="icon" aria-hidden="true"><use href="#i-checklist"/></svg><span id="next-check-text"></span></button>
         </div>
 
@@ -547,6 +547,7 @@
           <h2>This device</h2>
           <label class="check">Keep the screen on during a flight <input type="checkbox" id="keep-awake"></label>
           <button type="button" class="primary" id="install" hidden>Install SkyDeck</button>
+          <button type="button" id="change-pc" hidden>Connect to another PC</button>
           <p class="note" id="device-note"></p>
           <ol id="https-steps" hidden>
             <li><a class="button" href="/api/certificate">Download the certificate</a></li>
@@ -560,6 +561,12 @@
             </li>
             <li>Open <a id="https-link" href="/"></a> and add it to your home screen.</li>
           </ol>
+        </section>
+        <section class="panel">
+          <h2>Away from home</h2>
+          <label class="check">Let my own devices watch from anywhere <input type="checkbox" id="away"></label>
+          <p class="note" id="away-note"></p>
+          <p class="note">Gear, autopilot and all other changes stay at home. <a href="https://tailscale.com/download" target="_blank" rel="noopener">Get Tailscale</a></p>
         </section>
         <section class="panel">
           <h2>Units</h2>

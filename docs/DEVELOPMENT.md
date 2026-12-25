@@ -101,6 +101,20 @@ track the file. New files in `skydeck/data` and `skydeck/web` are included by th
 time has to be added to `hiddenimports` in the recipe. See [the decision record](adr/0012-single-exe.md) for
 the license conditions when you pass the .exe on.
 
+## Build the Android app
+
+You need JDK 17 or newer and the Android SDK, with `JAVA_HOME` and `ANDROID_HOME` set.
+
+```powershell
+cd android
+.\gradlew.bat assembleDebug      # for tests; installs next to the real app
+.\gradlew.bat assembleRelease    # app\build\outputs\apk\release
+```
+
+The version comes from `skydeck/__init__.py`. The release is signed with the key in `%USERPROFILE%\.skydeck-signing`, described by
+`signing.properties` there (`file`, `alias`, `password`). Without it the result is unsigned and phones refuse it. Never commit the key, and keep a backup: Android accepts
+updates only with the same key. In the emulator, the PC has the address `10.0.2.2`.
+
 ## Release
 
 Follow [RELEASE_CHECKLIST.md](../RELEASE_CHECKLIST.md). The version lives only in `skydeck/__init__.py`;

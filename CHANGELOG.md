@@ -5,8 +5,13 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-25
+
 ### Added
 
+- Android app. It finds the PC by itself, speaks, keeps the screen on, and shows logbook, replays, roster and plan from the phone while the PC is off.
+- "Away from home" in the settings lets your own Tailscale devices watch from anywhere. It is off by default, can be turned on only on
+  the PC, and refuses every change from away.
 - A website that shows what SkyDeck does, with a download that can be turned on and off.
 
 ## [1.4.0] - 2026-12-25

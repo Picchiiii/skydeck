@@ -26,6 +26,7 @@ const FILES = [
   "/js/logbook.js",
   "/js/main.js",
   "/js/map.js",
+  "/js/native.js",
   "/js/picture.js",
   "/js/replay.js",
   "/js/roster.js",

@@ -11,7 +11,10 @@ const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: "medi
 
 /** Load and draw the automatic backups. */
 export async function openBackups() {
-  const { automatic, can_restore: here, folder } = await api("backups");
+  const state = await api("backups").catch(() => null);
+  byId("backup").hidden = !state; // Away from home, or stored on the phone.
+  if (!state) return;
+  const { automatic, can_restore: here, folder } = state;
   restore.hidden = !here;
   byId("restore-elsewhere").hidden = here;
   restore.name.replaceChildren(...automatic.map((b) =>
