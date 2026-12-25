@@ -57,6 +57,7 @@ def create_app(
     mock: bool,
     database: Path | str = ":memory:",
     port: int = 8420,
+    lan_ip: str | None = None,
     own_checklists: Path | None = None,
     https_port: int | None = None,
     certificate: Path | None = None,
@@ -68,6 +69,7 @@ def create_app(
         mock: Whether the data is simulated; shown in the UI.
         database: Database file, or ``:memory:`` to keep nothing.
         port: Port the server listens on, for the connection QR code.
+        lan_ip: Address for other devices, if the detected one is wrong.
         own_checklists: Folder with the user's checklist files.
         https_port: Port for HTTPS, or None when it is off.
         certificate: Certificate that devices must trust for HTTPS.
@@ -131,6 +133,7 @@ def create_app(
     app.state.hub = hub
     app.state.mock = mock
     app.state.port = port
+    app.state.lan_ip = lan_ip
     app.state.https_port = https_port
     app.state.certificate = certificate
     app.state.airports = airports

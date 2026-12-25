@@ -273,7 +273,7 @@ async def connect(request: Request) -> dict[str, Any]:
     switches networks.
     """
     state = request.app.state
-    addresses = lan_addresses()
+    addresses = [state.lan_ip] if state.lan_ip else lan_addresses()
     urls = [f"http://{ip}:{state.port}" for ip in addresses]
     secure = [f"https://{ip}:{state.https_port}" for ip in addresses] if state.https_port else []
     image = None

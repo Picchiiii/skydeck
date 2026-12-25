@@ -155,6 +155,14 @@ def test_connect_lists_https_only_when_it_is_on(monkeypatch):
                 assert client.get("/api/certificate").status_code == 404
 
 
+def test_connect_uses_the_address_chosen_by_the_user():
+    app = create_app(lambda s, st: MockSource(s, st), mock=True, https_port=8443, lan_ip=ADDRESS)
+    with TestClient(app, base_url="http://127.0.0.1:8420", client=("127.0.0.1", 1)) as client:
+        answer = client.get("/api/connect").json()
+    assert answer["urls"] == [f"http://{ADDRESS}:8420"]
+    assert answer["secure_urls"] == [f"https://{ADDRESS}:8443"]
+
+
 def test_private_keys_are_not_served(server):
     port = server[0]
     for path in ("authority.key", "https/authority.key", "api/certificate/../authority.key"):
