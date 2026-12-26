@@ -5,6 +5,21 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-26
+
+### Added
+
+- SkyDeck says when a new version is out, with what is new. Download fetches the new SkyDeck.exe and checks its SHA-256. Restart into it
+  closes SkyDeck and starts the new version with the same options, or Open its folder shows the file.
+- The Android app looks for its own update when it opens, downloads and checks it, and hands it to Android. You still tap Install.
+- Settings, Updates: Check for updates, and Automatic updates, on by default. On the PC it is for SkyDeck, in the app for the app.
+- The website publishes update.json with version, notes, size and SHA-256 of both downloads.
+- --update-url, to test updates with an own file or to turn them off.
+
+### Changed
+
+- Requests to SimBrief and the weather service ask not to be served from a cache.
+
 ## [1.6.0] - 2026-12-25
 
 ### Added

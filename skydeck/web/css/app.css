@@ -613,6 +613,9 @@ input[type="file"]::file-selector-button { min-height: 2.2rem; margin-right: .8r
 .verdict span { color: var(--dim); }
 .landing-card .figures { margin: 1.2rem 0; grid-template-columns: 1fr 1fr; }
 .landing-card button { width: 100%; }
+#update-card h2 { margin: 0 0 .6rem; color: inherit; font-size: 1.5rem; }
+.update-notes { max-height: 14rem; overflow-y: auto; white-space: pre-line; color: var(--dim); }
+.update-actions { display: grid; gap: .6rem; margin-top: 1rem; }
 
 /* --- Landscape and larger screens: navigation moves to the side ------------ */
 

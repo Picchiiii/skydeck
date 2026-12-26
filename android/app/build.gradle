@@ -35,8 +35,13 @@ android {
         }
     }
     buildTypes {
-        debug { applicationIdSuffix '.test' }
+        debug {
+            applicationIdSuffix '.test'
+            // An own update.json on the PC, served at port 8767, as the emulator sees it.
+            buildConfigField 'String', 'UPDATE_URL', '"http://10.0.2.2:8767/update.json"'
+        }
         release {
+            buildConfigField 'String', 'UPDATE_URL', '"https://skydeck-copilot.vercel.app/update.json"'
             minifyEnabled false
             signingConfig signingFile.exists() ? signingConfigs.release : null
         }
@@ -45,4 +50,6 @@ android {
 
 dependencies {
     implementation 'com.google.zxing:core:3.5.3' // Reads QR codes, without any service.
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303' // The real one; Android's is only a stub in tests.
 }

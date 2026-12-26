@@ -17,3 +17,4 @@
 | [0013](0013-offline-voice.md) | Offline voice commands with the speech engine of Windows |
 | [0014](0014-away-through-tailscale.md) | Watch from away through Tailscale, and an Android app |
 | [0015](0015-one-device-by-code.md) | One device, connected by a code from the screen |
+| [0016](0016-updates.md) | Updates from the website, checked by their SHA-256 |

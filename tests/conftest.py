@@ -40,7 +40,11 @@ def no_internet(monkeypatch):
     def refuse(url, service):
         raise online.OnlineError(f"Can't reach {service}. Check your internet connection.")
 
+    def refuse_download(url, target, max_bytes, progress=None):
+        raise online.OnlineError("The download stopped. Check your internet connection.")
+
     monkeypatch.setattr(online, "_fetch", refuse)
+    monkeypatch.setattr(online, "download", refuse_download)
 
 
 def connect_device(client):

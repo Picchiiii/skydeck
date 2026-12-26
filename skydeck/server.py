@@ -105,6 +105,7 @@ def serve(
         timeout_graceful_shutdown=2,
     )
     server = DualServer(config, *secure) if secure else uvicorn.Server(config)
+    app.state.stop = lambda: setattr(server, "should_exit", True)  # For the restart of an update.
     # Ctrl+C ends in this exception after a clean shutdown.
     with contextlib.suppress(KeyboardInterrupt), stop_when_window_closes(server):
         server.run()

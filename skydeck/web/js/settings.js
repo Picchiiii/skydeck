@@ -6,6 +6,7 @@ import { drawConnection } from "./connect.js";
 import { drawDevice } from "./device.js";
 import { testVoice } from "./speech.js";
 import { toKg, toUnit } from "./units.js";
+import { openUpdates } from "./update.js";
 
 const speeds = document.getElementById("speeds");
 const limits = document.getElementById("limits");
@@ -62,7 +63,7 @@ export function updateSpeeds({ v_speeds: now, v_speeds_source: source }) {
 /** Load and draw the settings. */
 export async function openSettings() {
   try {
-    const [settings, connection, controls] = await Promise.all([api("settings"), api("connect"), api("controls"), openBackups()]);
+    const [settings, connection, controls] = await Promise.all([api("settings"), api("connect"), api("controls"), openBackups(), openUpdates()]);
     drawPin(controls);
     const own = settings.v_speeds[aircraft] ?? {};
     speeds.v1.value = own.v1 ?? "";

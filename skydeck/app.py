@@ -18,6 +18,7 @@ from skydeck.access import Access
 from skydeck.api import backup as backup_api
 from skydeck.api import controls, flights, pair, routes, ws
 from skydeck.api import simtest as simtest_api
+from skydeck.api import update as update_api
 from skydeck.away import Away
 from skydeck.backup import Backups
 from skydeck.controls import Controls
@@ -34,6 +35,7 @@ from skydeck.sim.simvars import DATA_DIR, load_profiles, load_simvars
 from skydeck.sim.source import SampleCallback, SimSource, StatusCallback
 from skydeck.simtest import SimTest
 from skydeck.storage import Storage
+from skydeck.update import Updater
 from skydeck.voice.copilot import StartEngine, VoiceCopilot
 from skydeck.voice.engine import start_engine
 
@@ -71,6 +73,9 @@ def create_app(
     certificate: Path | None = None,
     start_voice: StartEngine = start_engine,
     backups: Path | None = None,
+    update_url: str | None = None,
+    update_folder: Path | None = None,
+    exe: Path | None = None,
 ) -> FastAPI:
     """Create the application.
 
@@ -85,6 +90,9 @@ def create_app(
         certificate: Certificate that devices must trust for HTTPS.
         start_voice: Starts the speech engine; tests pass a fake.
         backups: Folder for automatic backups, or None to make none.
+        update_url: Address of ``update.json``, or None to never look for updates.
+        update_folder: Folder for downloaded updates when the one of the .exe is read-only.
+        exe: The running SkyDeck.exe, or None when SkyDeck runs from source.
     """
     hub = Hub()
     airports = Airports()
@@ -128,6 +136,15 @@ def create_app(
     hub.voice = voice
 
     saved = Backups(storage, backups)
+    folders = [*([exe.parent] if exe else []), *([update_folder] if update_folder else [])]
+    updater = Updater(
+        update_url,
+        __version__,
+        folders,
+        lambda: tracker.settings.auto_update,
+        exe=exe,
+        found=lambda: hub.broadcast("update", {"version": updater.latest.version}),
+    )
     away = Away(lambda: tracker.settings.away)
     pairing = Pairing()
     # Also makes every open connection check at once whether it may go on.
@@ -157,7 +174,8 @@ def create_app(
         source.start()
         storage.submit(storage.judge_approaches)
         storage.submit(saved.make_daily)
-        background = [asyncio.create_task(job.run()) for job in (dispatcher, away)]
+        jobs = (dispatcher, away, *([updater] if update_url else []))
+        background = [asyncio.create_task(job.run()) for job in jobs]
         yield
         for task in background:
             task.cancel()
@@ -190,6 +208,7 @@ def create_app(
     app.state.simtest = hub.simtest
     app.state.voice = voice
     app.state.backups = saved
+    app.state.updater = updater
     app.state.away = away
     app.state.pairing = pairing
     app.state.pc_id = storage.submit(storage.pc_id).result()
@@ -204,6 +223,7 @@ def create_app(
     app.include_router(controls.router)
     app.include_router(simtest_api.router)
     app.include_router(backup_api.router)
+    app.include_router(update_api.router)
     app.include_router(ws.router)
     # Last, because it matches every remaining path.
     app.mount("/", WebFiles(directory=WEB_DIR, html=True), name="web")

@@ -48,6 +48,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | `skydeck/flight/roster.py` | Roster, roster maker, and who a flight counts for |
 | `skydeck/flight/checklists.py` | Checklist files, ticks and the choice of the open list |
 | `skydeck/online.py` | The only module that uses the internet |
+| `skydeck/update.py` | New versions of `SkyDeck.exe`: check, download, SHA-256 and restart; `Updates.java` does the same for the app |
 | `skydeck/storage.py` | SQLite logbook and settings, on its own thread |
 | `skydeck/backup.py` | Daily backups and restoring |
 | `skydeck/settings.py` | Settings model with defaults |
@@ -174,6 +175,7 @@ A new GET endpoint that should open while the PC is off goes into `KEPT` and `AL
 - Don't weaken `LanOnlyMiddleware`. It also protects the simulator controls.
 - Don't add a path to `OPEN_PATHS` in `pairing.py` unless strangers on the Wi-Fi may read it. Never log or return the code, except to the PC itself.
 - Don't change anything in a GET endpoint: devices away from home may call them all, except `HOME_ONLY` in `away.py`.
+- Don't accept an update file from another site than `update.json`, or keep one whose SHA-256 differs. A failed check never interrupts.
 - Don't commit the Android signing key. It is in `%USERPROFILE%\.skydeck-signing`.
 - Don't send anything to the simulator except through `Controls.run`, behind the PIN check in `api/controls.py`.
 - Don't serve or log anything from the `https` data folder except `authority.crt`.

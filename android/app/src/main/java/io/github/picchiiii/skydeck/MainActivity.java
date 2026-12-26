@@ -2,9 +2,11 @@ package io.github.picchiiii.skydeck;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInstaller;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Typeface;
@@ -41,7 +43,10 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.Inet4Address;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -66,7 +71,10 @@ public final class MainActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService connector = Executors.newSingleThreadExecutor();
     private final ExecutorService copier = Executors.newSingleThreadExecutor();
+    private final ExecutorService updater = Executors.newSingleThreadExecutor();
     private SharedPreferences saved;
+    private SharedPreferences choices; // of the app itself; kept when the PC changes
+    private boolean updating;
     private ConnectivityManager networks;
     private Store store;
     private Bridge bridge;
@@ -95,6 +103,7 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         saved = getSharedPreferences("pc", MODE_PRIVATE);
+        choices = getSharedPreferences("app", MODE_PRIVATE);
         networks = getSystemService(ConnectivityManager.class);
         store = new Store(new File(getFilesDir(), "pc"));
         bridge = new Bridge(this);
@@ -104,6 +113,7 @@ public final class MainActivity extends Activity {
         else openStored();
         // After turning the phone the same link must not be used twice.
         if (state == null) followLink(getIntent());
+        if (state == null && updatesAuto()) checkForUpdate(false);
     }
 
     @Override
@@ -152,6 +162,7 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         connector.shutdownNow();
         copier.shutdownNow();
+        updater.shutdownNow();
         web.destroy();
         bridge.close();
         super.onDestroy();
@@ -367,6 +378,88 @@ public final class MainActivity extends Activity {
                 bridge.toast("Could not download the file. Is your PC connected?");
             }
         });
+    }
+
+    // --- Updates --------------------------------------------------------------------
+
+    boolean updatesAuto() {
+        return choices.getBoolean("auto_update", true);
+    }
+
+    void setUpdatesAuto(boolean on) {
+        choices.edit().putBoolean("auto_update", on).apply();
+    }
+
+    /** Look for a new version on the website. Quiet unless the user asked. */
+    void checkForUpdate(boolean asked) {
+        updater.execute(() -> {
+            Updates.Release release = null;
+            boolean reached = true;
+            try {
+                release = Updates.check(Updates.URL);
+            } catch (IOException error) {
+                reached = false;
+                Log.i(TAG, "No update information: " + error.getMessage());
+            }
+            Updates.Release found = release;
+            boolean answered = reached && found != null;
+            main.post(() -> {
+                if (isDestroyed()) return;
+                if (Updates.isNewer(found, BuildConfig.VERSION_CODE)) offerUpdate(found);
+                else if (asked) bridge.toast(answered ? "You have the latest version" : "Could not check for updates. Check your internet connection.");
+            });
+        });
+    }
+
+    private void offerUpdate(Updates.Release release) {
+        if (updating) return;
+        new AlertDialog.Builder(this)
+                .setTitle("SkyDeck " + release.version() + " is out")
+                .setMessage(release.notes().isEmpty() ? "You have " + BuildConfig.VERSION_NAME + "." : release.notes())
+                .setPositiveButton("Download", (dialog, which) -> downloadUpdate(release))
+                .setNegativeButton("Later", null)
+                .show();
+    }
+
+    private void downloadUpdate(Updates.Release release) {
+        updating = true;
+        bridge.toast("Downloading SkyDeck " + release.version() + "…");
+        File apk = new File(getCacheDir(), "update.apk");
+        updater.execute(() -> {
+            String problem = null;
+            try {
+                Updates.download(release, apk);
+                install(apk);
+            } catch (Updates.Damaged error) {
+                problem = "The download was damaged, so SkyDeck deleted it. Try again later.";
+            } catch (IOException | RuntimeException error) {
+                Log.i(TAG, "Update stopped: " + error.getMessage());
+                problem = "The update did not download. Try again later.";
+            } finally {
+                apk.delete(); // The installer has its own copy.
+                main.post(() -> updating = false);
+            }
+            if (problem != null) bridge.toast(problem);
+        });
+    }
+
+    /** Hand the checked file to Android, which asks the user and keeps only apps with the same key. */
+    private void install(File apk) throws IOException {
+        PackageInstaller installer = getPackageManager().getPackageInstaller();
+        int id = installer.createSession(new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL));
+        try (PackageInstaller.Session session = installer.openSession(id)) {
+            try (InputStream in = new FileInputStream(apk); OutputStream out = session.openWrite("SkyDeck.apk", 0, apk.length())) {
+                byte[] buffer = new byte[65536];
+                for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
+                session.fsync(out);
+            }
+            Intent done = new Intent(this, InstallDone.class);
+            PendingIntent reply = PendingIntent.getBroadcast(this, id, done, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE);
+            session.commit(reply.getIntentSender());
+        } catch (IOException | RuntimeException error) {
+            installer.abandonSession(id);
+            throw error;
+        }
     }
 
     // --- Views ----------------------------------------------------------------------

@@ -1,6 +1,6 @@
 # SkyDeck
 
-![version](https://img.shields.io/badge/version-1.6.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-1.7.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 A co-pilot and live dashboard for Microsoft Flight Simulator 2020. SkyDeck runs on your gaming PC and shows
 your flight on your phone, tablet or laptop on the same Wi-Fi. The viewing devices need only a browser.
@@ -52,6 +52,7 @@ your flight on your phone, tablet or laptop on the same Wi-Fi. The viewing devic
 - Units in kg or lb, NM or km, °C or °F, hPa or inHg
 - Guided test that finds out what works in your aircraft and writes a report
 - Reconnects by itself when MSFS starts, stops or crashes
+- Says when a new version is out, downloads it on request and checks it, on the PC and in the Android app
 - Mock mode: a complete simulated flight, no MSFS needed
 
 ## Quick start

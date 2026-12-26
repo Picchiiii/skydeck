@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Hands a downloaded update to the system installer. The user still taps Install. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <queries>
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
@@ -36,6 +38,9 @@
         <activity
             android:name=".ScanActivity"
             android:configChanges="uiMode|density|fontScale"
+            android:exported="false" />
+        <receiver
+            android:name=".InstallDone"
             android:exported="false" />
     </application>
 </manifest>

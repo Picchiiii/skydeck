@@ -62,6 +62,26 @@ final class Bridge {
     }
 
     @JavascriptInterface
+    public boolean updatesAuto() {
+        return activity.updatesAuto();
+    }
+
+    @JavascriptInterface
+    public void setUpdatesAuto(boolean on) {
+        activity.setUpdatesAuto(on);
+    }
+
+    @JavascriptInterface
+    public void checkForUpdates() {
+        activity.runOnUiThread(() -> activity.checkForUpdate(true));
+    }
+
+    @JavascriptInterface
+    public String appVersion() {
+        return BuildConfig.VERSION_NAME;
+    }
+
+    @JavascriptInterface
     public void keepPicture(String name, String data, boolean share) {
         try {
             Uri uri = save(name, "image/png", Base64.decode(data, Base64.DEFAULT), true);

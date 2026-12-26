@@ -246,6 +246,10 @@ async def change_settings(request: Request, changes: Settings) -> dict[str, Any]
             raise HTTPException(403, "Turn this on or off on the PC that runs SkyDeck")
         hub.tracker.change_settings(Settings(away=changes.away))
         await request.app.state.away.refresh()
+    if "auto_update" in changes.model_fields_set and not (
+        request.client and is_this_pc(request.client.host)
+    ):
+        raise HTTPException(403, "Change this on the PC that runs SkyDeck")
     hub.tracker.change_settings(changes)
     request.app.state.storage.save_settings(hub.tracker.settings)
     if changes.model_fields_set & {"units"}:

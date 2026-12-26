@@ -41,6 +41,7 @@ class Settings(BaseModel):
     checklists: dict[str, str] = {}  # aircraft title to checklist id; "" is automatic
     simbrief_user: str = Field("", max_length=64, pattern=r"^[\w .@-]*$")  # name or pilot ID
     simbrief_auto: bool = True  # import new plans while parked
+    auto_update: bool = True  # look for a new SkyDeck.exe at each start
     virtual_airlines: dict[AirlineCode, AirlineName] = Field(  # airline code to name
         {"IGO": "IndiGo Virtual", "AIC": "Air India Virtual"}, max_length=20
     )

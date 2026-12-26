@@ -16,6 +16,7 @@ import { openRoster, updateRoster } from "./roster.js";
 import { openSettings, updateAircraft, updateSpeeds } from "./settings.js";
 import { openTest, updateTest, updateTestValues } from "./simtest.js";
 import { setUnits } from "./units.js";
+import { lookForUpdate } from "./update.js";
 import { updateVoice } from "./voice.js";
 
 const NOTICES = {
@@ -33,6 +34,7 @@ let mock = false;
 let away = false; // connected through Tailscale, where SkyDeck only shows
 let trip = {}; // newest co-pilot message
 let live = {}; // newest telemetry, also while a replay uses the flight display
+let looked = false; // for a new version, once per page
 
 function show(telemetry) {
   live = telemetry;
@@ -62,6 +64,8 @@ const handlers = {
     document.getElementById("version").textContent = data.version;
     greet(data);
     reloadTrail();
+    if (!looked) lookForUpdate();
+    looked = true;
   },
   device: updateDevice,
   status: (data) => showState(data.status),
@@ -87,6 +91,7 @@ const handlers = {
     updateSpeeds(data);
   },
   checklist: updateChecklist,
+  update: () => lookForUpdate(1),
   simtest: updateTest,
   voice: updateVoice,
   alert: showAlert,

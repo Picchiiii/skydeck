@@ -22,6 +22,7 @@ from skydeck.sim.mock import MOCK_STARTS, MockSource
 from skydeck.sim.simvars import load_events, load_profiles, load_simvars
 from skydeck.standalone import FROZEN, print_licenses, run
 from skydeck.storage import data_dir
+from skydeck.update import UPDATE_URL
 
 log = logging.getLogger("skydeck")
 
@@ -82,6 +83,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--log-level", default="info", choices=["debug", "info", "warning", "error"]
+    )
+    parser.add_argument(
+        "--update-url",
+        default=UPDATE_URL,
+        metavar="URL",
+        help="where to look for new versions; 'off' never looks (%(default)s)",
     )
     mock = parser.add_argument_group("mock mode")
     mock.add_argument("--mock", action="store_true", help="simulate a flight; no MSFS needed")
@@ -211,6 +218,9 @@ def main(argv: list[str] | None = None) -> int:
         https_port=args.https_port if args.https else None,
         certificate=certificate,
         backups=None if args.mock else args.data_dir / "backups",
+        update_url=None if args.update_url == "off" else args.update_url,
+        update_folder=args.data_dir / "updates",
+        exe=Path(sys.executable) if FROZEN else None,
     )
     print_banner(args, app.state.pairing, certificate)
     if sys.platform == "win32" and args.host != "127.0.0.1":

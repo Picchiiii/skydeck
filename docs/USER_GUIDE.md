@@ -350,6 +350,19 @@ To restore, open the settings on the PC that runs SkyDeck and choose an automati
 logbook, roster and settings. The state from before is kept as a backup too, so you can go back. Your PIN, the flight plan and the test results are
 not part of a backup.
 
+## Updates
+
+When a new version is out, the page on the PC says so at the start, with what is new. **Download** fetches the new `SkyDeck.exe` and checks
+that it is exactly the published file. **Restart into it** then closes SkyDeck and starts the new version in its place, with the same
+options; the page reconnects by itself. **Open its folder** shows the file instead. Logbook and settings stay as they are, because they
+are kept apart from the program. SkyDeck does not restart during a flight.
+
+The Android app looks for its own updates when it opens, downloads the new app, checks it and hands it to Android. Tap **Install** to
+finish: Android asks for every app that does not come from a store. The first time, it may ask you to allow installing apps from SkyDeck.
+
+**Check for updates** under **Settings**, **Updates** looks now. Turn off **Automatic updates** there to never be asked. A failed check
+or download changes nothing and is not shown, unless you asked.
+
 ## Away from home
 
 In the [Android app](SETUP.md#android-app), a yellow bar says when the PC does not answer. Logbook, replays, roster and plan then come from the phone, as

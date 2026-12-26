@@ -257,6 +257,7 @@ Returns the path of the current flight as latitude and longitude.
   "checklists": {"DA40-NG Asobo": "c172"},
   "simbrief_user": "",
   "simbrief_auto": true,
+  "auto_update": true,
   "voice_language": "en-US",
   "away": false,
   "voice_name_first": false,
@@ -330,6 +331,44 @@ a flight (409), and refuses files it cannot use (422).
 ### POST /api/backups/{id}/restore
 
 The same for an automatic backup. The id is its `name`.
+
+### GET /api/update
+
+The running and the newest version, as SkyDeck last saw it on the website, and the state of the download. `latest` is `null`
+until a check worked. `download.state` is `idle`, `downloading`, `ready` or `failed`. `can_download` is true only in a browser
+on the PC, `can_restart` only there and in `SkyDeck.exe`.
+
+```json
+{
+  "installed": "1.6.0", "auto": true, "checked": true, "error": null, "newer": true,
+  "latest": {"version": "1.7.0", "notes": "Added:\n- Automatic updates.", "size": 21113862},
+  "download": {"state": "idle", "received": 0, "error": null},
+  "can_download": true, "can_restart": true
+}
+```
+
+### POST /api/update/check
+
+Asks the website now and returns the same object. A failure is reported in `error`, never as an error status. On the PC only (403).
+
+### POST /api/update/download
+
+Downloads the newest `SkyDeck.exe` next to the running one, or to `%LOCALAPPDATA%\SkyDeck\updates` if that folder is read-only,
+and checks its size and SHA-256. Answers when it is done; a damaged or failed download ends in `failed` and leaves no file behind.
+409 if there is nothing newer. On the PC only (403).
+
+### POST /api/update/restart
+
+Closes SkyDeck and starts the downloaded version in place of the running `SkyDeck.exe`, with the same options. Refused during a
+flight (409), from source (409) and away from the PC (403).
+
+```json
+{"restarting": true}
+```
+
+### POST /api/update/folder
+
+Shows the downloaded file in Explorer. On the PC only (403).
 
 ### GET /api/logbook.csv
 
@@ -648,6 +687,14 @@ Sent every second during a flight. Values that are unknown or make no sense in t
 `phase` is `parked`, `taxi`, `takeoff`, `climb`, `cruise`, `descent`, `approach`, `landed` or `null`. `plan_id` changes when another plan
 is loaded. `next_fix` is `null` on the ground, without a plan and away from its route. `route_done` is the finished share
 of the trip from 0 to 1. `departure` comes from the plan if SkyDeck joined the flight in the air.
+
+### update
+
+Sent when the automatic check at start finds a newer version. Pages on the PC then ask [GET /api/update](#get-apiupdate).
+
+```json
+{"type": "update", "data": {"version": "1.7.0"}}
+```
 
 ### simtest
 

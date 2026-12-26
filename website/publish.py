@@ -6,11 +6,15 @@ Usage::
     python website/publish.py on       # publish with the downloads for Windows and Android
     python website/publish.py off      # publish without it; the file is gone as well
     python website/publish.py --build  # only build into website/build
+
+With the download on, it also writes ``update.json``, which SkyDeck and its Android app read
+to offer a new version. See docs/adr/0016-updates.md.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -28,6 +32,7 @@ BUILD = HERE / "build"
 CONFIG = HERE / "site.toml"
 EXE = ROOT / "dist" / "SkyDeck.exe"
 APK = ROOT / "android/app/build/outputs/apk/release/app-release.apk"
+CHANGELOG = ROOT / "CHANGELOG.md"
 FILES = ("site.css", "site.js", "vercel.json", "img", "fonts")
 
 
@@ -43,12 +48,66 @@ def fill(page: str, download: bool, values: dict[str, str]) -> str:
     return page
 
 
-def apk_version() -> str | None:
-    """Return the version of the built Android app, or None without one."""
+def apk_details() -> dict[str, object] | None:
+    """Return what Gradle wrote about the built Android app, or None without one."""
     details = APK.with_name("output-metadata.json")
     if not (APK.is_file() and details.is_file()):
         return None
-    return json.loads(details.read_text(encoding="utf-8"))["elements"][0]["versionName"]
+    return json.loads(details.read_text(encoding="utf-8"))["elements"][0]
+
+
+def apk_version() -> str | None:
+    """Return the version of the built Android app, or None without one."""
+    details = apk_details()
+    return None if details is None else str(details["versionName"])
+
+
+def release_notes(changelog: str, version: str) -> str:
+    """Return the changelog entry of a version as plain text, for the update dialog."""
+    match = re.search(
+        rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)", changelog, re.M | re.S
+    )
+    if not match:
+        return ""
+    lines: list[str] = []
+    for line in match[1].splitlines():
+        text = line.strip()
+        if not text:
+            continue
+        if line.startswith("  ") and lines:  # A bullet that goes on in the next line.
+            lines[-1] += f" {text}"
+        elif text.startswith("### "):
+            lines.append(f"{text[4:]}:")
+        else:
+            lines.append(text)
+    text = "\n".join(lines)
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)  # Links keep their words.
+    return text.replace("**", "").replace("`", "")
+
+
+def file_facts(path: Path) -> dict[str, object]:
+    """Return size and SHA-256 of a file."""
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        while chunk := file.read(1 << 20):
+            digest.update(chunk)
+    return {"size": path.stat().st_size, "sha256": digest.hexdigest()}
+
+
+def update_info(version: str, url: str, notes: str) -> dict[str, object]:
+    """Return the content of ``update.json``: the newest version of both downloads."""
+    details = apk_details() or {}
+    return {
+        "version": version,
+        "notes": notes,
+        "windows": {"url": f"{url}/SkyDeck.exe", **file_facts(EXE)},
+        "android": {
+            "versionName": details.get("versionName"),
+            "versionCode": details.get("versionCode"),
+            "url": f"{url}/SkyDeck.apk",
+            **file_facts(APK),
+        },
+    }
 
 
 def build(config: dict[str, object]) -> None:
@@ -82,6 +141,10 @@ def build(config: dict[str, object]) -> None:
             f"{config['url']}/#app", image_factory=qrcode.image.svg.SvgPathImage, border=2
         )
         code.save(BUILD / "img/app-code.svg")
+        notes = release_notes(CHANGELOG.read_text(encoding="utf-8"), version)
+        info = update_info(version, str(config["url"]), notes)
+        text = json.dumps(info, indent=2, ensure_ascii=False) + "\n"
+        (BUILD / "update.json").write_text(text, encoding="utf-8", newline="\n")
 
 
 def main() -> int:

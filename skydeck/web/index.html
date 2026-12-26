@@ -664,6 +664,13 @@
           <p class="note" id="backup-folder"></p>
           <p id="backup-message" role="status"></p>
         </section>
+        <section class="panel" id="updates">
+          <h2>Updates</h2>
+          <label class="check" id="auto-update-row">Automatic updates <input type="checkbox" id="auto-update"></label>
+          <div class="fields"><button type="button" id="check-update">Check for updates</button></div>
+          <p class="note" id="update-note"></p>
+          <p id="update-message" role="status"></p>
+        </section>
         <section class="panel">
           <h2>Test in the simulator</h2>
           <p class="note">Find out what works in your aircraft. SkyDeck watches a short flight, asks you about the rest and writes a report.</p>
@@ -690,6 +697,18 @@
     </div>
     <dl class="figures" id="landing-details"></dl>
     <button type="button" id="landing-close" class="primary">Close</button>
+  </aside>
+
+  <aside class="landing-card" id="update-card" role="dialog" aria-labelledby="update-title" hidden>
+    <h2 id="update-title"></h2>
+    <p class="update-notes" id="update-notes"></p>
+    <p class="note" id="update-status" role="status"></p>
+    <div class="update-actions">
+      <button type="button" class="primary" id="update-download">Download</button>
+      <button type="button" class="primary" id="update-restart" hidden>Restart into it</button>
+      <button type="button" id="update-folder" hidden>Open its folder</button>
+      <button type="button" id="update-later">Later</button>
+    </div>
   </aside>
 </body>
 </html>

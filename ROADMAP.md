@@ -20,6 +20,7 @@
 - **1.4.0** Pilot career, landing trends, flight picture, backups
 - **1.5.0** Android app, watching from away through Tailscale
 - **1.6.0** QR code that is new every time and connects one device until SkyDeck closes
+- **1.7.0** Updates in the app: check at start, download, checksum, restart into the new version
 
 ## Next
 
@@ -36,6 +37,7 @@ collects the results. What they find is fixed in the next version.
 - Test the control events in the simulator, with default aircraft, A32NX and Fenix.
 - Start the .exe on a PC where Python was never installed.
 - Decide on the license of a public .exe: the SimConnect package inside it is AGPL-3.0.
+- Install an update of the Android app on a real phone, from the dialog to Install.
 - Test the Android app on a real phone, and watching from away over a real Tailscale network.
 - Test the certificate setup and the installed app on a real iPhone and Android phone.
 - Compare the estimated landing distance with real landings.

@@ -39,6 +39,7 @@ const FILES = [
   "/js/tape.js",
   "/js/trends.js",
   "/js/units.js",
+  "/js/update.js",
   "/js/voice.js",
   "/vendor/leaflet/leaflet.css",
   "/vendor/leaflet/leaflet.js",

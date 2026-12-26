@@ -85,7 +85,8 @@ The download is off until you turn it on:
 ```
 
 `download-on.bat` and `download-off.bat` in the same folder do the first two with a double click. When the download is off, the file is not
-on the server at all. After a new version, build the .exe first and then publish again. The name of the maker and the address are in `site.toml`.
+on the server at all. With the download on, `publish.py` also writes `update.json` with the version, the notes of the changelog and the
+SHA-256 of both files, which SkyDeck and the app read to offer the update. After a new version, build the .exe and the app first and then publish again. The name of the maker and the address are in `site.toml`.
 Look at it at phone sizes from 320 px before publishing.
 
 ## Build the .exe
@@ -109,11 +110,12 @@ You need JDK 17 or newer and the Android SDK, with `JAVA_HOME` and `ANDROID_HOME
 cd android
 .\gradlew.bat assembleDebug      # for tests; installs next to the real app
 .\gradlew.bat assembleRelease    # app\build\outputs\apk\release
+.\gradlew.bat testReleaseUnitTest  # tests of the update check, on the PC
 ```
 
 The version comes from `skydeck/__init__.py`. The release is signed with the key in `%USERPROFILE%\.skydeck-signing`, described by
 `signing.properties` there (`file`, `alias`, `password`). Without it the result is unsigned and phones refuse it. Never commit the key, and keep a backup: Android accepts
-updates only with the same key. In the emulator, the PC has the address `10.0.2.2`. The app contains [ZXing](https://github.com/zxing/zxing) (Apache License 2.0) to read QR codes.
+updates only with the same key. In the emulator, the PC has the address `10.0.2.2`. Debug builds look for updates at `http://10.0.2.2:8767/update.json`, so a test file on the PC can offer one; `--update-url` does the same for SkyDeck on the PC. The app contains [ZXing](https://github.com/zxing/zxing) (Apache License 2.0) to read QR codes.
 
 ## Release
 
