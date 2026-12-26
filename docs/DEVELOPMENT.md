@@ -94,8 +94,14 @@ Look at it at phone sizes from 320 px before publishing.
 ```powershell
 .\.venv\Scripts\python -m pip install -e .[dev,build]
 .\.venv\Scripts\python -m PyInstaller --noconfirm packaging\skydeck.spec
+.\.venv\Scripts\python packaging\sign.py         # skipped without a certificate
 .\.venv\Scripts\python packaging\smoke_test.py
 ```
+
+`sign.py` signs the .exe with `signtool` and checks the signature with `signtool verify /pa`, if `SKYDECK_SIGN_THUMBPRINT` names a
+code-signing certificate in your certificate store, or `SKYDECK_SIGN_ARGS` holds the `signtool sign` options of a signing service such as
+Azure Trusted Signing. Without either it does nothing. Sign before publishing, because `update.json` holds the checksum of the signed file.
+A self-signed certificate does not help: Windows trusts it no more than an unsigned file.
 
 This takes about two minutes and creates `dist\SkyDeck.exe`. The smoke test runs it without Python in the search path. Git does not
 track the file. New files in `skydeck/data` and `skydeck/web` are included by themselves. A module that is only imported by name at run

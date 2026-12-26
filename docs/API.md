@@ -335,7 +335,8 @@ The same for an automatic backup. The id is its `name`.
 ### GET /api/update
 
 The running and the newest version, as SkyDeck last saw it on the website, and the state of the download. `latest` is `null`
-until a check worked. `download.state` is `idle`, `downloading`, `ready` or `failed`. `can_download` is true only in a browser
+until a check worked. `download.state` is `idle`, `downloading`, `ready` or `failed`. `dismissed` is true after **Later** for
+this version, until SkyDeck starts again. `in_flight` is true from taxi to parking, when the page waits with its offer. `can_download` is true only in a browser
 on the PC, `can_restart` only there and in `SkyDeck.exe`.
 
 ```json
@@ -343,7 +344,7 @@ on the PC, `can_restart` only there and in `SkyDeck.exe`.
   "installed": "1.6.0", "auto": true, "checked": true, "error": null, "newer": true,
   "latest": {"version": "1.7.0", "notes": "Added:\n- Automatic updates.", "size": 21113862},
   "download": {"state": "idle", "received": 0, "error": null},
-  "can_download": true, "can_restart": true
+  "dismissed": false, "in_flight": false, "can_download": true, "can_restart": true
 }
 ```
 
@@ -365,6 +366,11 @@ flight (409), from source (409) and away from the PC (403).
 ```json
 {"restarting": true}
 ```
+
+### POST /api/update/later
+
+Stops SkyDeck from offering the newest version by itself until it starts again. **Check for updates** still shows it. Returns the
+same object as `GET /api/update`. On the PC only (403).
 
 ### POST /api/update/folder
 
@@ -690,7 +696,8 @@ of the trip from 0 to 1. `departure` comes from the plan if SkyDeck joined the f
 
 ### update
 
-Sent when the automatic check at start finds a newer version. Pages on the PC then ask [GET /api/update](#get-apiupdate).
+Sent when the automatic check, at start and then once a day, finds a newer version. During a flight it waits until you have
+parked, and each version is sent once per start of SkyDeck. Pages on the PC then ask [GET /api/update](#get-apiupdate).
 
 ```json
 {"type": "update", "data": {"version": "1.7.0"}}

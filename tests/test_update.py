@@ -189,16 +189,101 @@ def test_no_address_means_no_check(tmp_path):
     assert u.error and not u.checked
 
 
-def test_the_automatic_check_runs_only_when_on(tmp_path, monkeypatch):
-    monkeypatch.setattr(update, "START_DELAY_S", 0)
+def test_the_automatic_check_runs_only_when_on(tmp_path):
     found = []
     u = updater(tmp_path, found=lambda: found.append(True))
     u._wanted = lambda: False
-    asyncio.run(u.run())
+    asyncio.run(u.tick())
     assert not u.checked and not found
     u._wanted = lambda: True
-    asyncio.run(u.run())
+    asyncio.run(u.tick())
     assert u.checked and found == [True]
+
+
+def test_each_version_is_offered_once_and_not_after_later(tmp_path):
+    found = []
+    u = updater(tmp_path, found=lambda: found.append(u.latest.version))
+    asyncio.run(u.tick())
+    asyncio.run(u.tick())  # The next day, the same version
+    assert found == ["9.0.0"]
+    u.later()
+    assert u.snapshot(here=True)["dismissed"]
+    u._fetch = fake_fetch(published("9.1.0"))
+    asyncio.run(u.tick())  # A newer one is offered again.
+    assert found == ["9.0.0", "9.1.0"] and not u.snapshot(here=True)["dismissed"]
+    u.later()
+    u.announced = None
+    asyncio.run(u.tick())
+    assert found == ["9.0.0", "9.1.0"]
+
+
+def test_the_offer_waits_for_the_end_of_the_flight(tmp_path, monkeypatch):
+    monkeypatch.setattr(update, "BUSY_WAIT_S", 0)
+    flying, found = [True, True, False], []
+    u = updater(tmp_path, found=lambda: found.append(True), busy=lambda: flying.pop(0))
+    asyncio.run(u.tick())
+    assert found == [True] and flying == []
+
+
+def test_it_checks_again_every_day(tmp_path, monkeypatch):
+    monkeypatch.setattr(update, "START_DELAY_S", 0)
+    monkeypatch.setattr(update, "CHECK_EVERY_S", 0.01)
+    u = updater(tmp_path)
+    checks = []
+    real = u.check
+
+    async def counted():
+        checks.append(True)
+        await real()
+
+    u.check = counted
+
+    async def a_while():
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(u.run(), 0.3)
+
+    asyncio.run(a_while())
+    assert len(checks) > 3
+
+
+# --- Cleaning up --------------------------------------------------------------------
+
+
+def test_old_downloads_are_deleted_but_nothing_else(tmp_path):
+    folder, other = tmp_path / "updates", tmp_path / "Downloads"
+    folder.mkdir()
+    other.mkdir()
+    old = [folder / "SkyDeck-1.6.0.exe", folder / "SkyDeck-9.0.0.exe.part"]
+    kept = [
+        folder / "SkyDeck-1.7.0.exe",  # The running one
+        folder / "SkyDeck.exe",
+        folder / "SkyDeck (1).exe",
+        folder / "SkyDeck-notes.txt",
+        folder / "MySkyDeck-1.6.0.exe",
+        other / "SkyDeck-1.5.0.exe",  # Not a folder of SkyDeck
+    ]
+    for path in old + kept:
+        path.write_bytes(b"x")
+    u = updater(tmp_path, exe=folder / "SkyDeck-1.7.0.exe")
+    u.folders = [folder, tmp_path / "missing"]
+    assert sorted(u.clean()) == sorted(old)
+    assert all(p.exists() for p in kept) and not any(p.exists() for p in old)
+
+
+def test_cleaning_up_runs_at_the_start(tmp_path, monkeypatch):
+    monkeypatch.setattr(update, "START_DELAY_S", 0)
+    leftover = tmp_path / "updates/SkyDeck-1.6.0.exe"
+    leftover.parent.mkdir()
+    leftover.write_bytes(b"x")
+    u = updater(tmp_path)
+    u._wanted = lambda: False
+
+    async def start():
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(u.run(), 0.2)
+
+    asyncio.run(start())
+    assert not leftover.exists()
 
 
 # --- Downloading --------------------------------------------------------------------
@@ -338,6 +423,8 @@ def test_update_over_http_on_the_pc(tmp_path):
         assert (tmp_path / "updates/SkyDeck-9.0.0.exe").read_bytes() == EXE
         # From source, SkyDeck cannot restart into an .exe.
         assert c.post("/api/update/restart").status_code == 409
+        assert c.post("/api/update/later").json()["dismissed"] is True
+        assert c.get("/api/update").json()["in_flight"] is False
 
 
 def test_automatic_updates_can_be_turned_off_on_the_pc(tmp_path):
@@ -351,6 +438,6 @@ def test_only_the_pc_updates(tmp_path):
     with client(tmp_path, "192.168.1.50") as c:
         state = c.get("/api/update").json()
         assert not state["can_download"] and not state["can_restart"]
-        for path in ("check", "download", "restart", "folder"):
+        for path in ("check", "download", "restart", "folder", "later"):
             assert c.post(f"/api/update/{path}").status_code == 403
         assert c.patch("/api/settings", json={"auto_update": False}).status_code == 403

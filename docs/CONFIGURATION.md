@@ -22,7 +22,7 @@ Most settings are on the **Settings** page. Command line options and data files 
 | Bingo fuel | empty | In the chosen unit, stored for each aircraft |
 | Cabin announcements | virtual airline flights | Or all flights, or none |
 | Alerts | all on | Each alert can be switched off, for all devices |
-| Automatic updates | on | Looks for a new version at each start and asks before downloading. Can be changed on the PC only. In the Android app, the switch is for the app and stored on the phone |
+| Automatic updates | on | Looks for a new version at each start and once a day, and asks before downloading, never during a flight. Can be changed on the PC only. In the Android app, the switch is for the app and stored on the phone |
 | Import new plans while parked | on | Checks SimBrief every 2 minutes while you are parked |
 | Virtual airlines | IndiGo Virtual, Air India Virtual | Airline codes and names. Flights with that code in the plan count for it |
 | Away from home | off | Lets your own Tailscale devices watch. Can be changed on the PC only. See [setup](SETUP.md#10-watch-from-anywhere-optional) |
@@ -119,7 +119,7 @@ SkyDeck contacts these services and no others:
 | [SimBrief](https://www.simbrief.com/) | On import, and while parked if automatic import is on | Your SimBrief username or pilot ID |
 | [aviationweather.gov](https://aviationweather.gov/) | On the Briefing page, and once before the descent | Airport codes |
 | [OpenStreetMap](https://www.openstreetmap.org/) | When a browser shows the map | The visible map area |
-| [The SkyDeck website](https://skydeck-copilot.vercel.app) | At each start if **Automatic updates** is on, and on **Check for updates**. The file only after you tap **Download** | Nothing but the request |
+| [The SkyDeck website](https://skydeck-copilot.vercel.app) | At each start and once a day if **Automatic updates** is on, and on **Check for updates**. The file only after you tap **Download** | Nothing but the request |
 
 The **Plan in SimBrief** button on the Roster page opens SimBrief in your browser, with the airports, airline, flight number and
 aircraft type in the address. SkyDeck itself does not contact it then.

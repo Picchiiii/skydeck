@@ -125,4 +125,22 @@ public class UpdatesTest {
             target.delete();
         }
     }
+
+    @Test
+    public void tellsTheProgressAndStopsWhenCancelled() throws Exception {
+        ServerSocket server = serve(APK);
+        File target = File.createTempFile("skydeck", ".apk");
+        try {
+            String base = "http://127.0.0.1:" + server.getLocalPort();
+            Updates.Release release = Updates.parse(json(base + "/SkyDeck.apk", 10700, APK.length, sha(APK)), base + "/update.json");
+            long[] last = {0};
+            Updates.download(release, target, bytes -> last[0] = bytes, () -> false);
+            assertEquals(APK.length, last[0]);
+            assertThrows(Updates.Cancelled.class, () -> Updates.download(release, target, bytes -> {}, () -> true));
+            assertFalse(target.exists());
+        } finally {
+            server.close();
+            target.delete();
+        }
+    }
 }

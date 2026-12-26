@@ -352,12 +352,14 @@ not part of a backup.
 
 ## Updates
 
-When a new version is out, the page on the PC says so at the start, with what is new. **Download** fetches the new `SkyDeck.exe` and checks
+When a new version is out, the page on the PC says so, with what is new. SkyDeck looks at each start and once a day while it stays
+open. During a flight the offer waits until you have parked. After **Later**, it asks again only when SkyDeck starts anew. **Download** fetches the new `SkyDeck.exe` and checks
 that it is exactly the published file. **Restart into it** then closes SkyDeck and starts the new version in its place, with the same
 options; the page reconnects by itself. **Open its folder** shows the file instead. Logbook and settings stay as they are, because they
-are kept apart from the program. SkyDeck does not restart during a flight.
+are kept apart from the program. SkyDeck does not restart during a flight. At the next start it deletes the downloads it no longer needs.
 
-The Android app looks for its own updates when it opens, downloads the new app, checks it and hands it to Android. Tap **Install** to
+The Android app looks for its own updates when it opens, downloads the new app while it shows how far it is, checks it and hands it
+to Android. **Cancel** stops the download. Tap **Install** to
 finish: Android asks for every app that does not come from a store. The first time, it may ask you to allow installing apps from SkyDeck.
 
 **Check for updates** under **Settings**, **Updates** looks now. Turn off **Automatic updates** there to never be asked. A failed check

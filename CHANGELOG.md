@@ -5,6 +5,19 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and 
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-26
+
+### Added
+
+- SkyDeck also looks for a new version once a day while it stays open. During a flight the offer waits until you have parked.
+- The Android app shows how far the download of an update is, and Cancel stops it.
+- packaging/sign.py signs SkyDeck.exe when a code-signing certificate is set up, and checks the signature.
+
+### Changed
+
+- After Later, SkyDeck offers that version again only after its next start. Check for updates still shows it.
+- At each start SkyDeck deletes old downloads of itself in its download folders. It never deletes the running file or anything else.
+
 ## [1.7.0] - 2026-12-26
 
 ### Added

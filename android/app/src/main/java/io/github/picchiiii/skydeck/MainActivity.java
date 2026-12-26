@@ -39,6 +39,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.io.ByteArrayInputStream;
@@ -53,6 +54,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.json.JSONException;
 
 /**
@@ -423,13 +425,39 @@ public final class MainActivity extends Activity {
 
     private void downloadUpdate(Updates.Release release) {
         updating = true;
-        bridge.toast("Downloading SkyDeck " + release.version() + "…");
+        AtomicBoolean cancelled = new AtomicBoolean();
+        ProgressBar bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        bar.setMax(100);
+        TextView percent = text("0%", 16, INK);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(24), dp(12), dp(24), 0);
+        box.addView(bar);
+        box.addView(percent);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Downloading SkyDeck " + release.version())
+                .setView(box)
+                .setNegativeButton("Cancel", (d, which) -> cancelled.set(true))
+                .setCancelable(false)
+                .show();
         File apk = new File(getCacheDir(), "update.apk");
+        long[] shown = {-1};
         updater.execute(() -> {
             String problem = null;
             try {
-                Updates.download(release, apk);
+                Updates.download(release, apk, bytes -> {
+                    long share = Math.min(100, bytes * 100 / release.size());
+                    if (share == shown[0]) return; // Only when the number changes.
+                    shown[0] = share;
+                    main.post(() -> {
+                        bar.setProgress((int) share);
+                        percent.setText(share + "%");
+                    });
+                }, cancelled::get);
+                main.post(() -> percent.setText("Checked. Android asks you to install it."));
                 install(apk);
+            } catch (Updates.Cancelled error) {
+                problem = "Download cancelled";
             } catch (Updates.Damaged error) {
                 problem = "The download was damaged, so SkyDeck deleted it. Try again later.";
             } catch (IOException | RuntimeException error) {
@@ -437,7 +465,10 @@ public final class MainActivity extends Activity {
                 problem = "The update did not download. Try again later.";
             } finally {
                 apk.delete(); // The installer has its own copy.
-                main.post(() -> updating = false);
+                main.post(() -> {
+                    updating = false;
+                    if (dialog.isShowing() && !isDestroyed()) dialog.dismiss();
+                });
             }
             if (problem != null) bridge.toast(problem);
         });

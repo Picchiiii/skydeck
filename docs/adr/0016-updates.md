@@ -10,7 +10,8 @@ like their other app PocketFix, with a switch to turn this off.
 ## Decision
 
 `website/publish.py` writes `update.json` next to the downloads: version, notes from the changelog, and for each download its address, size and
-SHA-256. Vercel serves it with `no-cache`. SkyDeck on the PC and the Android app each read it when they start, if automatic updates are on.
+SHA-256. Vercel serves it with `no-cache`. SkyDeck on the PC and the Android app each read it when they start, if automatic updates are on. SkyDeck on the PC reads it once a day
+while it stays open, and keeps an offer back until the flight is over.
 
 A file is accepted only from the same site as `update.json`, and kept only if size and SHA-256 match. On the PC, the download goes next to the
 running `SkyDeck.exe`. Windows does not let a running program be replaced, so "Restart into it" writes a small batch file that waits until SkyDeck

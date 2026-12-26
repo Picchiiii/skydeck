@@ -144,6 +144,7 @@ def create_app(
         lambda: tracker.settings.auto_update,
         exe=exe,
         found=lambda: hub.broadcast("update", {"version": updater.latest.version}),
+        busy=lambda: tracker.in_flight,
     )
     away = Away(lambda: tracker.settings.away)
     pairing = Pairing()

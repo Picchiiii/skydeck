@@ -26,12 +26,16 @@ log = logging.getLogger(__name__)
 
 UPDATE_URL = "https://skydeck-copilot.vercel.app/update.json"
 START_DELAY_S = 3  # Lets the start-up finish first.
+CHECK_EVERY_S = 24 * 3600  # For a SkyDeck that stays open for days.
+BUSY_WAIT_S = 30  # How often to look whether the flight is over.
 MAX_EXE_BYTES = 200_000_000
 MAX_NOTES = 2000
 RESTART_TRIES = 60  # About a minute for the old SkyDeck to close.
 
 _VERSION = re.compile(r"(\d{1,4})\.(\d{1,4})\.(\d{1,4})")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
+# Only names that SkyDeck gives its own downloads, so no other file is ever deleted.
+_DOWNLOAD = re.compile(r"SkyDeck-\d{1,4}\.\d{1,4}\.\d{1,4}\.exe(\.part)?", re.IGNORECASE)
 
 GetJson = Callable[[str, dict[str, str], str], Awaitable[tuple[int, Any]]]
 Download = Callable[[str, Path, int, Callable[[int], None] | None], str]
@@ -163,6 +167,21 @@ def restart_args(argv: list[str]) -> list[str]:
     return args
 
 
+def leftovers(folders: list[Path], running: Path | None) -> list[Path]:
+    """Return old downloads of SkyDeck in its download folders, never the running .exe."""
+    keep = running.resolve() if running else None
+    found = []
+    for folder in folders:
+        try:
+            files = list(folder.iterdir())
+        except OSError:
+            continue  # Missing or not readable: nothing of SkyDeck's in it.
+        for path in files:
+            if _DOWNLOAD.fullmatch(path.name) and path.is_file() and path.resolve() != keep:
+                found.append(path)
+    return found
+
+
 def fresh_environment() -> dict[str, str]:
     """Return the environment for the new SkyDeck.exe.
 
@@ -187,6 +206,7 @@ class Updater:
         fetch: GetJson | None = None,
         download: Download | None = None,
         found: Callable[[], None] | None = None,
+        busy: Callable[[], bool] | None = None,
     ) -> None:
         """Create the updater.
 
@@ -199,6 +219,7 @@ class Updater:
             fetch: Replaced in tests.
             download: Replaced in tests.
             found: Called when the automatic check finds a new version.
+            busy: Returns whether a flight is on, which the offer must not interrupt.
         """
         self.url = url
         self.installed = installed
@@ -208,6 +229,9 @@ class Updater:
         self._fetch = fetch or online.get_json
         self._download = download or online.download
         self._found = found
+        self._busy = busy or (lambda: False)
+        self.announced: str | None = None  # version offered by itself in this session
+        self.dismissed: str | None = None  # version the user said Later to
         self.latest: Release | None = None
         self.checked = False
         self.error: str | None = None
@@ -222,12 +246,49 @@ class Updater:
         return self.latest is not None and is_newer(self.latest.version, self.installed)
 
     async def run(self) -> None:
-        """Check once after the start, if automatic updates are on."""
+        """Tidy up, then check after the start and once a day, if automatic updates are on."""
         await asyncio.sleep(START_DELAY_S)
-        if self._wanted():
-            await self.check()
-            if self.newer and self._found:
-                self._found()
+        await asyncio.to_thread(self.clean)
+        while True:
+            await self.tick()
+            await asyncio.sleep(CHECK_EVERY_S)
+
+    async def tick(self) -> None:
+        """One automatic check, with an offer once the flight is over."""
+        if not self._wanted():
+            return
+        await self.check()
+        if not self.newer or self._found is None or self.latest is None:
+            return
+        version = self.latest.version
+        if version in (self.announced, self.dismissed):
+            return  # Each version is offered by itself only once in a session.
+        while self._busy():
+            await asyncio.sleep(BUSY_WAIT_S)
+        self.announced = version
+        self._found()
+
+    def later(self) -> None:
+        """Do not offer the newest version again until SkyDeck starts anew."""
+        if self.latest is not None:
+            self.dismissed = self.latest.version
+
+    def clean(self) -> list[Path]:
+        """Delete old downloads, which a restart or a failed swap left behind.
+
+        Returns:
+            The deleted files.
+        """
+        deleted = []
+        for path in leftovers(self.folders, self.exe):
+            try:
+                path.unlink()
+                deleted.append(path)
+            except OSError as error:  # In use, such as a copy started by hand.
+                log.info("Could not delete %s: %s", path.name, error)
+        if deleted:
+            log.info("Deleted old downloads: %s", ", ".join(p.name for p in deleted))
+        return deleted
 
     async def check(self) -> None:
         """Ask the website for the newest version. Never raises: failures are only noted."""
@@ -358,6 +419,8 @@ class Updater:
                 "received": self.received,
                 "error": self.download_error,
             },
+            "dismissed": latest is not None and latest.version == self.dismissed,
+            "in_flight": self._busy(),
             "can_download": here,
             "can_restart": here and self.exe is not None,
         }

@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
+import java.util.function.BooleanSupplier;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -31,6 +32,18 @@ final class Updates {
 
     /** The newest app on the website. */
     record Release(String version, int code, String notes, String url, long size, String sha256) {}
+
+    /** Told how many bytes have arrived. Called on the thread that downloads. */
+    interface Progress {
+        void received(long bytes);
+    }
+
+    /** The user stopped the download. */
+    static final class Cancelled extends IOException {
+        Cancelled() {
+            super("Cancelled");
+        }
+    }
 
     /** The file did not match what the website published. */
     static final class Damaged extends IOException {
@@ -141,14 +154,24 @@ final class Updates {
 
     /** Download the release and check it. Nothing is left behind if it does not match. */
     static void download(Release release, File target) throws IOException {
+        download(release, target, bytes -> {}, () -> false);
+    }
+
+    /**
+     * Download the release and check it, telling the progress. Nothing is left behind if it does not
+     * match or is cancelled.
+     */
+    static void download(Release release, File target, Progress progress, BooleanSupplier cancelled) throws IOException {
         HttpURLConnection connection = open(release.url());
         try (InputStream in = connection.getInputStream(); OutputStream out = new FileOutputStream(target)) {
             byte[] buffer = new byte[65536];
             long received = 0;
             for (int n; (n = in.read(buffer)) > 0; ) {
+                if (cancelled.getAsBoolean()) throw new Cancelled();
                 received += n;
                 if (received > release.size()) throw new Damaged();
                 out.write(buffer, 0, n);
+                progress.received(received);
             }
         } catch (IOException error) {
             target.delete();

@@ -19,9 +19,10 @@ const note = byId("update-note");
 const message = byId("update-message");
 const POLL_MS = 1000;
 const RETRY_MS = 10000;
+const FLIGHT_MS = 60000; // An offer waits until the flight is over.
 
-let dismissed = null; // version the user said Later to, until the page opens again
 let polling = null;
+let waiting = null;
 
 const megabytes = (bytes) => `${Math.round(bytes / 1_000_000)} MB`;
 
@@ -74,7 +75,10 @@ export async function lookForUpdate(tries = 3) {
     setTimeout(() => lookForUpdate(tries - 1), RETRY_MS);
     return;
   }
-  if (state.newer && state.latest.version !== dismissed && card.hidden) offer(state);
+  if (!state.newer || state.dismissed || !card.hidden) return;
+  clearTimeout(waiting);
+  if (state.in_flight) waiting = setTimeout(() => lookForUpdate(1), FLIGHT_MS);
+  else offer(state);
 }
 
 download.addEventListener("click", async () => {
@@ -117,8 +121,8 @@ function waitForNewVersion(before) {
 folder.addEventListener("click", () => api("update/folder", "POST").catch((error) => (status.textContent = error.message)));
 
 later.addEventListener("click", () => {
-  dismissed = byId("update-title").textContent.replace(/^SkyDeck (\S+).*$/, "$1");
   card.hidden = true;
+  api("update/later", "POST").catch(() => {}); // Not offered again until SkyDeck restarts.
 });
 
 /** Draw the Updates panel of the settings page. */
@@ -169,7 +173,6 @@ checkButton.addEventListener("click", async () => {
     if (state.error) message.textContent = state.error;
     else if (state.newer) {
       message.textContent = `SkyDeck ${state.latest.version} is out.`;
-      dismissed = null;
       offer(state);
     } else message.textContent = `You have the latest version, ${state.installed}.`;
   } catch (error) {

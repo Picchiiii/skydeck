@@ -73,6 +73,14 @@ async def restart(request: Request) -> dict[str, Any]:
     return {"restarting": True}
 
 
+@router.post("/later")
+async def later(request: Request) -> dict[str, Any]:
+    """Do not offer the newest version again by itself until SkyDeck starts anew."""
+    _only_here(request)
+    _updater(request).later()
+    return _updater(request).snapshot(True)
+
+
 @router.post("/folder")
 async def show_folder(request: Request) -> dict[str, bool]:
     """Show the downloaded file in Explorer."""
